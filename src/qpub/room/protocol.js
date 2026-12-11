@@ -95,7 +95,7 @@ export function buildPhoneState(game) {
 // Team names typed on phones: printable, single line, short.
 export function cleanTeamName(raw) {
   return String(raw ?? '')
-    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, TEAM_NAME_MAX)

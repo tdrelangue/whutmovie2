@@ -137,7 +137,9 @@ export function isRightAnswer(riddle, guess) {
 }
 
 export function findRiddle(pool, id) {
-  return POOLS[pool]?.find((riddle) => riddle.id === id) ?? null;
+  // Own keys only: a door named like an object built-in ("constructor") finds nothing.
+  if (!Object.hasOwn(POOLS, pool)) return null;
+  return POOLS[pool].find((riddle) => riddle.id === id) ?? null;
 }
 
 export function pickRiddle(pool) {

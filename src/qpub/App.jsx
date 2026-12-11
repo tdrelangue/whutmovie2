@@ -1,17 +1,19 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, videoCoverLabels, questionYouTubeIds, nextQuestion, awardedPoints } from './utils'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, videoCoverLabels, questionYouTubeIds, nextQuestion } from './utils'
+import { gameReducer, initialGame } from './game/game-flow'
 import { YouTubePoolProvider } from './media/youtube-pool'
 import { LangProvider, LangSwitch, useLang } from './i18n/lang'
 import { MediaRemoteProvider } from './media/media-remote'
-import { attachLocalVideos, questionForSave } from './media/local-media'
+import { attachLocalVideos } from './media/local-media'
+import { SAVES_KEY, parseSaveFile, remapPlayers, restoreRounds, restoreTeams, saveFileSlug, serializeGame } from './saves'
 import AdminView from './admin/AdminView'
 import GameView from './game/GameView'
 import SixDegreesView from './sixdegrees/SixDegreesView'
 import RoomPanel from './room/RoomPanel'
 import { useHostRoom } from './room/use-host-room'
-import { buildPhoneState, checkAnswer, questionKey, MAX_TEAMS } from './room/protocol'
+import { buildPhoneState, MAX_TEAMS } from './room/protocol'
 import { buildPresenterState } from './room/presenter-protocol'
 import { runPresenterCommand } from './room/run-presenter-command'
 import './styles/global.css'
@@ -55,26 +57,19 @@ function QpubGame({ fontClasses = '' }) {
   const [view, setView] = useState('admin')
 
   // ── Game state ───────────────────────────────────────────────────
-  const [gameActive, setGameActive] = useState(false)
-  const [scores, setScores] = useState({})
-  const [roundIdx, setRoundIdx] = useState(0)
-  const [questionIdx, setQuestionIdx] = useState(0)
-  const [gamePhase, setGamePhase] = useState('intro')    // 'intro' | 'question' | 'end'
-  const [questionPhase, setQuestionPhase] = useState('idle') // 'idle' | 'playing' | 'buzzed' | 'revealing'
-  const [buzzedTeamId, setBuzzedTeamId] = useState(null)
-  const [questionResult, setQuestionResult] = useState(null) // { correct, points, drinkers } | null
-  const [cdRunning, setCdRunning] = useState(false)
-  const [cdFrozen, setCdFrozen] = useState(false)
-  const [cdCurrentPoints, setCdCurrentPoints] = useState(0)
+  const [game, dispatch] = useReducer(gameReducer, initialGame)
+  const {
+    gameActive, scores, roundIdx, questionIdx, gamePhase, questionPhase,
+    buzzedTeamId, questionResult, cdRunning, cdFrozen, cdCurrentPoints, duelShown,
+  } = game
 
   // ── Phones ───────────────────────────────────────────────────────
   // players: { playerId: teamId } for every phone that joined a team.
   const [players, setPlayers] = useState({})
   const [isRoomWanted, setIsRoomWanted] = useState(false)
   const [isRoomShown, setIsRoomShown] = useState(false)
-  // Presenter's phone: video status on this screen, and which duel trailer is shown.
+  // Presenter's phone: video status on this screen.
   const [mediaStatus, setMediaStatus] = useState('idle')
-  const [duelShown, setDuelShown] = useState(null)
   const mediaRemoteRef = useRef(null)
 
   // ── Team handlers ────────────────────────────────────────────────
@@ -172,135 +167,28 @@ function QpubGame({ fontClasses = '' }) {
   const resetLayout = (type) =>
     setLayouts(ls => ({ ...ls, [type]: defaultLayoutForType(type) }))
 
-  // ── Game flow ────────────────────────────────────────────────────
-  const resetQ = () => {
-    setDuelShown(null)
-    setBuzzedTeamId(null)
-    setQuestionResult(null)
-    setCdRunning(false)
-    setCdFrozen(false)
-  }
-
-  const goToRound = (idx, currentRounds) => {
-    const src = currentRounds ?? rounds
-    const round = src[idx]
-    if (!round) return
-    setRoundIdx(idx)
-    setQuestionIdx(0)
-    resetQ()
-    // Drinking mode forces the intro screen even with no intro text written —
-    // it's the only place the per-round drink reminder shows, so it must
-    // never be silently skipped.
-    if (round.intro?.trim() || drinkingMode) {
-      setGamePhase('intro')
-    } else {
-      setGamePhase('question')
-      setQuestionPhase('idle')
-      if (round.type === 'countdown') setCdCurrentPoints(round.questions[0]?.maxPoints ?? 5)
-    }
-  }
-
+  // ── Game flow (see game/game-flow.js) ──────────────────────────
+  const content = { rounds, teams, drinkingMode }
   const launchGame = () => {
-    const init = {}
-    teams.forEach(t => { init[t.id] = 0 })
-    setScores(init)
-    setGameActive(true)
+    dispatch({ type: 'launch', ...content })
     setView('game')
-    // One-time explainer before the first round, only when drinking mode
-    // is on — never shown again this session.
-    if (drinkingMode) {
-      setGamePhase('drinkintro')
-      setRoundIdx(0)
-    } else {
-      goToRound(0, rounds)
-    }
   }
-
-  const startFromDrinkIntro = () => goToRound(0, rounds)
-
-  const startRoundFromIntro = () => {
-    const round = rounds[roundIdx]
-    setGamePhase('question')
-    setQuestionPhase('idle')
-    setQuestionIdx(0)
-    resetQ()
-    if (round?.type === 'countdown') setCdCurrentPoints(round.questions[0]?.maxPoints ?? 5)
-  }
-
-  const startQuestion = () => {
-    resetQ()
-    setQuestionPhase('playing')
-    const q = rounds[roundIdx]?.questions[questionIdx]
-    if (rounds[roundIdx]?.type === 'countdown') setCdCurrentPoints(q?.maxPoints ?? 5)
-  }
-
-  const buzz = (teamId) => {
-    if (questionPhase !== 'playing') return
-    setBuzzedTeamId(teamId)
-    setQuestionPhase('buzzed')
-    if (rounds[roundIdx]?.type === 'countdown') {
-      setCdRunning(false)
-      setCdFrozen(true)
-    }
-  }
-
-  // teamId defaults to the team that buzzed; a phone answer passes its own
-  // team, since it buzzes and answers in the same message.
-  const judgeAnswer = (correct, points, selectedOptionIdx = undefined, teamId = buzzedTeamId) => {
-    const pts = points ?? 100
-    const drinkers = correct
-      ? teams.filter(t => t.id !== teamId).map(t => t.id)
-      : teamId ? [teamId] : []
-    if (correct && teamId) {
-      setScores(s => ({ ...s, [teamId]: (s[teamId] || 0) + pts }))
-    }
-    setQuestionResult({ correct, points: pts, drinkers, selectedOptionIdx })
-    setQuestionPhase('revealing')
-    setCdRunning(false)
-  }
-
-  const skipToReveal = () => {
-    setQuestionResult(null)
-    setQuestionPhase('revealing')
-    setCdRunning(false)
-  }
-
-  const rejectBuzz = () => {
-    setBuzzedTeamId(null)
-    setQuestionPhase('playing')
-    setCdFrozen(false)
-    setCdRunning(true)
-  }
-
+  const startFromDrinkIntro = () => dispatch({ type: 'startFromDrinkIntro', ...content })
+  const startRoundFromIntro = () => dispatch({ type: 'startRound', ...content })
+  const startQuestion = () => dispatch({ type: 'startQuestion', ...content })
+  const buzz = (teamId) => dispatch({ type: 'buzz', teamId, ...content })
+  const judgeAnswer = (correct, points, selectedOptionIdx) =>
+    dispatch({ type: 'judge', correct, points, selectedOptionIdx, ...content })
+  const skipToReveal = () => dispatch({ type: 'reveal' })
+  const rejectBuzz = () => dispatch({ type: 'rejectBuzz' })
+  const setCdRunning = (running) => dispatch({ type: 'setCdRunning', running })
   const startCountdown = () => setCdRunning(true)
-
-  const advanceGame = () => {
-    const round = rounds[roundIdx]
-    const nextQIdx = questionIdx + 1
-    resetQ()
-    if (nextQIdx < round.questions.length) {
-      setQuestionIdx(nextQIdx)
-      setQuestionPhase('idle')
-      if (round.type === 'countdown') setCdCurrentPoints(round.questions[nextQIdx]?.maxPoints ?? 5)
-    } else {
-      const nextRIdx = roundIdx + 1
-      if (nextRIdx < rounds.length) {
-        goToRound(nextRIdx, rounds)
-      } else {
-        setGamePhase('end')
-      }
-    }
-  }
-
+  const setCdCurrentPoints = (points) => dispatch({ type: 'setCdPoints', points })
+  const setDuelShown = (which) => dispatch({ type: 'showDuel', which })
+  const advanceGame = () => dispatch({ type: 'advance', ...content })
   const resetGame = () => {
-    setGameActive(false)
+    dispatch({ type: 'reset' })
     setView('admin')
-    resetQ()
-    setScores({})
-    setRoundIdx(0)
-    setQuestionIdx(0)
-    setGamePhase('intro')
-    setQuestionPhase('idle')
   }
 
   // Videos to keep loaded in the background: the current question's and the
@@ -329,13 +217,10 @@ function QpubGame({ fontClasses = '' }) {
     roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
   }), [teams, scores, players, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult])
 
-  // Phone messages arrive between renders: these refs hold what the last
-  // accepted message changed, so two answers sent at the same moment can't
-  // both be taken.
+  // Phone messages arrive between renders: this ref holds the teams the
+  // last join created, so two phones creating teams at once both count.
   const liveTeamsRef = useRef(teams)
-  const livePhaseRef = useRef(questionPhase)
   useEffect(() => { liveTeamsRef.current = teams }, [teams])
-  useEffect(() => { livePhaseRef.current = questionPhase }, [questionPhase])
 
   const joinFromPhone = ({ playerId, teamName }) => {
     const known = liveTeamsRef.current
@@ -351,24 +236,10 @@ function QpubGame({ fontClasses = '' }) {
     setPlayers(p => ({ ...p, [playerId]: team.id }))
   }
 
+  // The reducer takes only the first answer that fits the open question.
   const answerFromPhone = ({ playerId, key, choice }) => {
     const teamId = players[playerId]
-    const round = rounds[roundIdx]
-    const question = round?.questions[questionIdx]
-    if (!teamId || !teams.some(t => t.id === teamId) || !question) return
-    if (gamePhase !== 'question' || key !== questionKey(roundIdx, questionIdx)) return
-    if (livePhaseRef.current !== 'playing') return
-    const checked = checkAnswer(round, question, choice)
-    if (!checked) return
-    if (checked.buzz) {
-      livePhaseRef.current = 'buzzed'
-      buzz(teamId)
-      return
-    }
-    livePhaseRef.current = 'revealing'
-    setBuzzedTeamId(teamId)
-    const points = checked.correct ? awardedPoints(question, teams) : 0
-    judgeAnswer(checked.correct, points, checked.selectedOptionIdx, teamId)
+    if (teamId) dispatch({ type: 'phoneAnswer', teamId, key, choice, ...content })
   }
 
   const handlePhoneMessage = (message) => {
@@ -413,42 +284,20 @@ function QpubGame({ fontClasses = '' }) {
   })
 
 
-  // ── Save / Load (localStorage) ──────────────────────────────────
-  const LS_KEY = 'qpub_saves'
-
+  // ── Save / Load (localStorage, see saves.js) ───────────────────
   const readSaves = () => {
-    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]') }
+    try { return JSON.parse(localStorage.getItem(SAVES_KEY) || '[]') }
     catch { return [] }
   }
 
   const writeSaves = (saves) => {
-    try { localStorage.setItem(LS_KEY, JSON.stringify(saves)) }
+    try { localStorage.setItem(SAVES_KEY, JSON.stringify(saves)) }
     catch { alert(t('Impossible de sauvegarder (localStorage plein ?)')) }
   }
 
-  const serializeState = () => ({
-    drinkingMode,
-    pointSettings,
-    drinkRatios,
-    layouts,
-    videoSettings,
-    teams: teams.map(({ id, ...rest }) => rest),
-    rounds: rounds.map(r => ({
-      ...r,
-      id: undefined,
-      questions: r.questions.map(q => {
-        const { id, ...rest } = q
-        // Browser-only video URLs are dropped (the file key stays); posters
-        // are embedded data URLs and travel with the file.
-        return questionForSave(rest)
-      }),
-    })),
-  })
-
   const saveGame = (name) => {
-    const saves = readSaves()
-    saves.push({ id: uid(), name, savedAt: new Date().toISOString(), data: serializeState() })
-    writeSaves(saves)
+    const data = serializeGame({ drinkingMode, pointSettings, drinkRatios, layouts, videoSettings, teams, rounds })
+    writeSaves([...readSaves(), { id: uid(), name, savedAt: new Date().toISOString(), data }])
   }
 
   const loadSave = (saveId) => {
@@ -460,26 +309,15 @@ function QpubGame({ fontClasses = '' }) {
     setDrinkRatios({ ...defaultDrinkRatios(), ...(data.drinkRatios ?? {}) })
     setLayouts({ ...defaultLayouts(), ...(data.layouts ?? {}) })
     setVideoSettings({ ...DEFAULT_VIDEO_SETTINGS, ...(data.videoSettings ?? {}) })
-    const loadedTeams = (data.teams ?? []).map(t => ({ ...t, id: uid() }))
+    const loadedTeams = restoreTeams(data)
     setTeams(loadedTeams)
-    // Phones already in the room stay on the team with the same name.
-    const newIdByName = Object.fromEntries(loadedTeams.map(t => [t.name.toLocaleLowerCase('fr'), t.id]))
-    const oldNameById = Object.fromEntries(teams.map(t => [t.id, t.name.toLocaleLowerCase('fr')]))
-    setPlayers(p => Object.fromEntries(Object.entries(p)
-      .map(([playerId, teamId]) => [playerId, newIdByName[oldNameById[teamId]]])
-      .filter(([, teamId]) => teamId)))
-    const loaded = (data.rounds ?? []).map(r => ({
-      ...r,
-      id: uid(),
-      // Old saves point to files on the old computer's disk: drop those
-      // paths (names stay, so the admin shows what to re-attach).
-      questions: (r.questions ?? []).map(q => ({ ...questionForSave(q), id: uid() })),
-    }))
+    setPlayers(p => remapPlayers(p, teams, loadedTeams))
+    const loaded = restoreRounds(data)
     setRounds(loaded)
     // Videos picked on this computer come back from the browser's storage.
     attachLocalVideos(loaded).then(setRounds).catch(() => {})
     setSelectedRoundId(null)
-    setGameActive(false)
+    dispatch({ type: 'reset' })
   }
 
   const deleteSave = (saveId) => {
@@ -489,8 +327,7 @@ function QpubGame({ fontClasses = '' }) {
   const exportSave = (saveId) => {
     const entry = readSaves().find(s => s.id === saveId)
     if (!entry) return
-    const slug = entry.name.trim().toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'sauvegarde'
+    const slug = saveFileSlug(entry.name)
     const blob = new Blob([JSON.stringify(entry, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -504,16 +341,7 @@ function QpubGame({ fontClasses = '' }) {
     const reader = new FileReader()
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result)
-        if (!parsed?.data?.teams || !parsed?.data?.rounds) throw new Error('shape')
-        const saves = readSaves()
-        saves.push({
-          id: uid(),
-          name: parsed.name || t('Sauvegarde importée'),
-          savedAt: parsed.savedAt || new Date().toISOString(),
-          data: parsed.data,
-        })
-        writeSaves(saves)
+        writeSaves([...readSaves(), parseSaveFile(reader.result, t('Sauvegarde importée'))])
         resolve()
       } catch {
         reject(new Error('invalid'))
