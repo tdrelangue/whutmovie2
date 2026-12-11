@@ -296,3 +296,11 @@
 .qpub-root .sd-win-link { font-family: var(--font-b); font-size: 13px; color: var(--dim); border-left: 3px solid var(--c); padding-left: 8px; }
 .qpub-root .sd-win-link em { color: var(--yellow); font-style: normal; }
 .qpub-root .sd-win-link-team { color: var(--c); font-weight: 700; font-family: var(--font-h); font-size: 11px; text-transform: uppercase; }
+
+.sd-load-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--red);
+}

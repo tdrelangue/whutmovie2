@@ -52,6 +52,13 @@ export function YouTubePoolProvider({ wantedIds = [], zoom, hasBadge, labels, ch
 
   const control = useCallback((videoId, action) => handlesRef.current[videoId]?.[action]?.(), []);
 
+  // A player that goes away takes its last report with it: a new player for
+  // the same video must not inherit an old "playing" (it would start the
+  // countdown clock before any picture shows).
+  const forget = useCallback((videoId) => {
+    delete reportsRef.current[videoId];
+  }, []);
+
   const ids = useMemo(() => [...new Set([...wantedIds, ...Object.keys(claims)])], [wantedIds, claims]);
   const api = useMemo(() => ({ claim, release, subscribe, control }), [claim, release, subscribe, control]);
 
@@ -69,6 +76,7 @@ export function YouTubePoolProvider({ wantedIds = [], zoom, hasBadge, labels, ch
             hasBadge={hasBadge}
             labels={labels}
             onReport={handleReport}
+            onGone={forget}
             onToggle={() => togglePlayback(id, reportsRef, control)}
             onUnclaimed={() => {
               if (reportsRef.current[id]?.status === "playing") control(id, "pause");
@@ -91,8 +99,9 @@ function togglePlayback(videoId, reportsRef, control) {
 // zero-size players get a low quality from YouTube), fully transparent.
 const PARKED = { left: 0, top: 0, width: 640, height: 360 };
 
-function PoolPlayer({ videoId, slot, handlesRef, zoom, hasBadge, labels, onReport, onToggle, onUnclaimed }) {
+function PoolPlayer({ videoId, slot, handlesRef, zoom, hasBadge, labels, onReport, onGone, onToggle, onUnclaimed }) {
   const frameRef = useRef(null);
+  useEffect(() => () => onGone(videoId), [onGone, videoId]);
   const onUnclaimedRef = useRef(onUnclaimed);
   useEffect(() => {
     onUnclaimedRef.current = onUnclaimed;

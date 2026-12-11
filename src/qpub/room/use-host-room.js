@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { getHostKey, openRoom } from './transport'
-import { parseInbound } from './protocol'
+import { isFromSender, parseInbound } from './protocol'
 import { parsePresenterCommand } from './presenter-protocol'
 
 // The laptop's side of the room. Opens once phones are wanted, publishes
@@ -31,9 +31,11 @@ export function useHostRoom({ isWanted, phoneState, presenterState, onMessage, o
     let isCancelled = false
     const unsubscribers = []
 
-    function handleInbound(raw) {
+    // A phone may only speak for itself: its message must come from the
+    // Ably client its token was made for (the token route gives "p-<playerId>").
+    function handleInbound(raw, senderId) {
       const message = parseInbound(raw)
-      if (!message) return
+      if (!message || !isFromSender(message.playerId, senderId, opened?.mode)) return
       if (message.type === 'hello') opened?.publish('state', stateRef.current)
       onMessageRef.current?.(message)
     }

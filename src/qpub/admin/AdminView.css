@@ -953,3 +953,18 @@
   background: var(--bg-1);
   border-bottom: 1px solid var(--border);
 }
+
+/* Small icon buttons sit side by side (▲ ▼ ✕): at least 24 px each. */
+.qpub-root .icon-btn.sm {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* Team name: a button so the keyboard can rename it too. */
+.qpub-root button.team-name {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}

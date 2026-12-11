@@ -289,6 +289,18 @@ const EN = {
   "🔁 Nouvelle partie": "🔁 New game",
   "🔄 Choisir un autre": "🔄 Pick another",
   "🔄 Tirage de la cible… (vous pouvez continuer à configurer les équipes pendant ce temps)": "🔄 Drawing the target… (you can keep setting up teams meanwhile)",
+  "Trop de requêtes, réessayez dans une minute.": "Too many requests, try again in a minute.",
+  "Le service Six Degrees ne répond pas, réessayez.": "The Six Degrees service isn't answering, try again.",
+  "TMDB est indisponible, réessayez.": "TMDB is unavailable, try again.",
+  "Renommer {name}": "Rename {name}",
+  "Supprimer {name}": "Delete {name}",
+  "Monter": "Move up",
+  "Descendre": "Move down",
+  "Replier": "Collapse",
+  "Déplier": "Expand",
+  "La question est ouverte : répondez !": "The question is open: answer now!",
+  "Écrans du présentateur": "Presenter screens",
+  "(vous)": "(you)",
 }
 
 export default EN

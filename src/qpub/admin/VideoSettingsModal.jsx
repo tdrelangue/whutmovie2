@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DEFAULT_VIDEO_SETTINGS, ZOOM_RANGE, questionYouTubeIds } from '../utils'
 import VideoBox from '../game/VideoBox'
+import Modal from '../ui/Modal'
 import { useLang } from '../i18n/lang'
 
 // First YouTube video of the game, used as a live sample while tuning.
@@ -31,12 +32,8 @@ export default function VideoSettingsModal({ settings, onChange, rounds, onClose
   }
 
   return (
-    <div className="modal-overlay" onClick={handleCancel}>
-      <div className="modal-box points-modal-box" style={{ width: 'min(720px, 94vw)' }} onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">🎬 {t('Réglages vidéo')}</span>
-          <button className="icon-btn" onClick={handleCancel} aria-label={t('Fermer')}>✕</button>
-        </div>
+    <Modal title={<>🎬 {t('Réglages vidéo')}</>} onClose={handleCancel} closeLabel={t('Fermer')}
+      className="points-modal-box" boxStyle={{ width: 'min(720px, 94vw)' }}>
         <div className="points-rows">
           <label className="points-row">
             <span>{t('Recadrage YouTube : {zoom}×', { zoom: settings.zoom.toFixed(2) })}</span>
@@ -66,7 +63,6 @@ export default function VideoSettingsModal({ settings, onChange, rounds, onClose
           <button className="sl-btn" onClick={() => onChange(DEFAULT_VIDEO_SETTINGS)}>{t('Valeurs par défaut')}</button>
           <button className="sl-btn" onClick={handleCancel}>{t('Annuler')}</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

@@ -223,3 +223,10 @@ describe('moving through the game', () => {
     expect(gameReducer(state, { type: 'nope' })).toBe(state)
   })
 })
+
+describe('judging with nobody answering', () => {
+  test('is ignored: no team scores and nobody drinks', () => {
+    const playing = { ...initialGame, gameActive: true, gamePhase: 'question', questionPhase: 'playing', buzzedTeamId: null }
+    expect(gameReducer(playing, { type: 'judge', correct: true, points: 100, teams })).toBe(playing)
+  })
+})

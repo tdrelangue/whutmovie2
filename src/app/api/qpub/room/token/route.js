@@ -10,6 +10,12 @@ import {
   isValidPlayerId,
   normalizeRoom,
 } from "@/lib/qpub-room";
+import { isRateLimited } from "@/lib/rate-limit";
+
+// Each new player id is a new Ably monthly active client (500 free a month),
+// and each host key tried is a guess at a room: one machine may not loop.
+// A full table reconnecting a few times stays far below this.
+const LIMIT = { name: "qpub-token", limit: 40, windowMs: 60_000 };
 
 // Hands out short-lived Ably tokens for one room. The Ably key itself never
 // leaves the server.
@@ -44,6 +50,7 @@ function roomInfo(parsed) {
 }
 
 export async function POST(request) {
+  if (isRateLimited(request, LIMIT)) return fail("Trop de requêtes, réessayez dans une minute.", 429);
   let body;
   try {
     body = await request.json();

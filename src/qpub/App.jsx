@@ -13,7 +13,7 @@ import GameView from './game/GameView'
 import SixDegreesView from './sixdegrees/SixDegreesView'
 import RoomPanel from './room/RoomPanel'
 import { useHostRoom } from './room/use-host-room'
-import { buildPhoneState, MAX_TEAMS } from './room/protocol'
+import { buildPhoneState, MAX_PLAYERS, MAX_TEAMS } from './room/protocol'
 import { buildPresenterState } from './room/presenter-protocol'
 import { runPresenterCommand } from './room/run-presenter-command'
 import './styles/global.css'
@@ -186,6 +186,11 @@ function QpubGame({ fontClasses = '' }) {
   const setCdCurrentPoints = (points) => dispatch({ type: 'setCdPoints', points })
   const setDuelShown = (which) => dispatch({ type: 'showDuel', which })
   const advanceGame = () => dispatch({ type: 'advance', ...content })
+  // The countdown timer lives on the game screen: leaving it pauses the clock.
+  const showView = (next) => {
+    if (next !== 'game' && cdRunning) setCdRunning(false)
+    setView(next)
+  }
   const resetGame = () => {
     dispatch({ type: 'reset' })
     setView('admin')
@@ -217,23 +222,34 @@ function QpubGame({ fontClasses = '' }) {
     roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
   }), [teams, scores, players, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult])
 
-  // Phone messages arrive between renders: this ref holds the teams the
-  // last join created, so two phones creating teams at once both count.
+  // Phone messages arrive between renders: these refs hold what the last
+  // join changed, so two phones joining at once both count.
   const liveTeamsRef = useRef(teams)
+  const livePlayersRef = useRef(players)
   useEffect(() => { liveTeamsRef.current = teams }, [teams])
+  useEffect(() => { livePlayersRef.current = players }, [players])
+
+  const assignPlayer = (playerId, teamId) => {
+    livePlayersRef.current = { ...livePlayersRef.current, [playerId]: teamId }
+    setPlayers(p => ({ ...p, [playerId]: teamId }))
+  }
 
   const joinFromPhone = ({ playerId, teamName }) => {
+    const isKnown = Object.hasOwn(livePlayersRef.current, playerId)
+    // During a game a phone stays on its team: it can't answer for a rival.
+    if (isKnown && gameActive) return
+    if (!isKnown && Object.keys(livePlayersRef.current).length >= MAX_PLAYERS) return
     const known = liveTeamsRef.current
     const existing = known.find(t => t.name.toLocaleLowerCase('fr') === teamName.toLocaleLowerCase('fr'))
     if (existing) {
-      setPlayers(p => ({ ...p, [playerId]: existing.id }))
+      assignPlayer(playerId, existing.id)
       return
     }
     if (known.length >= MAX_TEAMS) return
     const team = { id: uid(), name: teamName, color: TEAM_COLORS[known.length % TEAM_COLORS.length] }
     liveTeamsRef.current = [...known, team]
     setTeams(ts => [...ts, team])
-    setPlayers(p => ({ ...p, [playerId]: team.id }))
+    assignPlayer(playerId, team.id)
   }
 
   // The reducer takes only the first answer that fits the open question.
@@ -315,7 +331,8 @@ function QpubGame({ fontClasses = '' }) {
     const loaded = restoreRounds(data)
     setRounds(loaded)
     // Videos picked on this computer come back from the browser's storage.
-    attachLocalVideos(loaded).then(setRounds).catch(() => {})
+    // Only if nothing changed meanwhile (another save loaded, a round edited).
+    attachLocalVideos(loaded).then(withVideos => setRounds(r => (r === loaded ? withVideos : r))).catch(() => {})
     setSelectedRoundId(null)
     dispatch({ type: 'reset' })
   }
@@ -365,13 +382,13 @@ function QpubGame({ fontClasses = '' }) {
           {phoneRoom.room && <span className="room-chip-code">{phoneRoom.room}</span>}
         </button>
         <div className="navbar-tabs">
-          <button className={`nav-tab ${view === 'admin' ? 'active' : ''}`} onClick={() => setView('admin')}>
+          <button className={`nav-tab ${view === 'admin' ? 'active' : ''}`} onClick={() => showView('admin')}>
             ⚙ Admin
           </button>
           <button className={`nav-tab ${view === 'game' ? 'active' : ''}`} onClick={() => setView('game')} disabled={!gameActive}>
             🎮 {t('Jeu')}
           </button>
-          <button className={`nav-tab ${view === 'sixdegrees' ? 'active' : ''}`} onClick={() => setView('sixdegrees')}>
+          <button className={`nav-tab ${view === 'sixdegrees' ? 'active' : ''}`} onClick={() => showView('sixdegrees')}>
             🔗 Six Degrees
           </button>
         </div>

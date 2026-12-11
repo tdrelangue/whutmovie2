@@ -11,12 +11,14 @@ import './presenter.css'
 const STATUS_TEXT = { connecting: 'Connexion…', connected: 'Connecté', reconnecting: 'Reconnexion…', failed: 'Erreur', closed: 'Fermé' }
 
 function Shell({ room, status, children }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   return (
-    <div className="qpub-root qpub-presenter">
+    <div className="qpub-root qpub-presenter" lang={lang}>
       <header className="pr-head">
-        <span className="pr-brand">🎤 {t('Présentateur')}</span>
-        {room && <span className={`pr-status pr-status--${status}`}>{room} · {t(STATUS_TEXT[status] ?? '')}</span>}
+        <div className="pr-id">
+          <span className="pr-brand"><span aria-hidden="true">🎤</span> {t('Présentateur')}</span>
+          {room && <span className={`pr-status pr-status--${status}`} role="status">{room} · {t(STATUS_TEXT[status] ?? '')}</span>}
+        </div>
         <LangSwitch />
       </header>
       <main className="pr-main">{children}</main>
@@ -27,10 +29,10 @@ function Shell({ room, status, children }) {
 function Tabs({ tab, onTab, teamCount }) {
   const { t } = useLang()
   return (
-    <div className="pr-tabs" role="tablist">
-      <button role="tab" aria-selected={tab === 'game'} className={tab === 'game' ? 'is-active' : ''} onClick={() => onTab('game')}>{t('Jeu')}</button>
-      <button role="tab" aria-selected={tab === 'teams'} className={tab === 'teams' ? 'is-active' : ''} onClick={() => onTab('teams')}>{t('Équipes')} ({teamCount})</button>
-    </div>
+    <nav className="pr-tabs" aria-label={t('Écrans du présentateur')}>
+      <button type="button" aria-pressed={tab === 'game'} className={tab === 'game' ? 'is-active' : ''} onClick={() => onTab('game')}>{t('Jeu')}</button>
+      <button type="button" aria-pressed={tab === 'teams'} className={tab === 'teams' ? 'is-active' : ''} onClick={() => onTab('teams')}>{t('Équipes')} ({teamCount})</button>
+    </nav>
   )
 }
 

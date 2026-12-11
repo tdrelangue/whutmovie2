@@ -5,5 +5,5 @@ import { sixDegreesRoute } from "@/lib/sixdegrees-route";
 export async function GET(request) {
   const query = (request.nextUrl.searchParams.get("q") ?? "").slice(0, 100);
   if (!query.trim()) return NextResponse.json({ results: [] });
-  return sixDegreesRoute(async () => ({ results: await searchPerson(query) }));
+  return sixDegreesRoute(request, async () => ({ results: await searchPerson(query) }));
 }

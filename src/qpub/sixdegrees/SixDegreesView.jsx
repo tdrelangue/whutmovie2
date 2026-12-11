@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { uid, TEAM_COLORS, makeStyle } from '../utils'
 import './SixDegreesView.css'
 import { useLang } from '../i18n/lang'
@@ -65,23 +65,25 @@ function NotReady({ message }) {
   )
 }
 
+// The routes answer { error } with a 4xx/5xx status: that becomes a thrown
+// error, never an empty list that would leave the turn stuck.
+async function fetchJson(url, options) {
+  const res = await fetch(url, options)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'Erreur inattendue')
+  return data
+}
+
 async function fetchMovies(personId) {
-  const res = await fetch(`${API}/actor/${personId}/movies`)
-  const data = await res.json()
-  return data.movies ?? []
+  return (await fetchJson(`${API}/actor/${personId}/movies`)).movies ?? []
 }
 
 async function fetchCast(titleId) {
-  const res = await fetch(`${API}/movie/${titleId}/cast`)
-  const data = await res.json()
-  return data.cast ?? []
+  return (await fetchJson(`${API}/movie/${titleId}/cast`)).cast ?? []
 }
 
-async function fetchRandomTarget() {
-  const res = await fetch(`${API}/random-target`, { method: 'POST' })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Erreur inattendue')
-  return data
+function fetchRandomTarget() {
+  return fetchJson(`${API}/random-target`, { method: 'POST' })
 }
 
 // ── Setup screen: teams, duplicate mode, starting actor — a random target
@@ -128,7 +130,7 @@ function SetupScreen({ teams, onAddTeam, onRemoveTeam, onRenameTeam, duplicateMo
         {targetState === 'ready' && (
           <div className="sd-target-row">
             <div className="sd-graph-status ok">{t('✓ Cible : {name}', { name: targetName })}</div>
-            <button className="sd-btn sd-btn-sm" onClick={onRedoTarget}>{t('🔄 Choisir un autre')}</button>
+            <button className="sd-btn sd-btn-sm" onClick={onRedoTarget} disabled={targetState === 'loading'}>{t('🔄 Choisir un autre')}</button>
           </div>
         )}
         {targetState === 'error' && <div className="sd-graph-status bad">⚠ {t(targetError)}</div>}
@@ -162,6 +164,18 @@ export default function SixDegreesView() {
   const [selectedMovie, setSelectedMovie] = useState(null)
   const [validatedMovie, setValidatedMovie] = useState(null)
   const [castChoices, setCastChoices] = useState(null)
+  // A failed TMDB call during a turn: its message and how to try again.
+  const [loadError, setLoadError] = useState(null)
+  const targetRequestRef = useRef(0)
+
+  const loadInto = async (load, setChoices) => {
+    setLoadError(null)
+    try {
+      setChoices(await load())
+    } catch (e) {
+      setLoadError({ message: e.message, retry: () => loadInto(load, setChoices) })
+    }
+  }
 
   useEffect(() => {
     fetch(`${API}/status`)
@@ -170,21 +184,25 @@ export default function SixDegreesView() {
         if (data.ready) setStatus('setup')
         else { setStatus('not-ready'); setStatusMessage(data.error || 'Service non prêt.') }
       })
-      .catch(() => { setStatus('not-ready'); setStatusMessage('Le service Python (sixdegrees/server.py) ne répond pas — lancez-le avec `python server.py`.') })
+      .catch(() => { setStatus('not-ready'); setStatusMessage('Le service Six Degrees ne répond pas, réessayez.') })
   }, [])
 
   const addTeam = () => setTeams(ts => [...ts, { id: uid(), name: t('Équipe {n}', { n: ts.length + 1 }), color: TEAM_COLORS[ts.length % TEAM_COLORS.length] }])
   const removeTeam = (id) => setTeams(ts => ts.length > 1 ? ts.filter(t => t.id !== id) : ts)
   const renameTeam = (id, name) => setTeams(ts => ts.map(t => t.id === id ? { ...t, name } : t))
 
+  // Only the latest draw counts: an older answer arriving late is dropped.
   const rollTarget = async () => {
+    const request = ++targetRequestRef.current
     setTargetState('loading')
     setTargetError('')
     try {
       const data = await fetchRandomTarget()
+      if (request !== targetRequestRef.current) return
       setTarget(data)
       setTargetState('ready')
     } catch (e) {
+      if (request !== targetRequestRef.current) return
       setTargetState('error')
       setTargetError(e.message)
     }
@@ -203,7 +221,7 @@ export default function SixDegreesView() {
     setCastChoices(null)
     setSelectedMovie(null)
     setStatus('playing')
-    setMovieChoices(await fetchMovies(startActor.personId))
+    await loadInto(() => fetchMovies(startActor.personId), setMovieChoices)
   }
 
   const validateMovie = async () => {
@@ -211,7 +229,7 @@ export default function SixDegreesView() {
     setValidatedMovie(movie)
     setSelectedMovie(null)
     setMovieChoices(null)
-    setCastChoices(await fetchCast(movie.titleId))
+    await loadInto(() => fetchCast(movie.titleId), setCastChoices)
   }
 
   const pickActor = async (actor) => {
@@ -228,7 +246,7 @@ export default function SixDegreesView() {
     }
     const nextTeamIdx = (currentTeamIdx + 1) % teams.length
     setCurrentTeamIdx(nextTeamIdx)
-    setMovieChoices(await fetchMovies(actor.personId))
+    await loadInto(() => fetchMovies(actor.personId), setMovieChoices)
   }
 
   const nextRound = () => {
@@ -307,6 +325,12 @@ export default function SixDegreesView() {
             <div className="sd-turn-banner" style={makeStyle(currentTeam.color)}>
               {t('Au tour de')} <strong>{currentTeam.name}</strong> — {currentActor.name}
             </div>
+            {loadError && (
+              <div className="sd-load-error" role="alert">
+                {t(loadError.message)}{' '}
+                <button type="button" className="sd-btn" onClick={loadError.retry}>↺ {t('Réessayer')}</button>
+              </div>
+            )}
 
             {!validatedMovie && (
               <div className="sd-choice-list">

@@ -120,6 +120,10 @@ export function usePrewarmedPlayer({ videoId, hostRef, prewarm }) {
           },
         },
       });
+    }).catch(() => {
+      if (cancelled) return;
+      setError("YouTube unavailable (blocked or offline)");
+      setPhase("error");
     });
     return () => {
       cancelled = true;

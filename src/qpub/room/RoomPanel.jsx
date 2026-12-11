@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { makeStyle } from '../utils'
+import Modal from '../ui/Modal'
 import './RoomPanel.css'
 import { useLang } from '../i18n/lang'
 
@@ -67,12 +68,7 @@ export default function RoomPanel({ room, presenterKey, mode, status, error, tea
   const isFailed = status === 'failed'
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box room-box" role="dialog" aria-label={t('Salle des téléphones')} onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">📱 {t('Jouer avec les téléphones')}</span>
-          <button className="modal-close" onClick={onClose} aria-label={t('Fermer')}>✕</button>
-        </div>
+    <Modal title={<>📱 {t('Jouer avec les téléphones')}</>} onClose={onClose} closeLabel={t('Fermer')} className="room-box">
 
         <div className="room-body">
           <div className="room-join">
@@ -118,7 +114,6 @@ export default function RoomPanel({ room, presenterKey, mode, status, error, tea
             </p>
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

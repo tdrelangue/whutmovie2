@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { buildPhoneState, checkAnswer, cleanTeamName, parseInbound, TEAM_NAME_MAX } from './protocol'
+import { buildPhoneState, checkAnswer, cleanTeamName, isFromSender, parseInbound, phoneTag, TEAM_NAME_MAX } from './protocol'
 
 const PLAYER = 'abcd1234efgh'
 
@@ -110,5 +110,26 @@ describe('state sent to players\' phones', () => {
 
   test('before the game starts phones are in the lobby', () => {
     expect(buildPhoneState({ ...base, gameActive: false, questionPhase: 'idle' }).phase).toBe('lobby')
+  })
+})
+
+describe('who a phone speaks for', () => {
+  test('over Ably, only the client the token names may speak for a player', () => {
+    expect(isFromSender('abc12345', 'p-abc12345', 'ably')).toBe(true)
+    expect(isFromSender('abc12345', 'p-zzz99999', 'ably')).toBe(false)
+    expect(isFromSender('abc12345', null, 'ably')).toBe(false)
+  })
+
+  test('tabs of one browser carry no sender and are trusted (test mode)', () => {
+    expect(isFromSender('abc12345', null, 'local')).toBe(true)
+  })
+
+  test('the state lists phones by tag, never by player id', () => {
+    const state = buildPhoneState({
+      teams: [], scores: {}, players: { secretid1234: 't1' }, rounds: [], gameActive: false,
+      gamePhase: 'intro', questionPhase: 'idle', roundIdx: 0, questionIdx: 0,
+    })
+    expect(JSON.stringify(state)).not.toContain('secretid1234')
+    expect(state.players[phoneTag('secretid1234')]).toBe('t1')
   })
 })

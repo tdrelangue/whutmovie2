@@ -72,6 +72,8 @@ function buzz(state, { teamId, rounds }) {
 // since it buzzes and answers in one message.
 function judge(state, { correct, points, selectedOptionIdx, teamId = state.buzzedTeamId, teams }) {
   if (state.questionPhase !== 'buzzed' && state.questionPhase !== 'playing') return state
+  // Judging needs a team: with nobody answering, use "reveal".
+  if (!teamId) return state
   const pts = points ?? 100
   const drinkers = correct
     ? teams.filter(team => team.id !== teamId).map(team => team.id)

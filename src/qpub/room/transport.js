@@ -36,7 +36,8 @@ function openLocal(room, presenterKey) {
     presenterKey,
     publish: (kind, data) => get(kind).postMessage(data),
     subscribe: (kind, callback) => {
-      const listener = (event) => callback(event.data)
+      // Tabs of one browser: no sender identity to check (test mode only).
+      const listener = (event) => callback(event.data, null)
       get(kind).addEventListener('message', listener)
       return () => get(kind).removeEventListener('message', listener)
     },
@@ -64,7 +65,8 @@ async function openAbly(room, presenterKey, params) {
     presenterKey,
     publish: (kind, data) => { channel(kind).publish('m', data).catch(() => {}) },
     subscribe: (kind, callback) => {
-      const listener = (message) => callback(message.data)
+      // Ably sets clientId from the sender's token: it can't be forged.
+      const listener = (message) => callback(message.data, message.clientId ?? null)
       channel(kind).subscribe('m', listener)
       return () => channel(kind).unsubscribe('m', listener)
     },

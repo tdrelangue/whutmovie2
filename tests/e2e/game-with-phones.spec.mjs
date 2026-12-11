@@ -34,7 +34,7 @@ async function openRoom(laptop) {
 async function joinTeam(phone, teamName) {
   await phone.getByLabel("Nom de votre équipe").fill(teamName);
   await phone.getByRole("button", { name: "Rejoindre" }).click();
-  await expect(phone.getByText("En attente du lancement…")).toBeVisible();
+  await expect(phone.locator(".ph-main").getByText("En attente du lancement…")).toBeVisible();
 }
 
 test("a laptop and two phones play a full game", async ({ browser }) => {
@@ -58,19 +58,19 @@ test("a laptop and two phones play a full game", async ({ browser }) => {
   await laptop.getByRole("button", { name: /Lancer le jeu/ }).click();
   await laptop.getByRole("button", { name: /Lancer la question/ }).click();
   await popcorn.getByRole("button", { name: /Vrai film/ }).click();
-  await expect(popcorn.getByText("Bonne réponse ! +100")).toBeVisible();
-  await expect(beers.getByText("Popcorns a trouvé")).toBeVisible();
+  await expect(popcorn.locator(".ph-main").getByText("Bonne réponse ! +100")).toBeVisible();
+  await expect(beers.locator(".ph-main").getByText("Popcorns a trouvé")).toBeVisible();
   await expect(beers.getByRole("button", { name: /Parodie/ })).toHaveCount(0);
 
   // Round 2: multiple choice. Bières picks A, the right one.
   await laptop.getByRole("button", { name: /Round suivant/ }).click();
   await laptop.getByRole("button", { name: /Lancer la question/ }).click();
   await beers.locator(".ph-choice").first().click();
-  await expect(beers.getByText("Bonne réponse ! +100")).toBeVisible();
+  await expect(beers.locator(".ph-main").getByText("Bonne réponse ! +100")).toBeVisible();
 
   await laptop.getByRole("button", { name: /Voir les résultats/ }).click();
   for (const phone of [beers, popcorn]) {
-    await expect(phone.getByText("Fin du jeu !")).toBeVisible();
+    await expect(phone.locator(".ph-main").getByText("Fin du jeu !")).toBeVisible();
     await expect(phone.locator(".ph-rank-score")).toHaveText(["100", "100"]);
   }
 

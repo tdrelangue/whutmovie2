@@ -1,6 +1,6 @@
 import { randomTarget } from "@/lib/sixdegrees-tmdb";
 import { sixDegreesRoute } from "@/lib/sixdegrees-route";
 
-export async function POST() {
-  return sixDegreesRoute(randomTarget);
+export async function POST(request) {
+  return sixDegreesRoute(request, randomTarget);
 }

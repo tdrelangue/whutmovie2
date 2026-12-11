@@ -13,8 +13,9 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border);
 }
-.qpub-presenter .pr-brand { font-family: var(--font-d); font-size: 22px; letter-spacing: .05em; color: var(--pink); }
-.qpub-presenter .pr-status { font-family: var(--font-h); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.qpub-presenter .pr-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qpub-presenter .pr-brand { white-space: nowrap; font-family: var(--font-d); font-size: 22px; letter-spacing: .05em; color: var(--pink); }
+.qpub-presenter .pr-status { white-space: nowrap; font-family: var(--font-h); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .qpub-presenter .pr-status--connected { color: var(--green); }
 .qpub-presenter .pr-status--reconnecting, .qpub-presenter .pr-status--connecting { color: var(--orange); }
 .qpub-presenter .pr-status--failed { color: var(--red); }

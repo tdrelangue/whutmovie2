@@ -25,7 +25,7 @@ function OptionsGrid({ options, correctIdx = null, selectedIdx = null }) {
             className={`opt-card ${isCorrect ? 'opt-correct' : ''} ${isWrong ? 'opt-wrong' : ''} ${isDimmed ? 'opt-dimmed' : ''}`}
             style={makeStyle(OPT_COLORS[i % OPT_COLORS.length])}
           >
-            <span className="opt-letter">{OPT_LETTERS[i]}</span>
+            <span className="opt-letter">{isCorrect ? '✓' : isWrong ? '✗' : OPT_LETTERS[i]}</span>
             <span className="opt-text">{opt || '…'}</span>
           </div>
         )

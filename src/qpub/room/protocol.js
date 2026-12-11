@@ -13,6 +13,9 @@
 export const PROTOCOL_VERSION = 1
 export const MAX_TEAMS = 12
 export const TEAM_NAME_MAX = 24
+// Phones remembered by the laptop: far above a real table, low enough that
+// fake joins can't swell the state sent to every phone.
+export const MAX_PLAYERS = 100
 
 const MC_TYPES = new Set(['synopsis-mc', 'clip-mc'])
 const AB_TYPES = new Set(['synopsis', 'clip', 'trailer-duel'])
@@ -77,6 +80,23 @@ function questionView(game) {
   }
 }
 
+// Every phone receives the same state, so it must not learn the other
+// phones' player ids (the token route would let it speak as them). Each
+// phone is listed by a short tag of its id: enough for a phone to find its
+// own team, useless for finding anyone else's id.
+export function phoneTag(playerId) {
+  let hash = 0x811c9dc5
+  for (const char of String(playerId)) {
+    hash ^= char.charCodeAt(0)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+function taggedPlayers(players = {}) {
+  return Object.fromEntries(Object.entries(players).map(([id, teamId]) => [phoneTag(id), teamId]))
+}
+
 // game: the laptop's state (teams, scores, rounds, indexes, phases, players).
 export function buildPhoneState(game) {
   const round = game.rounds[game.roundIdx]
@@ -86,7 +106,7 @@ export function buildPhoneState(game) {
     phase: phonePhase(game),
     teams: game.teams.map(({ id, name, color }) => ({ id, name, color })),
     scores: game.scores,
-    players: game.players,
+    players: taggedPlayers(game.players),
     roundName: game.gameActive && round ? round.name : null,
     question: questionView(game),
   }
@@ -116,6 +136,15 @@ export function parseInbound(message) {
     return isChoice ? { type, playerId, key: message.key.slice(0, 16), choice } : null
   }
   return null
+}
+
+// Over Ably, a message must come from the client its playerId names: the
+// token route gives each phone the client ID "p-<playerId>" and Ably stamps
+// it on every message, so a phone can't speak for another. Tabs of one
+// browser (test mode) carry no sender.
+export function isFromSender(playerId, senderId, mode) {
+  if (mode === 'local') return true
+  return typeof senderId === 'string' && senderId === `p-${playerId}`
 }
 
 // Checks a phone's answer against the question. Returns null when the

@@ -330,7 +330,8 @@
   font-family: var(--font-d);
   font-size: 11px;
   letter-spacing: .2em;
-  animation: qpub-blink .8s step-end infinite;
+  /* Blinks a few times then stays: nothing flashes for more than 5 s. */
+  animation: qpub-blink .8s step-end 4;
 }
 
 .qpub-root .skip-link {
@@ -342,7 +343,8 @@
   font-family: var(--font-h);
   letter-spacing: .06em;
   text-decoration: underline;
-  padding: 0;
+  padding: 4px 0;
+  min-height: 24px;
   cursor: pointer;
   transition: color .13s;
 }

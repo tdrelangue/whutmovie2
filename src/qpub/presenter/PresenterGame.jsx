@@ -39,7 +39,7 @@ function MediaControls({ state, send }) {
       {question?.isDuel && questionPhase !== 'idle' && (
         <div className="pr-duel">
           {['a', 'b'].map((which, i) => (
-            <button key={which} className={`pr-btn ${duelShown === which ? 'is-active' : ''}`}
+            <button key={which} type="button" aria-pressed={duelShown === which} className={`pr-btn ${duelShown === which ? 'is-active' : ''}`}
               onClick={() => send({ type: 'duelShow', which })}>▶ {t('Bande-annonce #{n}', { n: i + 1 })}</button>
           ))}
         </div>
@@ -57,7 +57,7 @@ function QuestionCard({ state }) {
   const answer = answerText(question, t)
   return (
     <div className="pr-card">
-      <div className="pr-kicker">{t('Round {n}', { n: round.number })} · {round.name} · {t('Question {n}/{total}', { n: question.number, total: question.total })}</div>
+      <div className="pr-kicker">{roundTitle(round, t)} · {t('Question {n}/{total}', { n: question.number, total: question.total })}</div>
       {question.text && <p className="pr-text">{question.text}</p>}
       {answer && <div className="pr-answer">{t('Réponse :')} <strong>{answer}</strong></div>}
       {question.kind === 'buzz' && question.hint && <div className="pr-answer">💡 {question.hint}</div>}
@@ -108,7 +108,7 @@ function JudgePanel({ state, send }) {
   const isCountdown = state.question.kind === 'buzz'
   return (
     <div className="pr-section" style={team ? makeStyle(team.color) : undefined}>
-      <div className="pr-hand">{t('{team} a la main', { team: team?.name ?? t('Une équipe') })}</div>
+      <div className="pr-hand" role="status">{t('{team} a la main', { team: team?.name ?? t('Une équipe') })}</div>
       {isCountdown ? (
         <div className="pr-row">
           <BigButton tone="good" onClick={() => send({ type: 'judge', choice: 'correct' })}>{t('✓ Correct ({n} pts)', { n: state.countdown.points })}</BigButton>
@@ -124,6 +124,12 @@ function JudgePanel({ state, send }) {
   )
 }
 
+// "Round 1 · Round 1" when the round kept its default name: say it once.
+function roundTitle(round, t) {
+  const number = t('Round {n}', { n: round.number })
+  return !round.name || round.name === number || round.name === `Round ${round.number}` ? number : `${number} · ${round.name}`
+}
+
 function nextLabel(state, t) {
   if (state.isLastQuestion && state.isLastRound) return t('🏆 Voir les résultats')
   return state.isLastQuestion ? t('→ Round suivant') : t('→ Question suivante')
@@ -136,7 +142,7 @@ function RevealPanel({ state, send }) {
     : state.result.correct ? `✓ ${team?.name ?? ''} +${state.result.points}` : `✗ ${t('{team} a raté', { team: team?.name ?? '' })}`
   return (
     <div className="pr-section">
-      <div className={`pr-verdict ${state.result?.correct ? 'is-good' : 'is-bad'}`}>{verdict}</div>
+      <div role="status" className={`pr-verdict ${state.result?.correct ? 'is-good' : 'is-bad'}`}>{verdict}</div>
       {state.question.hasTrailer && <button className="pr-btn" onClick={() => send({ type: 'trailer' })}>{t('🎞 Lancer la bande-annonce')}</button>}
       <BigButton onClick={() => send({ type: 'advance' })}>{nextLabel(state, t)}</BigButton>
     </div>

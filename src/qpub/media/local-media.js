@@ -37,10 +37,18 @@ export async function saveLocalVideo(file) {
   return { key, url: URL.createObjectURL(file) }
 }
 
+// One URL per stored video for the life of the page: loading a save again
+// reuses it instead of making (and leaking) a new one each time.
+const urlsByKey = new Map()
+
 async function loadLocalVideoUrl(key) {
+  if (urlsByKey.has(key)) return urlsByKey.get(key)
   try {
     const blob = await runStore('readonly', (store) => store.get(key))
-    return blob ? URL.createObjectURL(blob) : null
+    if (!blob) return null
+    const url = URL.createObjectURL(blob)
+    urlsByKey.set(key, url)
+    return url
   } catch {
     return null
   }

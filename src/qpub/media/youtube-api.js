@@ -7,7 +7,7 @@ export function loadYouTubeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (ytApiPromise) return ytApiPromise;
 
-  ytApiPromise = new Promise((resolve) => {
+  ytApiPromise = new Promise((resolve, reject) => {
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       previousReady?.();
@@ -15,6 +15,13 @@ export function loadYouTubeApi() {
     };
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
+    // Blocked script (offline, ad blocker): fail now, and let the next
+    // player try again instead of waiting forever.
+    tag.onerror = () => {
+      ytApiPromise = null;
+      tag.remove();
+      reject(new Error("YouTube API unavailable"));
+    };
     document.head.appendChild(tag);
   });
   return ytApiPromise;

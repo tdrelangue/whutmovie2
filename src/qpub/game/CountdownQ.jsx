@@ -46,6 +46,10 @@ function Ring({ current, max }) {
   )
 }
 
+// The ring moves ten times a second: smooth to the eye, and the whole game
+// screen doesn't redraw at 20 Hz while YouTube is decoding.
+const TICK_MS = 100
+
 export default function CountdownQ({
   question, round,
   questionPhase, questionResult, buzzedTeamId,
@@ -70,6 +74,8 @@ export default function CountdownQ({
   // While fullscreen the video box fills the screen (.is-fullscreen) and
   // the ring is portaled to the root so it floats above the video.
   const gameRoot = () => videoWrapRef.current?.closest('.qpub-root') ?? null
+  // Kept apart from the video ref: on unmount React has already cleared that one.
+  const fullscreenRootRef = useRef(null)
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(document.fullscreenElement !== null && document.fullscreenElement === gameRoot())
@@ -81,12 +87,17 @@ export default function CountdownQ({
 
   // Leaving the question while fullscreen leaves fullscreen too.
   useEffect(() => () => {
-    if (document.fullscreenElement && document.fullscreenElement === gameRoot()) document.exitFullscreen()
+    const root = fullscreenRootRef.current
+    if (root && document.fullscreenElement === root) document.exitFullscreen().catch(() => {})
   }, [])
 
   const toggleFullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen()
-    else gameRoot()?.requestFullscreen()
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {})
+      return
+    }
+    fullscreenRootRef.current = gameRoot()
+    fullscreenRootRef.current?.requestFullscreen().catch(() => {})
   }
   // The points-timer must not start on the click that *requests* playback —
   // it has to wait for the video to actually be visible to players (past
@@ -136,7 +147,7 @@ export default function CountdownQ({
         // makes `duration` an actual cap, not just a scoring-speed knob.
         videoRef.current?.pause()
       }
-    }, 50)
+    }, TICK_MS)
 
     return () => clearInterval(intervalRef.current)
   }, [cdRunning, cdFrozen, videoPlaying]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -174,8 +185,9 @@ export default function CountdownQ({
   // subtree, and by then this block has moved out of it).
   const ringBlock = (
     <div className="cdq-ring-panel">
-      <button className="cdq-fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? t('Quitter le plein écran') : t('Plein écran')}>
-        {isFullscreen ? '✕' : '⛶'}
+      <button type="button" className="cdq-fullscreen-btn" onClick={toggleFullscreen} aria-pressed={isFullscreen}
+        aria-label={isFullscreen ? t('Quitter le plein écran') : t('Plein écran')} title={isFullscreen ? t('Quitter le plein écran') : t('Plein écran')}>
+        <span aria-hidden="true">{isFullscreen ? '✕' : '⛶'}</span>
       </button>
       <Ring current={cdCurrentPoints} max={question.maxPoints} />
 

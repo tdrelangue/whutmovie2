@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { makeStyle } from '../utils'
 import { useLang } from '../i18n/lang'
+import { Announce } from '../ui/announce'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const OPTION_COLORS = ['#FFE600', '#00FFCC', '#FF0066', '#FF6B00', '#A855F7', '#00BFFF']
@@ -75,6 +76,7 @@ function Result({ question, myTeamId, buzzedTeam }) {
   const answer = answerText(question, t)
   return (
     <div className={`ph-result ph-result--${headline.tone}`}>
+      <Announce text={answer ? `${headline.text}. ${t('Réponse :')} ${answer}` : headline.text} />
       <div className="ph-result-title">{headline.text}</div>
       {answer && <div className="ph-result-answer">{t('Réponse :')} <strong>{answer}</strong></div>}
       <div className="ph-hint">{t('Regardez l’écran')}</div>
@@ -100,19 +102,21 @@ export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
   }
 
   if (question.stage === 'idle') {
-    return <div className="ph-wait"><div className="ph-big">{t('Prochaine question…')}</div><div className="ph-hint">{t('Regardez l’écran')}</div></div>
+    return <div className="ph-wait"><Announce text={t('Prochaine question…')} /><div className="ph-big">{t('Prochaine question…')}</div><div className="ph-hint">{t('Regardez l’écran')}</div></div>
   }
   if (question.stage === 'playing') {
     if (sentKey === question.key) {
-      return <div className="ph-wait"><div className="ph-big">{t('Réponse envoyée…')}</div></div>
+      return <div className="ph-wait"><Announce text={t('Réponse envoyée…')} /><div className="ph-big">{t('Réponse envoyée…')}</div></div>
     }
-    return <AnswerButtons question={question} onAnswer={handleAnswer} />
+    return <><Announce text={t('La question est ouverte : répondez !')} /><AnswerButtons question={question} onAnswer={handleAnswer} /></>
   }
   if (question.stage === 'buzzed') {
     const isMine = buzzedTeam?.id === myTeamId
+    const handText = isMine ? t('Vous avez la main !') : t('{team} a la main', { team: buzzedTeam?.name ?? t('Une équipe') })
     return (
       <div className="ph-wait" style={buzzedTeam ? makeStyle(buzzedTeam.color) : undefined}>
-        <div className="ph-big ph-tinted">{isMine ? t('Vous avez la main !') : t('{team} a la main', { team: buzzedTeam?.name ?? t('Une équipe') })}</div>
+        <Announce text={handText} />
+        <div className="ph-big ph-tinted">{handText}</div>
         <div className="ph-hint">{isMine ? t('Donnez votre réponse au présentateur') : t('Regardez l’écran')}</div>
       </div>
     )

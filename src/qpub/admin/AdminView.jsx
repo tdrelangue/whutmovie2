@@ -4,6 +4,7 @@ import PreviewStage, { samplePlaceholder } from '../game/PreviewStage'
 import { PosterField, VideoFieldEditor } from './MediaFields'
 import { useCountdownDuration } from './use-countdown-duration'
 import VideoSettingsModal from './VideoSettingsModal'
+import Modal from '../ui/Modal'
 import './AdminView.css'
 import { LANGS, translate, useLang } from '../i18n/lang'
 
@@ -37,18 +38,13 @@ function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImpo
   })
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">📂 {t('Sauvegardes')}</span>
-          <div className="modal-head-actions">
-            <label className="sl-btn sm">
-              ⬆ {t('Importer')}
-              <input type="file" accept="application/json,.json" onChange={handleImport} hidden />
-            </label>
-            <button className="icon-btn" onClick={onClose}>✕</button>
-          </div>
-        </div>
+    <Modal title={<>📂 {t('Sauvegardes')}</>} onClose={onClose} closeLabel={t('Fermer')}
+      headActions={
+        <label className="sl-btn sm">
+          ⬆ {t('Importer')}
+          <input type="file" accept="application/json,.json" onChange={handleImport} hidden />
+        </label>
+      }>
         {importError && (
           <div className="modal-import-error">{t('⚠ Fichier de sauvegarde invalide ou corrompu.')}</div>
         )}
@@ -79,8 +75,7 @@ function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImpo
             ))}
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -89,12 +84,7 @@ function SavePrompt({ onConfirm, onCancel }) {
   const { t, lang } = useLang()
   const [name, setName] = useState(() => t('Partie du {date}', { date: new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR') }))
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-box save-prompt-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">💾 {t('Nommer la sauvegarde')}</span>
-          <button className="icon-btn" onClick={onCancel}>✕</button>
-        </div>
+    <Modal title={<>💾 {t('Nommer la sauvegarde')}</>} onClose={onCancel} closeLabel={t('Fermer')} className="save-prompt-box">
         <input
           className="save-name-input"
           value={name}
@@ -109,8 +99,7 @@ function SavePrompt({ onConfirm, onCancel }) {
           </button>
           <button className="sl-btn" onClick={onCancel}>{t('Annuler')}</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -130,12 +119,7 @@ function PointsModal({ pointSettings, onApply, onClose }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box points-modal-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">🎯 {t('Points par type de question')}</span>
-          <button className="icon-btn" onClick={onClose}>✕</button>
-        </div>
+    <Modal title={<>🎯 {t('Points par type de question')}</>} onClose={onClose} closeLabel={t('Fermer')} className="points-modal-box">
         <div className="points-rows">
           {POINT_TYPE_ORDER.map(type => (
             <div key={type} className="points-row">
@@ -169,8 +153,7 @@ function PointsModal({ pointSettings, onApply, onClose }) {
           <button className="save-confirm-btn" onClick={apply}>✓ {t('Appliquer')}</button>
           <button className="sl-btn" onClick={onClose}>{t('Annuler')}</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -185,12 +168,7 @@ function DrinkRatioModal({ drinkRatios, onApply, onClose }) {
   const apply = () => { onApply(draft); onClose() }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box points-modal-box" onClick={e => e.stopPropagation()}>
-        <div className="modal-head">
-          <span className="modal-title">🍺 {t('Ratio boisson par type')}</span>
-          <button className="icon-btn" onClick={onClose}>✕</button>
-        </div>
+    <Modal title={<>🍺 {t('Ratio boisson par type')}</>} onClose={onClose} closeLabel={t('Fermer')} className="points-modal-box">
         <p className="points-mode-hint" style={{ padding: '10px 18px 0' }}>
           {t('Pour les questions en mode « Perdants boivent » : combien de points valent 1 gorgée.')}
         </p>
@@ -209,8 +187,7 @@ function DrinkRatioModal({ drinkRatios, onApply, onClose }) {
           <button className="save-confirm-btn" onClick={apply}>✓ {t('Appliquer')}</button>
           <button className="sl-btn" onClick={onClose}>{t('Annuler')}</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -306,13 +283,14 @@ function TeamCard({ team, onRemove, onUpdate }) {
             onKeyDown={e => e.key === 'Enter' && commit()}
           />
         ) : (
-          <span className="team-name" title={t('Cliquer pour renommer')}
+          <button type="button" className="team-name" title={t('Cliquer pour renommer')}
+            aria-label={t('Renommer {name}', { name: team.name })}
             onClick={() => { setDraft(team.name); setEditing(true) }}>
-            {team.name}<span className="edit-icon"> ✎</span>
-          </span>
+            {team.name}<span className="edit-icon" aria-hidden="true"> ✎</span>
+          </button>
         )}
       </div>
-      <button className="icon-btn danger" onClick={() => onRemove(team.id)}>✕</button>
+      <button className="icon-btn danger" onClick={() => onRemove(team.id)} aria-label={t('Supprimer {name}', { name: team.name })}>✕</button>
     </div>
   )
 }
@@ -349,9 +327,9 @@ function RoundListItem({ round, index, total, selected, onSelect, onRemove, onMo
         </div>
       </div>
       <div className="rli-btns" onClick={e => e.stopPropagation()}>
-        <button className="icon-btn sm" disabled={index === 0} onClick={() => onMove(round.id, -1)}>▲</button>
-        <button className="icon-btn sm" disabled={index === total - 1} onClick={() => onMove(round.id, 1)}>▼</button>
-        <button className="icon-btn sm danger" onClick={() => onRemove(round.id)}>✕</button>
+        <button className="icon-btn sm" disabled={index === 0} onClick={() => onMove(round.id, -1)} aria-label={t('Monter')}>▲</button>
+        <button className="icon-btn sm" disabled={index === total - 1} onClick={() => onMove(round.id, 1)} aria-label={t('Descendre')}>▼</button>
+        <button className="icon-btn sm danger" onClick={() => onRemove(round.id)} aria-label={t('Supprimer')}>✕</button>
       </div>
     </div>
   )
@@ -434,6 +412,7 @@ function MCOptionsEditor({ q, roundId, qId, onUpdate }) {
               disabled={q.options.length <= 2}
               onClick={() => removeOption(i)}
               title={t('Supprimer')}
+              aria-label={t('Supprimer')}
             >✕</button>
           </div>
         ))}
@@ -491,11 +470,11 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
           {!open && preview && <span className="qi-preview">{preview}{preview.length >= 48 ? '…' : ''}</span>}
         </div>
         <div className="qi-btns" onClick={e => e.stopPropagation()}>
-          <button className="icon-btn sm" title={t('Aperçu')} onClick={() => setShowPreview(true)}>👁</button>
-          <button className="icon-btn sm" disabled={index === 0} onClick={() => onMove(round.id, q.id, -1)}>▲</button>
-          <button className="icon-btn sm" disabled={index === total - 1} onClick={() => onMove(round.id, q.id, 1)}>▼</button>
-          <button className="icon-btn sm danger" onClick={() => onRemove(round.id, q.id)}>✕</button>
-          <button className="icon-btn sm qi-toggle" onClick={() => setOpen(o => !o)}>{open ? '▾' : '▸'}</button>
+          <button className="icon-btn sm" title={t('Aperçu')} aria-label={t('Aperçu')} onClick={() => setShowPreview(true)}>👁</button>
+          <button className="icon-btn sm" disabled={index === 0} onClick={() => onMove(round.id, q.id, -1)} aria-label={t('Monter')}>▲</button>
+          <button className="icon-btn sm" disabled={index === total - 1} onClick={() => onMove(round.id, q.id, 1)} aria-label={t('Descendre')}>▼</button>
+          <button className="icon-btn sm danger" onClick={() => onRemove(round.id, q.id)} aria-label={t('Supprimer')}>✕</button>
+          <button className="icon-btn sm qi-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? t('Replier') : t('Déplier')}>{open ? '▾' : '▸'}</button>
         </div>
       </div>
 

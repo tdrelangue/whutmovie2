@@ -171,3 +171,18 @@ Presenter phone at `/post-credits/host`, reached through a second QR code in the
 - **What is not translated:** what the host types (round names, questions, team names, answer labels), the riddles and the homepage. Default answer labels ("Real movie" / "Parody", "Trailer #1 / #2") follow the laptop's language when the round is created, and switching the round type swaps them whichever language they were made in.
 - **Duel on phones:** the phone now writes "Which trailer is the real one?" and the trailer labels itself, so a French phone and an English laptop each show their own language.
 - **Tested in the browser:** laptop in English and French, a duel played with an English presenter phone and a French player phone, answer scored on all three, end screens.
+
+## 16. Phase 4 result (2026-12-11)
+
+- **Tests:** `npm test` runs 98 unit tests (game flow, scoring, phone and presenter messages, saves, riddles, room tokens, rate limit, missing English texts). `npm run test:e2e` plays a full game in Chrome with a laptop and two phones (local mode, no Ably) and checks a wrong room code.
+- **Game flow:** moved out of the laptop screen into one pure function (`src/qpub/game/game-flow.js`), so every rule is tested without a browser.
+- **Security fixes:**
+  - A phone can only speak for itself. Over Ably the laptop checks that each message comes from the client its token was made for, and phones no longer receive the other phones' ids (each phone is listed by a short tag of its id).
+  - Once the game has started, a phone can't change team. The laptop remembers at most 100 phones.
+  - The token route and the Six Degrees routes refuse more than 40 / 120 calls a minute from one address (per server instance: it slows a script down, a Vercel firewall rule would be the stronger version). This protects the 500 monthly Ably clients and the TMDB quota.
+  - The Phase 0 lab page (`/qpub-lab`) only exists in development.
+- **Code fixes:** leaving fullscreen when the countdown question ends; an old "playing" report no longer starts the countdown clock early; a blocked YouTube script shows an error instead of loading forever; a late save load can't overwrite newer rounds; Six Degrees shows an error with "Réessayer" instead of freezing; switching to Admin or Six Degrees pauses the countdown; the countdown redraws 10 times a second instead of 20.
+- **Accessibility fixes:** screen readers hear what changes on the players' phones (question open, who has the hand, result, end); phone and presenter pages declare their language; grey text is now readable (contrast 4.5:1 or more); dialogs close with Escape and keep the keyboard inside; icon buttons have names; team rename works with the keyboard; less motion when the device asks for it; right / wrong answers on the TV also show ✓ / ✗, not only colours.
+- **Phone design pass (375 px):** long team names no longer push the score off the phone header; the presenter header no longer wraps; "Round 1 · Round 1" is said once. Screenshots: `tests/design/shots.spec.mjs` (run with `npx playwright test -c playwright.design.mjs`, `SHOTS_DIR` set to a folder).
+- **Accepted, not changed:** a 5-letter room code (with the rate limit, guessing a room's host key takes years); the Ably key also signs room codes (a separate secret is optional); posters from an imported save can point to any https address.
+- **Still to do:** Thomas approves the design on the Vercel preview; a game on real phones over 4G; `ABLY_API_KEY` set in Vercel production.

@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { isConfigured } from "./sixdegrees-tmdb";
+import { isRateLimited } from "./rate-limit";
 
-// Shared wrapper for the Six Degrees routes: 503 when TMDB isn't set up,
-// 502 when TMDB fails (details stay in the server log, not the response).
-export async function sixDegreesRoute(run) {
+// Each route call costs TMDB requests: one machine may not loop on them.
+const LIMIT = { name: "sixdegrees", limit: 120, windowMs: 60_000 };
+
+// Shared wrapper for the Six Degrees routes: 429 past the rate limit, 503
+// when TMDB isn't set up, 502 when TMDB fails (details stay in the server
+// log, not the response).
+export async function sixDegreesRoute(request, run) {
+  if (isRateLimited(request, LIMIT)) {
+    return NextResponse.json({ error: "Trop de requêtes, réessayez dans une minute." }, { status: 429 });
+  }
   if (!isConfigured()) {
     return NextResponse.json({ error: "TMDB_API_KEY non configurée." }, { status: 503 });
   }
