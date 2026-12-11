@@ -81,3 +81,18 @@ export function saveFileSlug(name) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'sauvegarde'
 }
+
+// ── Saves kept on the admin's account (see /api/qpub/saves) ───────
+export const ACCOUNT_SAVE_NAME_MAX = 120
+// Posters travel inside the save as data URLs: allow a few megabytes,
+// under Vercel's 4.5 MB request limit.
+export const ACCOUNT_SAVE_MAX_CHARS = 4_000_000
+
+// Checks a save sent to the account: { name, data } or null.
+export function checkAccountSave(body) {
+  if (!isObject(body) || typeof body.name !== 'string' || !isValidSaveData(body.data)) return null
+  const name = body.name.trim().slice(0, ACCOUNT_SAVE_NAME_MAX)
+  if (!name) return null
+  if (JSON.stringify(body.data).length > ACCOUNT_SAVE_MAX_CHARS) return null
+  return { name, data: body.data }
+}

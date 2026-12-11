@@ -186,3 +186,18 @@ Presenter phone at `/post-credits/host`, reached through a second QR code in the
 - **Phone design pass (375 px):** long team names no longer push the score off the phone header; the presenter header no longer wraps; "Round 1 · Round 1" is said once. Screenshots: `tests/design/shots.spec.mjs` (run with `npx playwright test -c playwright.design.mjs`, `SHOTS_DIR` set to a folder).
 - **Accepted, not changed:** a 5-letter room code (with the rate limit, guessing a room's host key takes years); the Ably key also signs room codes (a separate secret is optional); posters from an imported save can point to any https address.
 - **Still to do:** Thomas approves the design on the Vercel preview; a game on real phones over 4G; `ABLY_API_KEY` set in Vercel production.
+
+## 17. Account saves, admin only (2026-12-11)
+
+Thomas's call: saves can be linked to an account, but **only for people signed in to the site's admin** (today just him). No sign-up, and no "connect" button in the game: accounts for everyone come later.
+
+- **How the game knows:** it asks `GET /api/qpub/saves`. Signed in at `/admin/login` (the `whutmovie_session` cookie) → the account saves appear; anything else (signed out, server error, table missing) → nothing account-related shows, the game works as before.
+- **What appears when signed in:**
+  - in the saves dialog, an "On my account" list (load, delete) above the browser saves;
+  - a ☁ button on each browser save to send it to the account;
+  - "Also on my account" in the save prompt, ticked by default.
+  The browser copy is always made, and if the account save fails a message says so.
+- **Database:** new table `QpubSave` (name, game data as JSON, owner = `AdminUser`, deleted with the user). Migration `20261211000000_add_qpub_saves`, additive only. **Not applied to any database yet.**
+- **Server checks:** every query is limited to the signed-in user, so one admin can't read or delete another admin's saves. A change must come from the site itself (Origin header), so another site can't use the session cookie. The game data is checked like an imported file. At most 4 MB per save and 200 saves per account.
+- **Tests:** route tests (signed out → 401, other site → 403, saves scoped to the user, bad saves refused) and a browser test with the API faked: save with the box ticked, load from the account, and with no session no account or sign-in shows.
+- **Still to do:** apply the migration (`npx prisma migrate deploy`) to the database the site uses, then try it signed in on the preview.

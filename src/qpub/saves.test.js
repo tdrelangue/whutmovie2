@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { isValidSaveData, parseSaveFile, remapPlayers, restoreRounds, saveFileSlug, serializeGame } from './saves'
+import { ACCOUNT_SAVE_MAX_CHARS, checkAccountSave, isValidSaveData, parseSaveFile, remapPlayers, restoreRounds, saveFileSlug, serializeGame } from './saves'
 import { awardedPoints } from './utils'
 
 const settings = { drinkingMode: true, pointSettings: {}, drinkRatios: {}, layouts: {}, videoSettings: { zoom: 1.35, hasBadge: false } }
@@ -87,5 +87,21 @@ describe('points won', () => {
   test('one sip to the whole table: one point per other team', () => {
     expect(awardedPoints({ drinkMode: 'distribute', distributeToAll: true }, teams)).toBe(2)
     expect(awardedPoints({ drinkMode: 'distribute', distributeToAll: true }, [])).toBe(0)
+  })
+})
+
+describe('saves sent to the account', () => {
+  const data = { teams: [{ name: 'Bières' }], rounds: [{ type: 'synopsis', questions: [] }] }
+
+  test('keeps a trimmed name and the game', () => {
+    expect(checkAccountSave({ name: '  Soirée  ', data })).toEqual({ name: 'Soirée', data })
+  })
+
+  test('refuses an empty name, a broken game or a huge one', () => {
+    expect(checkAccountSave({ name: '   ', data })).toBeNull()
+    expect(checkAccountSave({ name: 'x', data: { teams: 'no' } })).toBeNull()
+    expect(checkAccountSave(null)).toBeNull()
+    const huge = { ...data, rounds: [{ type: 'synopsis', questions: [{ text: 'x'.repeat(ACCOUNT_SAVE_MAX_CHARS) }] }] }
+    expect(checkAccountSave({ name: 'x', data: huge })).toBeNull()
   })
 })

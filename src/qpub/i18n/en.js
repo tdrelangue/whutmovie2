@@ -301,6 +301,20 @@ const EN = {
   "La question est ouverte : répondez !": "The question is open: answer now!",
   "Écrans du présentateur": "Presenter screens",
   "(vous)": "(you)",
+  "Supprimer « {name} » du compte ?": "Delete “{name}” from the account?",
+  "Sur mon compte": "On my account",
+  "Aucune partie sur le compte. Envoyez-en une avec ☁.": "No game on the account yet. Send one with ☁.",
+  "Dans ce navigateur": "In this browser",
+  "Envoyer {name} sur le compte": "Send {name} to the account",
+  "Envoyer sur le compte": "Send to the account",
+  "Aussi sur mon compte": "Also on my account",
+  "Sauvegardé dans ce navigateur, pas sur le compte : {error}": "Saved in this browser, not on the account: {error}",
+  "Sauvegarde en ligne indisponible, réessayez.": "Online saves are unavailable, try again.",
+  "Sauvegarde invalide.": "Invalid save.",
+  "Trop de sauvegardes sur le compte : supprimez-en une.": "Too many saves on the account: delete one.",
+  "Sauvegarde introuvable.": "Save not found.",
+  "Non connecté.": "Not signed in.",
+  "Requête refusée.": "Request refused.",
 }
 
 export default EN

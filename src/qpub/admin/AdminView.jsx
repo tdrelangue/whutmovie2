@@ -4,15 +4,27 @@ import PreviewStage, { samplePlaceholder } from '../game/PreviewStage'
 import { PosterField, VideoFieldEditor } from './MediaFields'
 import { useCountdownDuration } from './use-countdown-duration'
 import VideoSettingsModal from './VideoSettingsModal'
+import AccountSaves from './AccountSaves'
 import Modal from '../ui/Modal'
 import './AdminView.css'
 import { LANGS, translate, useLang } from '../i18n/lang'
 
 // ── Saves modal ──────────────────────────────────────────────────────
-function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImportSave, onClose }) {
+function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImportSave, account, onClose }) {
   const { t, lang } = useLang()
   const [saves, setSaves] = useState(() => onGetSaves())
   const [importError, setImportError] = useState(false)
+  const [uploadState, setUploadState] = useState({}) // save id → 'busy' | 'done' | error text
+
+  const handleUpload = async (id) => {
+    setUploadState(s => ({ ...s, [id]: 'busy' }))
+    try {
+      await account.uploadLocal(id)
+      setUploadState(s => ({ ...s, [id]: 'done' }))
+    } catch (e) {
+      setUploadState(s => ({ ...s, [id]: e.message }))
+    }
+  }
 
   const handleDelete = (id) => {
     onDeleteSave(id)
@@ -45,6 +57,8 @@ function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImpo
           <input type="file" accept="application/json,.json" onChange={handleImport} hidden />
         </label>
       }>
+        {account.isSignedIn && <AccountSaves account={account} formatDate={fmt} onLoaded={onClose} />}
+        {account.isSignedIn && <h3 className="account-saves-title">💻 {t('Dans ce navigateur')}</h3>}
         {importError && (
           <div className="modal-import-error">{t('⚠ Fichier de sauvegarde invalide ou corrompu.')}</div>
         )}
@@ -64,6 +78,13 @@ function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImpo
                   <button className="save-load-btn" onClick={() => { onLoadSave(s.id); onClose() }}>
                     {t('Charger')}
                   </button>
+                  {account.isSignedIn && (
+                    <button type="button" className="icon-btn" disabled={uploadState[s.id] === 'busy' || uploadState[s.id] === 'done'}
+                      onClick={() => handleUpload(s.id)} aria-label={t('Envoyer {name} sur le compte', { name: s.name })}
+                      title={uploadState[s.id] && uploadState[s.id] !== 'busy' && uploadState[s.id] !== 'done' ? t(uploadState[s.id]) : t('Envoyer sur le compte')}>
+                      {uploadState[s.id] === 'done' ? '✓' : uploadState[s.id] && uploadState[s.id] !== 'busy' ? '⚠' : '☁'}
+                    </button>
+                  )}
                   <button className="icon-btn" onClick={() => onExportSave(s.id)} title={t('Exporter en fichier')}>
                     ⬇
                   </button>
@@ -80,8 +101,10 @@ function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImpo
 }
 
 // ── Save name prompt ─────────────────────────────────────────────────
-function SavePrompt({ onConfirm, onCancel }) {
+function SavePrompt({ isSignedIn, onConfirm, onCancel }) {
   const { t, lang } = useLang()
+  const [toAccount, setToAccount] = useState(true)
+  const confirm = () => onConfirm(name.trim(), isSignedIn && toAccount)
   const [name, setName] = useState(() => t('Partie du {date}', { date: new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR') }))
   return (
     <Modal title={<>💾 {t('Nommer la sauvegarde')}</>} onClose={onCancel} closeLabel={t('Fermer')} className="save-prompt-box">
@@ -90,11 +113,17 @@ function SavePrompt({ onConfirm, onCancel }) {
           value={name}
           autoFocus
           onChange={e => setName(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && name.trim()) onConfirm(name.trim()); if (e.key === 'Escape') onCancel() }}
+          onKeyDown={e => { if (e.key === 'Enter' && name.trim()) confirm(); if (e.key === 'Escape') onCancel() }}
           placeholder={t('Nom de la sauvegarde…')}
         />
+        {isSignedIn && (
+          <label className="save-account-check">
+            <input type="checkbox" checked={toAccount} onChange={e => setToAccount(e.target.checked)} />
+            ☁ {t('Aussi sur mon compte')}
+          </label>
+        )}
         <div className="save-prompt-btns">
-          <button className="save-confirm-btn" disabled={!name.trim()} onClick={() => onConfirm(name.trim())}>
+          <button className="save-confirm-btn" disabled={!name.trim()} onClick={confirm}>
             💾 {t('Sauvegarder')}
           </button>
           <button className="sl-btn" onClick={onCancel}>{t('Annuler')}</button>
@@ -705,7 +734,7 @@ export default function AdminView({
   onAddRound, onRemoveRound, onMoveRound, onUpdateRound, onSelectRound,
   onAddQuestion, onRemoveQuestion, onUpdateQuestion, onMoveQuestion,
   onToggleDrinking, onLaunch, onSave, onLoadSave, onDeleteSave, onGetSaves,
-  onExportSave, onImportSave,
+  onExportSave, onImportSave, account,
 }) {
   const { t } = useLang()
   const selectedRound = rounds.find(r => r.id === selectedRoundId) ?? null
@@ -717,11 +746,19 @@ export default function AdminView({
   const [showVideo, setShowVideo] = useState(false)
   const [savedFlash, setSavedFlash] = useState(false)
 
-  const handleSave = (name) => {
-    onSave(name)
+  const [saveError, setSaveError] = useState(null)
+
+  // The browser copy is always made; an account failure is said, not hidden.
+  const handleSave = async (name, toAccount) => {
     setShowSavePrompt(false)
-    setSavedFlash(true)
-    setTimeout(() => setSavedFlash(false), 2000)
+    setSaveError(null)
+    try {
+      await onSave(name, toAccount)
+      setSavedFlash(true)
+      setTimeout(() => setSavedFlash(false), 2000)
+    } catch (e) {
+      setSaveError(e.message)
+    }
   }
 
   return (
@@ -733,11 +770,13 @@ export default function AdminView({
           onDeleteSave={onDeleteSave}
           onExportSave={onExportSave}
           onImportSave={onImportSave}
+          account={account}
           onClose={() => setShowSaves(false)}
         />
       )}
       {showSavePrompt && (
         <SavePrompt
+          isSignedIn={account.isSignedIn}
           onConfirm={handleSave}
           onCancel={() => setShowSavePrompt(false)}
         />
@@ -798,6 +837,9 @@ export default function AdminView({
             <button className="sl-btn" onClick={() => setShowSaves(true)}>
               📂 {t('Sauvegardes')}
             </button>
+            {saveError && (
+              <p className="save-account-error" role="alert">⚠ {t('Sauvegardé dans ce navigateur, pas sur le compte : {error}', { error: t(saveError) })}</p>
+            )}
             <button className="sl-btn" onClick={() => setShowPoints(true)}>
               🎯 Points
             </button>

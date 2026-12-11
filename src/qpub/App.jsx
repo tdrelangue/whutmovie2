@@ -7,7 +7,8 @@ import { YouTubePoolProvider } from './media/youtube-pool'
 import { LangProvider, LangSwitch, useLang } from './i18n/lang'
 import { MediaRemoteProvider } from './media/media-remote'
 import { attachLocalVideos } from './media/local-media'
-import { SAVES_KEY, parseSaveFile, remapPlayers, restoreRounds, restoreTeams, saveFileSlug, serializeGame } from './saves'
+import { useAccountSaves } from './use-account-saves'
+import { SAVES_KEY, isValidSaveData, parseSaveFile, remapPlayers, restoreRounds, restoreTeams, saveFileSlug, serializeGame } from './saves'
 import AdminView from './admin/AdminView'
 import GameView from './game/GameView'
 import SixDegreesView from './sixdegrees/SixDegreesView'
@@ -54,6 +55,7 @@ function QpubGame({ fontClasses = '' }) {
   const [drinkRatios, setDrinkRatios] = useState(defaultDrinkRatios)
   const [layouts, setLayouts] = useState(defaultLayouts)
   const [videoSettings, setVideoSettings] = useState(DEFAULT_VIDEO_SETTINGS)
+  const account = useAccountSaves()
   const [view, setView] = useState('admin')
 
   // ── Game state ───────────────────────────────────────────────────
@@ -311,15 +313,34 @@ function QpubGame({ fontClasses = '' }) {
     catch { alert(t('Impossible de sauvegarder (localStorage plein ?)')) }
   }
 
-  const saveGame = (name) => {
-    const data = serializeGame({ drinkingMode, pointSettings, drinkRatios, layouts, videoSettings, teams, rounds })
+  const currentGame = () => serializeGame({ drinkingMode, pointSettings, drinkRatios, layouts, videoSettings, teams, rounds })
+
+  // Saved in this browser, and also on the admin account when asked.
+  // The browser copy is kept even if the account one fails.
+  const saveGame = async (name, toAccount = false) => {
+    const data = currentGame()
     writeSaves([...readSaves(), { id: uid(), name, savedAt: new Date().toISOString(), data }])
+    if (toAccount) await account.upload(name, data)
   }
 
   const loadSave = (saveId) => {
     const entry = readSaves().find(s => s.id === saveId)
-    if (!entry) return
-    const { data } = entry
+    if (entry) applySaveData(entry.data)
+  }
+
+  // An account save comes from the server: checked like an imported file.
+  const loadAccountSave = async (saveId) => {
+    const save = await account.fetchData(saveId)
+    if (!isValidSaveData(save?.data)) throw new Error('Sauvegarde invalide.')
+    applySaveData(save.data)
+  }
+
+  const uploadLocalSave = async (saveId) => {
+    const entry = readSaves().find(s => s.id === saveId)
+    if (entry) await account.upload(entry.name, entry.data)
+  }
+
+  const applySaveData = (data) => {
     setDrinkingMode(data.drinkingMode ?? false)
     setPointSettings({ ...DEFAULT_POINTS, ...(data.pointSettings ?? {}) })
     setDrinkRatios({ ...defaultDrinkRatios(), ...(data.drinkRatios ?? {}) })
@@ -419,6 +440,7 @@ function QpubGame({ fontClasses = '' }) {
             onGetSaves={readSaves}
             onExportSave={exportSave}
             onImportSave={importSave}
+            account={{ ...account, load: loadAccountSave, uploadLocal: uploadLocalSave }}
           />
         ) : view === 'game' ? (
           <GameView
