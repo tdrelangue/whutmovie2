@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { makeStyle } from '../utils'
 import { TEAM_NAME_MAX, cleanTeamName } from '../room/protocol'
+import { useLang } from '../i18n/lang'
 
 function TeamRow({ team, score, canRemove, send }) {
+  const { t } = useLang()
   const [draft, setDraft] = useState(null)
   const isEditing = draft !== null
 
@@ -15,7 +17,7 @@ function TeamRow({ team, score, canRemove, send }) {
     setDraft(null)
   }
   const handleRemove = () => {
-    if (window.confirm(`Retirer l’équipe « ${team.name} » ?`)) send({ type: 'teamRemove', teamId: team.id })
+    if (window.confirm(t('Retirer l’équipe « {team} » ?', { team: team.name }))) send({ type: 'teamRemove', teamId: team.id })
   }
 
   return (
@@ -23,17 +25,17 @@ function TeamRow({ team, score, canRemove, send }) {
       {isEditing ? (
         <form className="pr-team-edit" onSubmit={handleSave}>
           <input className="pr-input" value={draft} maxLength={TEAM_NAME_MAX} autoFocus
-            aria-label={`Nouveau nom pour ${team.name}`} onChange={e => setDraft(e.target.value)} />
+            aria-label={t('Nouveau nom pour {team}', { team: team.name })} onChange={e => setDraft(e.target.value)} />
           <button className="pr-btn pr-btn--small" type="submit">OK</button>
-          <button className="pr-btn pr-btn--small pr-btn--ghost" type="button" onClick={() => setDraft(null)}>Annuler</button>
+          <button className="pr-btn pr-btn--small pr-btn--ghost" type="button" onClick={() => setDraft(null)}>{t('Annuler')}</button>
         </form>
       ) : (
         <>
           <span className="pr-team-name">{team.name}</span>
           <span className="pr-team-meta">{team.phones > 0 ? `📱${team.phones}` : ''}</span>
           <span className="pr-team-score">{score}</span>
-          <button className="pr-icon" onClick={() => setDraft(team.name)} aria-label={`Renommer ${team.name}`}>✎</button>
-          {canRemove && <button className="pr-icon" onClick={handleRemove} aria-label={`Retirer ${team.name}`}>✕</button>}
+          <button className="pr-icon" onClick={() => setDraft(team.name)} aria-label={t('Renommer {team}', { team: team.name })}>✎</button>
+          {canRemove && <button className="pr-icon" onClick={handleRemove} aria-label={t('Retirer {team}', { team: team.name })}>✕</button>}
         </>
       )}
     </li>
@@ -42,6 +44,7 @@ function TeamRow({ team, score, canRemove, send }) {
 
 // Teams as the presenter manages them: add, rename, remove (before the game).
 export default function PresenterTeams({ state, send }) {
+  const { t } = useLang()
   const [name, setName] = useState('')
   const canAdd = state.teams.length < 12
 
@@ -54,8 +57,8 @@ export default function PresenterTeams({ state, send }) {
   }
 
   return (
-    <section className="pr-panel" aria-label="Équipes">
-      {state.teams.length === 0 && <p className="pr-muted">Aucune équipe. Ajoutez-en ou laissez les joueurs rejoindre avec leur téléphone.</p>}
+    <section className="pr-panel" aria-label={t('Équipes')}>
+      {state.teams.length === 0 && <p className="pr-muted">{t('Aucune équipe. Ajoutez-en ou laissez les joueurs rejoindre avec leur téléphone.')}</p>}
       <ul className="pr-teams">
         {state.teams.map(team => (
           <TeamRow key={team.id} team={team} score={state.scores[team.id] || 0} canRemove={!state.gameActive} send={send} />
@@ -63,9 +66,9 @@ export default function PresenterTeams({ state, send }) {
       </ul>
       {canAdd && (
         <form className="pr-add" onSubmit={handleAdd}>
-          <input className="pr-input" value={name} maxLength={TEAM_NAME_MAX} placeholder="Nouvelle équipe"
-            aria-label="Nom de la nouvelle équipe" onChange={e => setName(e.target.value)} />
-          <button className="pr-btn" type="submit" disabled={!cleanTeamName(name)}>+ Ajouter</button>
+          <input className="pr-input" value={name} maxLength={TEAM_NAME_MAX} placeholder={t('Nouvelle équipe')}
+            aria-label={t('Nom de la nouvelle équipe')} onChange={e => setName(e.target.value)} />
+          <button className="pr-btn" type="submit" disabled={!cleanTeamName(name)}>+ {t('Ajouter')}</button>
         </form>
       )}
     </section>

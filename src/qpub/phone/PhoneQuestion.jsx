@@ -2,26 +2,35 @@
 
 import { useEffect, useState } from 'react'
 import { makeStyle } from '../utils'
+import { useLang } from '../i18n/lang'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const OPTION_COLORS = ['#FFE600', '#00FFCC', '#FF0066', '#FF6B00', '#A855F7', '#00BFFF']
+
+// Duel labels are the same for every game: written in the phone's language.
+function choiceLabels(question, t) {
+  if (!question.isDuel) return question.labels
+  return { a: t('Bande-annonce #{n}', { n: 1 }), b: t('Bande-annonce #{n}', { n: 2 }) }
+}
 
 function vibrate() {
   try { navigator.vibrate?.(35) } catch { /* not supported */ }
 }
 
 function AnswerButtons({ question, onAnswer }) {
+  const { t } = useLang()
   if (question.kind === 'buzz') {
     return (
-      <button className="ph-buzz" onClick={() => onAnswer('buzz')}>BUZZ !</button>
+      <button className="ph-buzz" onClick={() => onAnswer('buzz')}>{t('BUZZ !')}</button>
     )
   }
+  const labels = choiceLabels(question, t)
   const choices = question.kind === 'ab'
-    ? [{ value: 'a', letter: 'A', text: question.labels.a }, { value: 'b', letter: 'B', text: question.labels.b }]
+    ? [{ value: 'a', letter: 'A', text: labels.a }, { value: 'b', letter: 'B', text: labels.b }]
     : question.options.map((text, i) => ({ value: i, letter: LETTERS[i], text }))
   return (
     <>
-    {question.prompt && <div className="ph-prompt">{question.prompt}</div>}
+    {question.isDuel && <div className="ph-prompt">{t('Quelle est la vraie bande-annonce ?')}</div>}
     <div className={`ph-choices ph-choices--${choices.length}`}>
       {choices.map((choice, i) => (
         <button
@@ -39,35 +48,36 @@ function AnswerButtons({ question, onAnswer }) {
   )
 }
 
-function answerText(question) {
+function answerText(question, t) {
   const { answer } = question.result
-  if (question.kind === 'ab' && (answer === 'a' || answer === 'b')) return question.labels[answer]
+  if (question.kind === 'ab' && (answer === 'a' || answer === 'b')) return choiceLabels(question, t)[answer]
   if (question.kind === 'mc' && Number.isInteger(answer)) {
     return `${LETTERS[answer]} — ${question.options[answer] || '…'}`
   }
   return null
 }
 
-function resultHeadline(question, myTeamId, buzzedTeam) {
+function resultHeadline(question, myTeamId, buzzedTeam, t) {
   const { result } = question
-  if (!buzzedTeam) return { tone: 'none', text: 'Personne n’a répondu' }
+  if (!buzzedTeam) return { tone: 'none', text: t('Personne n’a répondu') }
   if (buzzedTeam.id === myTeamId) {
-    if (result.correct) return { tone: 'win', text: `Bonne réponse ! +${result.points}` }
-    if (result.correct === false) return { tone: 'lose', text: 'Raté !' }
-    return { tone: 'none', text: 'Réponse révélée' }
+    if (result.correct) return { tone: 'win', text: t('Bonne réponse ! +{n}', { n: result.points }) }
+    if (result.correct === false) return { tone: 'lose', text: t('Raté !') }
+    return { tone: 'none', text: t('Réponse révélée') }
   }
-  const verb = result.correct ? 'a trouvé' : 'a raté'
-  return { tone: 'other', text: `${buzzedTeam.name} ${verb}` }
+  const text = result.correct ? t('{team} a trouvé', { team: buzzedTeam.name }) : t('{team} a raté', { team: buzzedTeam.name })
+  return { tone: 'other', text }
 }
 
 function Result({ question, myTeamId, buzzedTeam }) {
-  const headline = resultHeadline(question, myTeamId, buzzedTeam)
-  const answer = answerText(question)
+  const { t } = useLang()
+  const headline = resultHeadline(question, myTeamId, buzzedTeam, t)
+  const answer = answerText(question, t)
   return (
     <div className={`ph-result ph-result--${headline.tone}`}>
       <div className="ph-result-title">{headline.text}</div>
-      {answer && <div className="ph-result-answer">Réponse : <strong>{answer}</strong></div>}
-      <div className="ph-hint">Regardez l’écran</div>
+      {answer && <div className="ph-result-answer">{t('Réponse :')} <strong>{answer}</strong></div>}
+      <div className="ph-hint">{t('Regardez l’écran')}</div>
     </div>
   )
 }
@@ -75,6 +85,7 @@ function Result({ question, myTeamId, buzzedTeam }) {
 // One question as a phone sees it: waiting, answer buttons, who has the
 // hand, then the result.
 export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
+  const { t } = useLang()
   const [sentKey, setSentKey] = useState(null)
   // A buzz the presenter turns down reopens the question: buttons come back.
   useEffect(() => {
@@ -89,11 +100,11 @@ export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
   }
 
   if (question.stage === 'idle') {
-    return <div className="ph-wait"><div className="ph-big">Prochaine question…</div><div className="ph-hint">Regardez l’écran</div></div>
+    return <div className="ph-wait"><div className="ph-big">{t('Prochaine question…')}</div><div className="ph-hint">{t('Regardez l’écran')}</div></div>
   }
   if (question.stage === 'playing') {
     if (sentKey === question.key) {
-      return <div className="ph-wait"><div className="ph-big">Réponse envoyée…</div></div>
+      return <div className="ph-wait"><div className="ph-big">{t('Réponse envoyée…')}</div></div>
     }
     return <AnswerButtons question={question} onAnswer={handleAnswer} />
   }
@@ -101,8 +112,8 @@ export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
     const isMine = buzzedTeam?.id === myTeamId
     return (
       <div className="ph-wait" style={buzzedTeam ? makeStyle(buzzedTeam.color) : undefined}>
-        <div className="ph-big ph-tinted">{isMine ? 'Vous avez la main !' : `${buzzedTeam?.name ?? 'Une équipe'} a la main`}</div>
-        <div className="ph-hint">{isMine ? 'Donnez votre réponse au présentateur' : 'Regardez l’écran'}</div>
+        <div className="ph-big ph-tinted">{isMine ? t('Vous avez la main !') : t('{team} a la main', { team: buzzedTeam?.name ?? t('Une équipe') })}</div>
+        <div className="ph-hint">{isMine ? t('Donnez votre réponse au présentateur') : t('Regardez l’écran')}</div>
       </div>
     )
   }

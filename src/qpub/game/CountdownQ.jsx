@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { makeStyle, DEFAULT_LAYOUT } from '../utils'
 import VideoBox from './VideoBox'
+import { useLang } from '../i18n/lang'
 import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
 import './CountdownQ.css'
@@ -57,6 +58,7 @@ export default function CountdownQ({
 }) {
   const startTimeRef   = useRef(null)
   const startPtsRef    = useRef(cdCurrentPoints)
+  const { t } = useLang()
   const intervalRef    = useRef(null)
   const videoRef        = useRef(null)
   const videoWrapRef    = useRef(null)
@@ -161,9 +163,9 @@ export default function CountdownQ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [questionPhase, timedOut, teams, onBuzz])
 
-  const nextLabel = isLastQuestion && isLastRound ? '🏆 Voir les résultats'
-                  : isLastQuestion ? '→ Round suivant'
-                  : '→ Question suivante'
+  const nextLabel = isLastQuestion && isLastRound ? t('🏆 Voir les résultats')
+                  : isLastQuestion ? t('→ Round suivant')
+                  : t('→ Question suivante')
 
   // Defined once, rendered in one of two places: normally as a static block
   // in the controls pane (the real right-hand zone), or — while fullscreen —
@@ -172,29 +174,29 @@ export default function CountdownQ({
   // subtree, and by then this block has moved out of it).
   const ringBlock = (
     <div className="cdq-ring-panel">
-      <button className="cdq-fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
+      <button className="cdq-fullscreen-btn" onClick={toggleFullscreen} title={isFullscreen ? t('Quitter le plein écran') : t('Plein écran')}>
         {isFullscreen ? '✕' : '⛶'}
       </button>
       <Ring current={cdCurrentPoints} max={question.maxPoints} />
 
       {questionPhase === 'idle' && (
-        <button className="cdq-btn start" onClick={handleStart}>▶ Lancer</button>
+        <button className="cdq-btn start" onClick={handleStart}>{t('▶ Lancer')}</button>
       )}
       {questionPhase === 'playing' && cdRunning && !timedOut && (
-        <p className="cdq-hint">Buzzez pour figer les points !</p>
+        <p className="cdq-hint">{t('Buzzez pour figer les points !')}</p>
       )}
       {/* Paused from the presenter's phone: video and points wait together. */}
       {questionPhase === 'playing' && !cdRunning && !cdFrozen && !timedOut && (
         <>
-          <p className="cdq-hint">⏸ En pause</p>
-          <button className="cdq-btn start" onClick={onStartCountdown}>▶ Reprendre</button>
+          <p className="cdq-hint">{t('⏸ En pause')}</p>
+          <button className="cdq-btn start" onClick={onStartCountdown}>{t('▶ Reprendre')}</button>
         </>
       )}
       {questionPhase === 'playing' && timedOut && (
         <div className="cdq-timeout">
-          <div className="cdq-timeout-val">ZÉRO</div>
-          <div className="cdq-timeout-sub">Personne n'a buzzé à temps</div>
-          <button className="cdq-btn reveal" onClick={onSkip}>Révéler</button>
+          <div className="cdq-timeout-val">{t('ZÉRO')}</div>
+          <div className="cdq-timeout-sub">{t('Personne n\'a buzzé à temps')}</div>
+          <button className="cdq-btn reveal" onClick={onSkip}>{t('Révéler')}</button>
         </div>
       )}
     </div>
@@ -212,7 +214,7 @@ export default function CountdownQ({
               link={question.link} fileUrl={question.fileUrl}
               onPlaying={() => setVideoPlaying(true)}
               onPause={() => setVideoPlaying(false)}
-              emptyText="Aucune vidéo chargée"
+              emptyText={t('Aucune vidéo chargée')}
               disableNativeFullscreen
               remoteRole={null}
             />
@@ -223,7 +225,7 @@ export default function CountdownQ({
           {/* Buzz panel */}
           {questionPhase === 'playing' && !timedOut && (
             <div className="cdq-buzz-panel">
-              <div className="buzz-label">BUZZER !</div>
+              <div className="buzz-label">{t('BUZZER !')}</div>
               <div className="buzz-buttons">
                 {teams.map(team => (
                   <button
@@ -234,7 +236,7 @@ export default function CountdownQ({
                   >{team.name}</button>
                 ))}
               </div>
-              <button className="skip-link" onClick={onSkip}>Révéler sans buzz</button>
+              <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
             </div>
           )}
 
@@ -242,16 +244,16 @@ export default function CountdownQ({
           {questionPhase === 'buzzed' && buzzedTeam && (
             <div className="cdq-judge">
               <div className="frozen-display">
-                <span className="frozen-label">FIGÉ À</span>
+                <span className="frozen-label">{t('FIGÉ À')}</span>
                 <span className="frozen-val" style={{ color: cdCurrentPoints > question.maxPoints * .3 ? '#FFE600' : '#FF1144' }}>
                   {displayPts}
                 </span>
                 <span className="frozen-unit">pt{displayPts !== 1 ? 's' : ''}</span>
               </div>
-              <div className="judge-team" style={makeStyle(buzzedTeam.color)}>{buzzedTeam.name} a buzzé !</div>
+              <div className="judge-team" style={makeStyle(buzzedTeam.color)}>{t('{team} a buzzé !', { team: buzzedTeam.name })}</div>
               <div className="judge-buttons">
-                <button className="judge-btn correct" onClick={() => onJudge(true, displayPts)}>✓ CORRECT</button>
-                <button className="judge-btn wrong"   onClick={onRejectBuzz}>✗ FAUX — reprendre</button>
+                <button className="judge-btn correct" onClick={() => onJudge(true, displayPts)}>{t('✓ CORRECT')}</button>
+                <button className="judge-btn wrong"   onClick={onRejectBuzz}>{t('✗ FAUX — reprendre')}</button>
               </div>
             </div>
           )}
@@ -262,11 +264,11 @@ export default function CountdownQ({
               {questionResult ? (
                 <div className={`verdict ${questionResult.correct ? 'correct' : 'wrong'}`}>
                   {questionResult.correct
-                    ? `✓ ${buzzedTeam?.name} marque ${questionResult.points} pt${questionResult.points !== 1 ? 's' : ''} !`
-                    : '✗ Raté !'}
+                    ? t(questionResult.points === 1 ? '✓ {team} marque {n} pt !' : '✓ {team} marque {n} pts !', { team: buzzedTeam?.name, n: questionResult.points })
+                    : t('✗ Raté !')}
                 </div>
               ) : (
-                <div className="verdict nobuzz">Aucune équipe n'a répondu</div>
+                <div className="verdict nobuzz">{t('Aucune équipe n\'a répondu')}</div>
               )}
 
               {question.hint && (
@@ -275,7 +277,7 @@ export default function CountdownQ({
 
               {drinkingMode && questionResult?.drinkers?.length > 0 && (
                 <div className="drink-block">
-                  <div className="drink-title">🍺 À boire !</div>
+                  <div className="drink-title">🍺 {t('À boire !')}</div>
                   <div className="drink-chips">
                     {teams.filter(t => questionResult.drinkers.includes(t.id)).map(t => (
                       <div key={t.id} className="drink-chip" style={makeStyle(t.color)}>{t.name}</div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { uid, TEAM_COLORS, makeStyle } from '../utils'
 import './SixDegreesView.css'
+import { useLang } from '../i18n/lang'
 
 const API = '/api/qpub/sixdegrees'
 
@@ -54,11 +55,12 @@ function ActorPicker({ placeholder, onPick, disabled }) {
 }
 
 function NotReady({ message }) {
+  const { t } = useLang()
   return (
     <div className="sd-setup-card">
       <div className="sd-title">🔗 Six Degrees</div>
-      <div className="sd-body-text">{message}</div>
-      <button className="sd-btn" onClick={() => window.location.reload()}>↺ Réessayer</button>
+      <div className="sd-body-text">{t(message)}</div>
+      <button className="sd-btn" onClick={() => window.location.reload()}>↺ {t('Réessayer')}</button>
     </div>
   )
 }
@@ -88,51 +90,52 @@ async function fetchRandomTarget() {
 //    redo button lets you re-roll a target nobody at the table recognizes. ──
 function SetupScreen({ teams, onAddTeam, onRemoveTeam, onRenameTeam, duplicateMode, onSetDuplicateMode,
   targetState, targetError, targetName, onPickStart, onRedoTarget, onBegin }) {
+  const { t } = useLang()
   return (
     <div className="sd-setup-card">
       <div className="sd-title">🔗 Six Degrees</div>
-      <div className="sd-body-text">Reliez deux acteurs par une chaîne de films partagés — comme le jeu de Kevin Bacon.</div>
+      <div className="sd-body-text">{t('Reliez deux acteurs par une chaîne de films partagés — comme le jeu de Kevin Bacon.')}</div>
 
       <div className="sd-setup-section">
-        <span className="lbl">Équipes</span>
+        <span className="lbl">{t('Équipes')}</span>
         <div className="sd-teams-list">
-          {teams.map((t, i) => (
-            <div key={t.id} className="sd-team-row" style={makeStyle(t.color)}>
-              <input value={t.name} onChange={e => onRenameTeam(t.id, e.target.value)} />
-              <button className="sd-team-remove" onClick={() => onRemoveTeam(t.id)} disabled={teams.length <= 1}>✕</button>
+          {teams.map(team => (
+            <div key={team.id} className="sd-team-row" style={makeStyle(team.color)}>
+              <input value={team.name} onChange={e => onRenameTeam(team.id, e.target.value)} />
+              <button className="sd-team-remove" onClick={() => onRemoveTeam(team.id)} disabled={teams.length <= 1}>✕</button>
             </div>
           ))}
         </div>
-        <button className="sd-add-team-btn" onClick={onAddTeam}>+ Équipe</button>
+        <button className="sd-add-team-btn" onClick={onAddTeam}>+ {t('Équipe')}</button>
       </div>
 
       <div className="sd-setup-section">
-        <span className="lbl">Mode</span>
+        <span className="lbl">{t('Mode')}</span>
         <div className="sd-mode-toggle">
           <button className={duplicateMode === 'strict' ? 'active' : ''} onClick={() => onSetDuplicateMode('strict')}>
-            Strict — pas de doublons
+            {t('Strict — pas de doublons')}
           </button>
           <button className={duplicateMode === 'exploratory' ? 'active' : ''} onClick={() => onSetDuplicateMode('exploratory')}>
-            Exploratoire — doublons permis
+            {t('Exploratoire — doublons permis')}
           </button>
         </div>
       </div>
 
       <div className="sd-setup-section">
-        <span className="lbl">Acteur de départ</span>
-        <ActorPicker placeholder="Nom d'un acteur ou d'une actrice…" onPick={onPickStart} disabled={targetState === 'loading'} />
-        {targetState === 'loading' && <div className="sd-graph-status">🔄 Tirage de la cible… (vous pouvez continuer à configurer les équipes pendant ce temps)</div>}
+        <span className="lbl">{t('Acteur de départ')}</span>
+        <ActorPicker placeholder={t('Nom d\'un acteur ou d\'une actrice…')} onPick={onPickStart} disabled={targetState === 'loading'} />
+        {targetState === 'loading' && <div className="sd-graph-status">{t('🔄 Tirage de la cible… (vous pouvez continuer à configurer les équipes pendant ce temps)')}</div>}
         {targetState === 'ready' && (
           <div className="sd-target-row">
-            <div className="sd-graph-status ok">✓ Cible : {targetName}</div>
-            <button className="sd-btn sd-btn-sm" onClick={onRedoTarget}>🔄 Choisir un autre</button>
+            <div className="sd-graph-status ok">{t('✓ Cible : {name}', { name: targetName })}</div>
+            <button className="sd-btn sd-btn-sm" onClick={onRedoTarget}>{t('🔄 Choisir un autre')}</button>
           </div>
         )}
-        {targetState === 'error' && <div className="sd-graph-status bad">⚠ {targetError}</div>}
+        {targetState === 'error' && <div className="sd-graph-status bad">⚠ {t(targetError)}</div>}
       </div>
 
       <button className="sd-btn" disabled={targetState !== 'ready' || teams.length < 1} onClick={onBegin}>
-        ▶ Commencer la partie
+        {t('▶ Commencer la partie')}
       </button>
     </div>
   )
@@ -142,7 +145,8 @@ export default function SixDegreesView() {
   const [status, setStatus] = useState('checking') // 'checking' | 'not-ready' | 'setup' | 'playing' | 'won'
   const [statusMessage, setStatusMessage] = useState('')
 
-  const [teams, setTeams] = useState(() => [{ id: uid(), name: 'Équipe 1', color: TEAM_COLORS[0] }])
+  const { t } = useLang()
+  const [teams, setTeams] = useState(() => [{ id: uid(), name: t('Équipe {n}', { n: 1 }), color: TEAM_COLORS[0] }])
   const [duplicateMode, setDuplicateMode] = useState('strict')
   const [roundIndex, setRoundIndex] = useState(0)
 
@@ -169,7 +173,7 @@ export default function SixDegreesView() {
       .catch(() => { setStatus('not-ready'); setStatusMessage('Le service Python (sixdegrees/server.py) ne répond pas — lancez-le avec `python server.py`.') })
   }, [])
 
-  const addTeam = () => setTeams(ts => [...ts, { id: uid(), name: `Équipe ${ts.length + 1}`, color: TEAM_COLORS[ts.length % TEAM_COLORS.length] }])
+  const addTeam = () => setTeams(ts => [...ts, { id: uid(), name: t('Équipe {n}', { n: ts.length + 1 }), color: TEAM_COLORS[ts.length % TEAM_COLORS.length] }])
   const removeTeam = (id) => setTeams(ts => ts.length > 1 ? ts.filter(t => t.id !== id) : ts)
   const renameTeam = (id, name) => setTeams(ts => ts.map(t => t.id === id ? { ...t, name } : t))
 
@@ -241,7 +245,7 @@ export default function SixDegreesView() {
     setStatus('setup')
   }
 
-  if (status === 'checking') return <div className="sd-view sd-loading">Connexion au service Six Degrees…</div>
+  if (status === 'checking') return <div className="sd-view sd-loading">{t('Connexion au service Six Degrees…')}</div>
   if (status === 'not-ready') return <div className="sd-view"><NotReady message={statusMessage} /></div>
 
   if (status === 'setup') {
@@ -266,12 +270,12 @@ export default function SixDegreesView() {
       <div className="sd-game">
         <div className="sd-endpoints">
           <div className="sd-endpoint sd-endpoint--start">
-            <span className="lbl">Départ</span>
+            <span className="lbl">{t('Départ')}</span>
             <span className="sd-endpoint-name">{startActor.name}</span>
           </div>
           <div className="sd-endpoint-arrow">→</div>
           <div className="sd-endpoint sd-endpoint--target">
-            <span className="lbl">Cible</span>
+            <span className="lbl">{t('Cible')}</span>
             <span className="sd-endpoint-name">{target.targetName}</span>
           </div>
         </div>
@@ -286,8 +290,8 @@ export default function SixDegreesView() {
 
         {isWon ? (
           <div className="sd-win">
-            <div className="sd-win-title">🏆 Chaîne complète !</div>
-            <div className="sd-win-line">{path.length - 1} lien(s) utilisé(s)</div>
+            <div className="sd-win-title">🏆 {t('Chaîne complète !')}</div>
+            <div className="sd-win-line">{t('{n} lien(s) utilisé(s)', { n: path.length - 1 })}</div>
             <div className="sd-win-links">
               {turnLog.map((step, i) => (
                 <div key={i} className="sd-win-link" style={makeStyle(teams[step.teamIdx].color)}>
@@ -296,19 +300,19 @@ export default function SixDegreesView() {
                 </div>
               ))}
             </div>
-            <button className="sd-btn" onClick={nextRound}>↺ Manche suivante</button>
+            <button className="sd-btn" onClick={nextRound}>↺ {t('Manche suivante')}</button>
           </div>
         ) : (
           <div className="sd-turn">
             <div className="sd-turn-banner" style={makeStyle(currentTeam.color)}>
-              Au tour de <strong>{currentTeam.name}</strong> — {currentActor.name}
+              {t('Au tour de')} <strong>{currentTeam.name}</strong> — {currentActor.name}
             </div>
 
             {!validatedMovie && (
               <div className="sd-choice-list">
-                <span className="lbl">1. Choisissez un film de {currentActor.name}…</span>
+                <span className="lbl">{t('1. Choisissez un film de {name}…', { name: currentActor.name })}</span>
                 {movieChoices === null ? (
-                  <div className="sd-choice-loading">Chargement…</div>
+                  <div className="sd-choice-loading">{t('Chargement…')}</div>
                 ) : (
                   <div className="sd-choice-grid">
                     {movieChoices.map(m => (
@@ -324,8 +328,8 @@ export default function SixDegreesView() {
                 )}
                 {selectedMovie && (
                   <div className="sd-validate-row">
-                    <span>« {selectedMovie.titleName} » — une fois validé, impossible de revenir en arrière.</span>
-                    <button className="sd-btn sd-btn-sm" onClick={validateMovie}>✓ Valider ce film</button>
+                    <span>{t('« {title} » — une fois validé, impossible de revenir en arrière.', { title: selectedMovie.titleName })}</span>
+                    <button className="sd-btn sd-btn-sm" onClick={validateMovie}>{t('✓ Valider ce film')}</button>
                   </div>
                 )}
               </div>
@@ -333,9 +337,9 @@ export default function SixDegreesView() {
 
             {validatedMovie && (
               <div className="sd-choice-list">
-                <span className="lbl">2. « {validatedMovie.titleName} » — choisissez le prochain acteur…</span>
+                <span className="lbl">{t('2. « {title} » — choisissez le prochain acteur…', { title: validatedMovie.titleName })}</span>
                 {castChoices === null ? (
-                  <div className="sd-choice-loading">Chargement…</div>
+                  <div className="sd-choice-loading">{t('Chargement…')}</div>
                 ) : (
                   <div className="sd-choice-grid">
                     {castChoices.map(c => {
@@ -348,7 +352,7 @@ export default function SixDegreesView() {
                           disabled={blocked}
                           onClick={() => pickActor(c)}
                         >
-                          {c.name}{alreadyUsed && !blocked ? ' (déjà utilisé)' : ''}
+                          {c.name}{alreadyUsed && !blocked ? ` ${t('(déjà utilisé)')}` : ''}
                         </button>
                       )
                     })}

@@ -5,6 +5,7 @@ import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
 import { makeStyle, DEFAULT_LAYOUT, DEFAULT_DRINK_RATIO, pointsToDrinks, awardedPoints } from '../utils'
 import './GameView.css'
+import { useLang } from '../i18n/lang'
 
 const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const OPT_COLORS  = ['#FFE600', '#00FFCC', '#FF0066', '#FF6B00', '#A855F7', '#00BFFF']
@@ -35,11 +36,12 @@ function OptionsGrid({ options, correctIdx = null, selectedIdx = null }) {
 
 // ── MC judge panel ───────────────────────────────────────────────────
 function MCJudgePanel({ question, buzzedTeam, teams, onJudge }) {
+  const { t } = useLang()
   return (
     <div className="judge-area">
       <div className="judge-who">
         <span className="judge-who-name" style={{ color: buzzedTeam?.color }}>{buzzedTeam?.name}</span>
-        {' '}a buzzé — quelle réponse ?
+        {' '}{t('a buzzé — quelle réponse ?')}
       </div>
       <div className="mc-judge-grid">
         {question.options.map((opt, i) => {
@@ -53,7 +55,7 @@ function MCJudgePanel({ question, buzzedTeam, teams, onJudge }) {
             >
               <span className="mc-judge-letter">{OPT_LETTERS[i]}</span>
               <span className="mc-judge-text">{opt || '…'}</span>
-              {isCorrect && <span className="mc-judge-hint">✓ correct</span>}
+              {isCorrect && <span className="mc-judge-hint">✓ {t('correct')}</span>}
             </button>
           )
         })}
@@ -64,6 +66,7 @@ function MCJudgePanel({ question, buzzedTeam, teams, onJudge }) {
 
 // ── Scoreboard ───────────────────────────────────────────────────────
 function Scoreboard({ teams, scores, roundIdx, totalRounds, gamePhase }) {
+  const { t } = useLang()
   const sorted = [...teams].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0))
   return (
     <div className="scoreboard">
@@ -78,7 +81,7 @@ function Scoreboard({ teams, scores, roundIdx, totalRounds, gamePhase }) {
       </div>
       <div className="sb-meta">
         {gamePhase === 'end'
-          ? <span className="sb-end-label">FIN DU JEU</span>
+          ? <span className="sb-end-label">{t('FIN DU JEU')}</span>
           : <span className="sb-round-label">
               Round <strong>{Math.min(roundIdx + 1, totalRounds)}</strong> / {totalRounds}
             </span>
@@ -92,31 +95,43 @@ function Scoreboard({ teams, scores, roundIdx, totalRounds, gamePhase }) {
 // reminder. Questions can mix drink modes within a round, so this only
 // gives a precise number when every question agrees — otherwise a generic
 // "watch the screen" reminder, which is honest rather than misleading.
-function describeDrinkRule(round, drinkRatios) {
+function describeDrinkRule(round, drinkRatios, t) {
   if (round.type === 'countdown') {
-    return 'Les perdants boivent — le compteur de points affiché EST le nombre de gorgées.'
+    return t('Les perdants boivent — le compteur de points affiché EST le nombre de gorgées.')
   }
   const qs = round.questions ?? []
   if (qs.length === 0) return null
   const modes = new Set(qs.map(q => q.drinkMode === 'distribute' ? (q.distributeToAll ? 'distribute-all' : `distribute-${q.points}`) : 'losers'))
   if (modes.size > 1) {
-    return 'Le mode boisson change selon les questions — suivez les indications à l\'écran.'
+    return t('Le mode boisson change selon les questions — suivez les indications à l\'écran.')
   }
   const [mode] = modes
   if (mode === 'losers') {
     const ratio = drinkRatios?.[round.type] ?? DEFAULT_DRINK_RATIO
-    return `Les perdants boivent — 1 gorgée toutes les ${ratio} points.`
+    return t('Les perdants boivent — 1 gorgée toutes les {ratio} points.', { ratio })
   }
   if (mode === 'distribute-all') {
-    return 'L\'équipe qui trouve répartit 1 gorgée à chaque autre équipe.'
+    return t('L\'équipe qui trouve répartit 1 gorgée à chaque autre équipe.')
   }
   const n = qs[0].points ?? 0
-  return `L'équipe qui trouve répartit ${n} gorgée${n !== 1 ? 's' : ''} entre les autres équipes.`
+  return t(n === 1 ? 'L\'équipe qui trouve répartit {n} gorgée entre les autres équipes.' : 'L\'équipe qui trouve répartit {n} gorgées entre les autres équipes.', { n })
 }
+
+function drinkTitle(n, t) {
+  return t(n === 1 ? 'À boire ! — {n} gorgée chacun' : 'À boire ! — {n} gorgées chacun', { n })
+}
+
+const DRINK_INTRO = `Deux façons de boire pendant la partie, selon la question :
+
+— Les perdants boivent : l'équipe qui rate (ou ne buzze pas) boit, et les autres équipes boivent aussi si elles n'ont pas trouvé.
+— Répartition : l'équipe qui trouve distribue elle-même les gorgées aux autres équipes, comme elle l'entend — le site ne gère pas qui boit combien, seulement les points.
+
+Avant chaque round, un rappel indiquera comment ça se passe pour ce round-là.`
 
 // ── Round intro ──────────────────────────────────────────────────────
 export function RoundIntro({ round, roundIdx, onStart, drinkingMode, drinkRatios }) {
-  const drinkRule = drinkingMode ? describeDrinkRule(round, drinkRatios) : null
+  const { t } = useLang()
+  const drinkRule = drinkingMode ? describeDrinkRule(round, drinkRatios, t) : null
   return (
     <div className="round-intro">
       <div className="ri-label">Round {roundIdx + 1}</div>
@@ -125,37 +140,32 @@ export function RoundIntro({ round, roundIdx, onStart, drinkingMode, drinkRatios
       {drinkRule && (
         <div className="ri-drink-rule">🍺 {drinkRule}</div>
       )}
-      <button className="ri-start-btn" onClick={onStart}>▶ Commencer le round</button>
+      <button className="ri-start-btn" onClick={onStart}>{t('▶ Commencer le round')}</button>
     </div>
   )
 }
 
 // ── Global drink-mode explainer (shown once, at launch) ───────────────
 function DrinkModeIntro({ onStart }) {
+  const { t } = useLang()
   return (
     <div className="round-intro">
-      <div className="ri-label">Mode boisson activé</div>
-      <div className="ri-name">🍺 Santé !</div>
+      <div className="ri-label">{t('Mode boisson activé')}</div>
+      <div className="ri-name">🍺 {t('Santé !')}</div>
       <div className="ri-text">
-        Deux façons de boire pendant la partie, selon la question :{'\n\n'}
-        — Les perdants boivent : l'équipe qui rate (ou ne buzze pas) boit, et
-        les autres équipes boivent aussi si elles n'ont pas trouvé.{'\n'}
-        — Répartition : l'équipe qui trouve distribue elle-même les gorgées
-        aux autres équipes, comme elle l'entend — le site ne gère pas qui boit
-        combien, seulement les points.{'\n\n'}
-        Avant chaque round, un rappel indiquera comment ça se passe pour ce
-        round-là.
+        {t(DRINK_INTRO)}
       </div>
-      <button className="ri-start-btn" onClick={onStart}>▶ C'est parti</button>
+      <button className="ri-start-btn" onClick={onStart}>{t('▶ C\'est parti')}</button>
     </div>
   )
 }
 
 // ── Buzz panel ───────────────────────────────────────────────────────
 function BuzzPanel({ teams, buzzedTeamId, questionPhase, onBuzz, onSkip }) {
+  const { t } = useLang()
   return (
     <div className="buzz-area">
-      <div className="buzz-label">BUZZER !</div>
+      <div className="buzz-label">{t('BUZZER !')}</div>
       <div className="buzz-buttons">
         {teams.map(team => {
           const isBuzzed  = buzzedTeamId === team.id
@@ -169,18 +179,19 @@ function BuzzPanel({ teams, buzzedTeamId, questionPhase, onBuzz, onSkip }) {
               onClick={() => onBuzz(team.id)}
             >
               <span className="buzz-name">{team.name}</span>
-              {isBuzzed && <span className="buzz-indicator">BUZZÉ !</span>}
+              {isBuzzed && <span className="buzz-indicator">{t('BUZZÉ !')}</span>}
             </button>
           )
         })}
       </div>
-      <button className="skip-link" onClick={onSkip}>Révéler sans buzz</button>
+      <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
     </div>
   )
 }
 
 // ── A/B judge panel ───────────────────────────────────────────────────
 function ABJudgePanel({ question, round, buzzedTeam, teams, onJudge }) {
+  const { t } = useLang()
   const labelA = round.answerLabels?.a || 'A'
   const labelB = round.answerLabels?.b || 'B'
   const isDuel = round.type === 'trailer-duel'
@@ -193,8 +204,8 @@ function ABJudgePanel({ question, round, buzzedTeam, teams, onJudge }) {
       <div className="judge-who" style={buzzedTeam?.color ? makeStyle(buzzedTeam.color) : {}}>
         <span className="judge-who-name">{buzzedTeam?.name}</span>
         {isDuel
-          ? <> a buzzé — laquelle ont-ils désignée comme la <strong className="judge-emphasis">VRAIE</strong> bande-annonce ?</>
-          : <> a buzzé — quelle réponse ?</>}
+          ? <> {t('a buzzé — laquelle ont-ils désignée comme la')} <strong className="judge-emphasis">{t('VRAIE')}</strong> {t('bande-annonce ?')}</>
+          : <> {t('a buzzé — quelle réponse ?')}</>}
       </div>
       <div className="ab-judge-grid">
         <button className="ab-judge-btn ab-a" onClick={() => select('a')}>
@@ -212,6 +223,7 @@ function ABJudgePanel({ question, round, buzzedTeam, teams, onJudge }) {
 
 // ── Result reveal ────────────────────────────────────────────────────
 function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, drinkingMode, drinkRatios, onAdvance, isLastQuestion, isLastRound }) {
+  const { t } = useLang()
   const isMC        = round.type === 'synopsis-mc' || round.type === 'clip-mc'
   const buzzerTeam  = teams.find(t => t.id === buzzedTeamId)
   const drinkers    = questionResult?.drinkers ? teams.filter(t => questionResult.drinkers.includes(t.id)) : []
@@ -221,18 +233,18 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
   // team(s) drink" treatment, same as the default "losers" mode.
   const isDistributing = questionResult?.correct && question?.drinkMode === 'distribute'
 
-  const nextLabel = isLastQuestion && isLastRound ? '🏆 Voir les résultats'
-                  : isLastQuestion ? '→ Round suivant'
-                  : '→ Question suivante'
+  const nextLabel = isLastQuestion && isLastRound ? t('🏆 Voir les résultats')
+                  : isLastQuestion ? t('→ Round suivant')
+                  : t('→ Question suivante')
 
   return (
     <div className="result-area">
       {questionResult !== null ? (
         <div className={`verdict ${questionResult.correct ? 'correct' : 'wrong'}`}>
-          {questionResult.correct ? '✓ CORRECT !' : '✗ RATÉ !'}
+          {questionResult.correct ? t('✓ CORRECT !') : t('✗ RATÉ !')}
         </div>
       ) : (
-        <div className="verdict nobuzz">Personne n'a répondu</div>
+        <div className="verdict nobuzz">{t('Personne n\'a répondu')}</div>
       )}
 
       {buzzerTeam && questionResult?.correct && (
@@ -243,7 +255,7 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
 
       {correctLabel && (
         <div className="answer-reveal">
-          Réponse : <span className={`answer-badge ${question.answer}`}>{correctLabel}</span>
+          {t('Réponse :')} <span className={`answer-badge ${question.answer}`}>{correctLabel}</span>
         </div>
       )}
 
@@ -257,17 +269,17 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
 
       {(question?.trailerUrl || question?.trailerLink) && (
         <div className="trailer-block">
-          <div className="trailer-label">🎞 Bande-annonce</div>
+          <div className="trailer-label">🎞 {t('Bande-annonce')}</div>
           <VideoBox className="trailer-video-box" link={question.trailerLink} fileUrl={question.trailerUrl} remoteRole="trailer" />
         </div>
       )}
 
       {drinkingMode && isDistributing && (
         <div className="drink-block">
-          <div className="drink-title">🍺 À répartir !</div>
+          <div className="drink-title">🍺 {t('À répartir !')}</div>
           <div className="distribute-line">
             <strong style={buzzerTeam?.color ? { color: buzzerTeam.color } : undefined}>{buzzerTeam?.name}</strong>
-            {' '}répartit <strong>{questionResult.points}</strong> gorgée{questionResult.points !== 1 ? 's' : ''} entre les autres équipes !
+            {' '}{t(questionResult.points === 1 ? 'répartit {n} gorgée entre les autres équipes !' : 'répartit {n} gorgées entre les autres équipes !', { n: questionResult.points })}
           </div>
         </div>
       )}
@@ -275,7 +287,7 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
       {drinkingMode && !isDistributing && drinkers.length > 0 && questionResult && (
         <div className="drink-block">
           <div className="drink-title">
-            🍺 À boire ! — {pointsToDrinks(questionResult.points, drinkRatios?.[round.type])} gorgée{pointsToDrinks(questionResult.points, drinkRatios?.[round.type]) !== 1 ? 's' : ''} chacun
+            🍺 {drinkTitle(pointsToDrinks(questionResult.points, drinkRatios?.[round.type]), t)}
           </div>
           <div className="drink-chips">
             {drinkers.map(t => (
@@ -292,6 +304,7 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
 
 // ── Synopsis card (shared) ───────────────────────────────────────────
 function SynopsisCard({ question, showPoster }) {
+  const { t } = useLang()
   const [landscape, setLandscape] = useState(false)
   return (
     <div className={`synopsis-card ${landscape ? 'synopsis-card--landscape' : ''}`}>
@@ -299,17 +312,18 @@ function SynopsisCard({ question, showPoster }) {
         <img
           className="synopsis-poster"
           src={question.posterUrl}
-          alt="affiche"
+          alt={t('affiche')}
           onLoad={e => setLandscape(e.target.naturalWidth > e.target.naturalHeight)}
         />
       )}
-      <div className="synopsis-text">{question.text || <em style={{ color: 'var(--muted)' }}>— Aucun texte —</em>}</div>
+      <div className="synopsis-text">{question.text || <em style={{ color: 'var(--muted)' }}>{t('— Aucun texte —')}</em>}</div>
     </div>
   )
 }
 
 // ── Synopsis question ────────────────────────────────────────────────
 export function SynopsisQ({ question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+  const { t } = useLang()
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
@@ -321,7 +335,7 @@ export function SynopsisQ({ question, round, questionPhase, questionResult, buzz
         media={questionPhase !== 'idle' && <SynopsisCard question={question} showPoster={questionPhase === 'revealing'} />}
         controls={<>
           {questionPhase === 'idle' && (
-            <button className="q-start-btn synopsis" onClick={onStart}>▶ Lancer la question</button>
+            <button className="q-start-btn synopsis" onClick={onStart}>{t('▶ Lancer la question')}</button>
           )}
           {questionPhase === 'playing' && (
             <BuzzPanel teams={teams} buzzedTeamId={buzzedTeamId} questionPhase={questionPhase} onBuzz={onBuzz} onSkip={onSkip} />
@@ -342,6 +356,7 @@ export function SynopsisQ({ question, round, questionPhase, questionResult, buzz
 
 // ── Clip question ────────────────────────────────────────────────────
 export function ClipQ({ question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+  const { t } = useLang()
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
@@ -350,10 +365,10 @@ export function ClipQ({ question, round, questionPhase, questionResult, buzzedTe
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
-        media={questionPhase !== 'idle' && <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText="Aucune vidéo chargée" />}
+        media={questionPhase !== 'idle' && <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />}
         controls={<>
           {questionPhase === 'idle' && (
-            <button className="q-start-btn clip" onClick={onStart}>▶ Lancer la question</button>
+            <button className="q-start-btn clip" onClick={onStart}>{t('▶ Lancer la question')}</button>
           )}
           {questionPhase === 'playing' && (
             <BuzzPanel teams={teams} buzzedTeamId={buzzedTeamId} questionPhase={questionPhase} onBuzz={onBuzz} onSkip={onSkip} />
@@ -376,6 +391,7 @@ export function ClipQ({ question, round, questionPhase, questionResult, buzzedTe
 // shown ('a' | 'b' | null) lives in the game state so the presenter's
 // phone can pick a trailer too.
 function DuelPlayer({ a, b, shown, onShow }) {
+  const { t } = useLang()
   const setShown = onShow
   const videoRef = useRef(null)
   // Picking a trailer plays it straight away (it is already loaded).
@@ -390,14 +406,14 @@ function DuelPlayer({ a, b, shown, onShow }) {
     <div className="duel-player">
       <div className="duel-picker">
         <button className={`duel-pick-btn ${shown === 'a' ? 'active' : ''}`}
-          disabled={!hasA} onClick={() => setShown('a')}>▶ Bande-annonce #1</button>
+          disabled={!hasA} onClick={() => setShown('a')}>▶ {t('Bande-annonce #{n}', { n: 1 })}</button>
         <button className={`duel-pick-btn ${shown === 'b' ? 'active' : ''}`}
-          disabled={!hasB} onClick={() => setShown('b')}>▶ Bande-annonce #2</button>
+          disabled={!hasB} onClick={() => setShown('b')}>▶ {t('Bande-annonce #{n}', { n: 2 })}</button>
       </div>
       {active ? (
         <VideoBox key={shown} ref={videoRef} link={active.link} fileUrl={active.fileUrl} />
       ) : (
-        <div className="video-box-empty">Choisissez une bande-annonce à lancer</div>
+        <div className="video-box-empty">{t('Choisissez une bande-annonce à lancer')}</div>
       )}
     </div>
   )
@@ -405,10 +421,11 @@ function DuelPlayer({ a, b, shown, onShow }) {
 
 // ── Trailer duel question ──────────────────────────────────────────────
 export function DuelQ({ duelShown, onShowDuel, question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+  const { t } = useLang()
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
-      <div className="round-type-badge rtb-trailer-duel">⚔ Duel bandes-annonces</div>
+      <div className="round-type-badge rtb-trailer-duel">⚔ {t('Duel bandes-annonces')}</div>
 
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
@@ -422,7 +439,7 @@ export function DuelQ({ duelShown, onShowDuel, question, round, questionPhase, q
         )}
         controls={<>
           {questionPhase === 'idle' && (
-            <button className="q-start-btn trailer-duel" onClick={onStart}>▶ Lancer la question</button>
+            <button className="q-start-btn trailer-duel" onClick={onStart}>{t('▶ Lancer la question')}</button>
           )}
           {questionPhase === 'playing' && (
             <BuzzPanel teams={teams} buzzedTeamId={buzzedTeamId} questionPhase={questionPhase} onBuzz={onBuzz} onSkip={onSkip} />
@@ -443,11 +460,12 @@ export function DuelQ({ duelShown, onShowDuel, question, round, questionPhase, q
 
 // ── Synopsis MC question ─────────────────────────────────────────────
 export function SynopsisMCQ({ question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+  const { t } = useLang()
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   const revealing  = questionPhase === 'revealing'
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
-      <div className="round-type-badge rtb-synopsis-mc">📋 QCM Synopsis</div>
+      <div className="round-type-badge rtb-synopsis-mc">📋 {t('QCM Synopsis')}</div>
 
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
@@ -462,7 +480,7 @@ export function SynopsisMCQ({ question, round, questionPhase, questionResult, bu
         </>}
         controls={<>
           {questionPhase === 'idle' && (
-            <button className="q-start-btn synopsis" onClick={onStart}>▶ Lancer la question</button>
+            <button className="q-start-btn synopsis" onClick={onStart}>{t('▶ Lancer la question')}</button>
           )}
           {questionPhase === 'playing' && (
             <BuzzPanel teams={teams} buzzedTeamId={buzzedTeamId} questionPhase={questionPhase} onBuzz={onBuzz} onSkip={onSkip} />
@@ -483,17 +501,18 @@ export function SynopsisMCQ({ question, round, questionPhase, questionResult, bu
 
 // ── Clip MC question ─────────────────────────────────────────────────
 export function ClipMCQ({ question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+  const { t } = useLang()
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   const revealing  = questionPhase === 'revealing'
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
-      <div className="round-type-badge rtb-clip-mc">🎬 QCM Clip</div>
+      <div className="round-type-badge rtb-clip-mc">🎬 {t('QCM Clip')}</div>
 
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
         media={questionPhase !== 'idle' && <>
-          <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText="Aucune vidéo chargée" />
+          <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />
           <OptionsGrid
             options={question.options}
             correctIdx={revealing ? question.correctIdx : null}
@@ -502,7 +521,7 @@ export function ClipMCQ({ question, round, questionPhase, questionResult, buzzed
         </>}
         controls={<>
           {questionPhase === 'idle' && (
-            <button className="q-start-btn clip" onClick={onStart}>▶ Lancer la question</button>
+            <button className="q-start-btn clip" onClick={onStart}>{t('▶ Lancer la question')}</button>
           )}
           {questionPhase === 'playing' && (
             <BuzzPanel teams={teams} buzzedTeamId={buzzedTeamId} questionPhase={questionPhase} onBuzz={onBuzz} onSkip={onSkip} />
@@ -523,6 +542,7 @@ export function ClipMCQ({ question, round, questionPhase, questionResult, buzzed
 
 // ── End screen ───────────────────────────────────────────────────────
 export function EndScreen({ teams, scores, onReset }) {
+  const { t } = useLang()
   const sorted = [...teams].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0))
   const podium = sorted.slice(0, 3)
   const rest   = sorted.slice(3)
@@ -532,7 +552,7 @@ export function EndScreen({ teams, scores, onReset }) {
   return (
     <div className="end-screen">
       <div className="end-title">
-        <span className="end-title-main">FIN DU JEU</span>
+        <span className="end-title-main">{t('FIN DU JEU')}</span>
         <span className="end-title-sub">Question pour une Boisson</span>
       </div>
 
@@ -553,7 +573,7 @@ export function EndScreen({ teams, scores, onReset }) {
 
       {rest.length > 0 && (
         <div className="rest-list">
-          <div className="rest-title">Classement complet</div>
+          <div className="rest-title">{t('Classement complet')}</div>
           {rest.map((t, i) => (
             <div key={t.id} className="rest-row" style={makeStyle(t.color)}>
               <span className="rest-rank">{i + 4}</span>
@@ -564,7 +584,7 @@ export function EndScreen({ teams, scores, onReset }) {
         </div>
       )}
 
-      <button className="reset-btn" onClick={onReset}>🔁 Nouvelle partie</button>
+      <button className="reset-btn" onClick={onReset}>{t('🔁 Nouvelle partie')}</button>
     </div>
   )
 }

@@ -175,3 +175,29 @@
   60%      { transform: translateX(-4px); }
   80%      { transform: translateX(4px); }
 }
+
+/* ── Language switch (FR / EN) ── */
+.qpub-root .lang-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.qpub-root .lang-switch button {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 8px;
+  font-family: var(--font-h);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--muted);
+  background: transparent;
+  transition: color .15s, background .15s;
+}
+.qpub-root .lang-switch button + button { border-left: 1px solid var(--border); }
+.qpub-root .lang-switch button:hover:not(.is-active) { color: var(--text); background: var(--bg-2); }
+.qpub-root .lang-switch button.is-active { color: var(--bg); background: var(--yellow); }
+.qpub-root .lang-switch button:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.qpub-phone .lang-switch button, .qpub-presenter .lang-switch button { min-width: 44px; min-height: 40px; }

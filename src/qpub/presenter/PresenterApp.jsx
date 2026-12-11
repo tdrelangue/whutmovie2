@@ -4,17 +4,20 @@ import { useEffect, useState } from 'react'
 import { readPresenterAccess, usePresenterRoom } from './use-presenter-room'
 import PresenterGame from './PresenterGame'
 import PresenterTeams from './PresenterTeams'
+import { LangProvider, LangSwitch, useLang } from '../i18n/lang'
 import '../styles/global.css'
 import './presenter.css'
 
 const STATUS_TEXT = { connecting: 'Connexion…', connected: 'Connecté', reconnecting: 'Reconnexion…', failed: 'Erreur', closed: 'Fermé' }
 
 function Shell({ room, status, children }) {
+  const { t } = useLang()
   return (
     <div className="qpub-root qpub-presenter">
       <header className="pr-head">
-        <span className="pr-brand">🎤 Présentateur</span>
-        {room && <span className={`pr-status pr-status--${status}`}>{room} · {STATUS_TEXT[status] ?? ''}</span>}
+        <span className="pr-brand">🎤 {t('Présentateur')}</span>
+        {room && <span className={`pr-status pr-status--${status}`}>{room} · {t(STATUS_TEXT[status] ?? '')}</span>}
+        <LangSwitch />
       </header>
       <main className="pr-main">{children}</main>
     </div>
@@ -22,10 +25,11 @@ function Shell({ room, status, children }) {
 }
 
 function Tabs({ tab, onTab, teamCount }) {
+  const { t } = useLang()
   return (
     <div className="pr-tabs" role="tablist">
-      <button role="tab" aria-selected={tab === 'game'} className={tab === 'game' ? 'is-active' : ''} onClick={() => onTab('game')}>Jeu</button>
-      <button role="tab" aria-selected={tab === 'teams'} className={tab === 'teams' ? 'is-active' : ''} onClick={() => onTab('teams')}>Équipes ({teamCount})</button>
+      <button role="tab" aria-selected={tab === 'game'} className={tab === 'game' ? 'is-active' : ''} onClick={() => onTab('game')}>{t('Jeu')}</button>
+      <button role="tab" aria-selected={tab === 'teams'} className={tab === 'teams' ? 'is-active' : ''} onClick={() => onTab('teams')}>{t('Équipes')} ({teamCount})</button>
     </div>
   )
 }
@@ -33,6 +37,11 @@ function Tabs({ tab, onTab, teamCount }) {
 // The presenter's phone: runs the whole game from one phone, or alongside
 // the laptop and the players' phones.
 export default function PresenterApp() {
+  return <LangProvider><PresenterRemote /></LangProvider>
+}
+
+function PresenterRemote() {
+  const { t } = useLang()
   const [access, setAccess] = useState(undefined)
   const [tab, setTab] = useState('game')
   useEffect(() => { setAccess(readPresenterAccess()) }, [])
@@ -40,13 +49,13 @@ export default function PresenterApp() {
 
   if (access === undefined) return <Shell />
   if (!access) {
-    return <Shell><p className="pr-error">Lien présentateur invalide. Scannez le QR code « présentateur » affiché par l’ordinateur.</p></Shell>
+    return <Shell><p className="pr-error">{t('Lien présentateur invalide. Scannez le QR code « présentateur » affiché par l’ordinateur.')}</p></Shell>
   }
-  if (status === 'failed') return <Shell room={access.room} status={status}><p className="pr-error">{error}</p></Shell>
+  if (status === 'failed') return <Shell room={access.room} status={status}><p className="pr-error">{t(error)}</p></Shell>
   if (!state) {
     return (
       <Shell room={access.room} status={status}>
-        <p className="pr-muted">{isNotFound ? 'Pas de réponse de l’ordinateur. Vérifiez que le jeu est ouvert.' : 'Connexion…'}</p>
+        <p className="pr-muted">{isNotFound ? t('Pas de réponse de l’ordinateur. Vérifiez que le jeu est ouvert.') : t('Connexion…')}</p>
       </Shell>
     )
   }

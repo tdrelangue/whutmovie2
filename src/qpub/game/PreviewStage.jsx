@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { SynopsisQ, ClipQ, DuelQ, SynopsisMCQ, ClipMCQ } from './GameView'
 import CountdownQ from './CountdownQ'
 import { DEFAULT_LAYOUT } from '../utils'
+import { translate } from '../i18n/lang'
 
 export const PREVIEW_TEAMS = [
-  { id: 'preview-a', name: 'Équipe A', color: '#FFE600' },
-  { id: 'preview-b', name: 'Équipe B', color: '#FF0066' },
+  { id: 'preview-a', name: 'A', color: '#FFE600' },
+  { id: 'preview-b', name: 'B', color: '#FF0066' },
 ]
 
 // Mirrors App.jsx's real question-phase state machine (start → buzz → judge
@@ -95,14 +96,15 @@ export default function PreviewStage({ type, round, question, layout = DEFAULT_L
 // Placeholder question/round used when previewing a type that has no real
 // question yet (e.g. from the layout editor before any round of that type
 // exists) — just enough shape for each component to render without crashing.
-export function samplePlaceholder(type) {
+export function samplePlaceholder(type, lang) {
+  const t = (text, vars) => translate(lang, text, vars)
   const round = {
     type,
-    answerLabels: type === 'trailer-duel' ? { a: 'Bande-annonce #1', b: 'Bande-annonce #2' } : { a: 'Vrai film', b: 'Parodie' },
+    answerLabels: type === 'trailer-duel' ? { a: t('Bande-annonce #{n}', { n: 1 }), b: t('Bande-annonce #{n}', { n: 2 }) } : { a: t('Vrai film'), b: t('Parodie') },
   }
   const base = { id: 'preview', answer: 'a', points: 100, maxPoints: 5, duration: 30, hint: '' }
   if (type === 'synopsis' || type === 'synopsis-mc') {
-    return { round, question: { ...base, text: 'Exemple de synopsis pour prévisualiser la mise en page…', options: ['Option A', 'Option B', 'Option C', 'Option D'], correctIdx: 0 } }
+    return { round, question: { ...base, text: t('Exemple de synopsis pour prévisualiser la mise en page…'), options: ['Option A', 'Option B', 'Option C', 'Option D'], correctIdx: 0 } }
   }
   if (type === 'trailer-duel') {
     return { round, question: { ...base, linkA: '', linkB: '', fileUrlA: null, fileUrlB: null } }

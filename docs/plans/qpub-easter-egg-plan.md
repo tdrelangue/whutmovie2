@@ -163,3 +163,11 @@ Presenter phone at `/post-credits/host`, reached through a second QR code in the
 - **Answers are checked on the server** (server action) and never reach the browser. Matching ignores capitals, accents, punctuation and a leading article; titles of 5–8 characters forgive 1 typo, longer ones 2, short ones (Up, Oz…) must be exact. French titles count too (Là-haut, Le Roi Lion, Un jour sans fin…).
 - **Wrong answers:** a rotating snarky line, never the same twice in a row, no clue.
 - **Progress:** cookie `qpub_egg` for a year. The homepage stays a cached static page, so the "🍺 Question pour une Boisson" shortcut is added by the browser after load once everything is solved (it can pop in a split second late). The cookie isn't signed: faking it only reveals a link to a page anyone can open.
+
+## 15. French / English result (2026-12-11)
+
+- **Every screen has an FR / EN switch:** laptop (top bar), players' phones and the presenter's phone (header). Each device keeps its own choice in the browser; the first time it follows the device's language (French if the device is in French, otherwise English).
+- **How it works:** the French text is the key and `src/qpub/i18n/en.js` holds the English. A text missing from that file simply shows in French. Adding a language later means adding one more file like `en.js`.
+- **What is not translated:** what the host types (round names, questions, team names, answer labels), the riddles and the homepage. Default answer labels ("Real movie" / "Parody", "Trailer #1 / #2") follow the laptop's language when the round is created, and switching the round type swaps them whichever language they were made in.
+- **Duel on phones:** the phone now writes "Which trailer is the real one?" and the trailer labels itself, so a French phone and an English laptop each show their own language.
+- **Tested in the browser:** laptop in English and French, a duel played with an English presenter phone and a French player phone, answer scored on all three, end screens.

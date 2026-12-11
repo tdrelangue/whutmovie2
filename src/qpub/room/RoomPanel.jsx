@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { makeStyle } from '../utils'
 import './RoomPanel.css'
+import { useLang } from '../i18n/lang'
 
 const STATUS_TEXT = {
   idle: 'Fermée',
@@ -37,16 +38,17 @@ function useQrCode(text) {
 }
 
 function TeamList({ teams, players }) {
+  const { t } = useLang()
   const counts = {}
   Object.values(players).forEach(teamId => { counts[teamId] = (counts[teamId] || 0) + 1 })
-  if (teams.length === 0) return <p className="room-empty">Aucune équipe pour l&apos;instant.</p>
+  if (teams.length === 0) return <p className="room-empty">{t('Aucune équipe pour l\'instant.')}</p>
   return (
     <ul className="room-teams">
       {teams.map(team => (
         <li key={team.id} className="room-team" style={makeStyle(team.color)}>
           <span className="room-team-name">{team.name}</span>
           <span className="room-team-count">
-            {counts[team.id] ? `📱 ${counts[team.id]}` : 'sans téléphone'}
+            {counts[team.id] ? `📱 ${counts[team.id]}` : t('sans téléphone')}
           </span>
         </li>
       ))}
@@ -56,6 +58,7 @@ function TeamList({ teams, players }) {
 
 // The lobby on the big screen: room code, QR code and the teams as they join.
 export default function RoomPanel({ room, presenterKey, mode, status, error, teams, players, onRetry, onClose }) {
+  const { t } = useLang()
   const [isPresenterShown, setIsPresenterShown] = useState(false)
   const url = room ? joinUrl(room) : null
   const qr = useQrCode(url)
@@ -65,56 +68,53 @@ export default function RoomPanel({ room, presenterKey, mode, status, error, tea
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box room-box" role="dialog" aria-label="Salle des téléphones" onClick={e => e.stopPropagation()}>
+      <div className="modal-box room-box" role="dialog" aria-label={t('Salle des téléphones')} onClick={e => e.stopPropagation()}>
         <div className="modal-head">
-          <span className="modal-title">📱 Jouer avec les téléphones</span>
-          <button className="modal-close" onClick={onClose} aria-label="Fermer">✕</button>
+          <span className="modal-title">📱 {t('Jouer avec les téléphones')}</span>
+          <button className="modal-close" onClick={onClose} aria-label={t('Fermer')}>✕</button>
         </div>
 
         <div className="room-body">
           <div className="room-join">
             {isFailed ? (
               <div className="room-error">
-                <p>{error || 'Connexion impossible.'}</p>
-                <button className="room-retry" onClick={onRetry}>Réessayer</button>
+                <p>{t(error || 'Connexion impossible.')}</p>
+                <button className="room-retry" onClick={onRetry}>{t('Réessayer')}</button>
               </div>
             ) : isPresenterShown ? (
               <>
                 <div className="room-qr room-qr--presenter">
-                  {hostQr ? <img src={hostQr} alt="QR code du téléphone du présentateur" /> : <span>…</span>}
+                  {hostQr ? <img src={hostQr} alt={t('QR code du téléphone du présentateur')} /> : <span>…</span>}
                 </div>
                 <div className="room-presenter-warning">
-                  🎤 Téléphone du présentateur. Ne le montrez pas aux joueurs :
-                  il donne les réponses et le contrôle du jeu.
+                  {t('🎤 Téléphone du présentateur. Ne le montrez pas aux joueurs : il donne les réponses et le contrôle du jeu.')}
                 </div>
-                <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(false)}>← QR des joueurs</button>
+                <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(false)}>{t('← QR des joueurs')}</button>
               </>
             ) : (
               <>
                 <div className="room-qr">
-                  {qr ? <img src={qr} alt={`QR code pour rejoindre la salle ${room}`} /> : <span>Connexion…</span>}
+                  {qr ? <img src={qr} alt={t('QR code pour rejoindre la salle {room}', { room })} /> : <span>{t('Connexion…')}</span>}
                 </div>
-                <div className="room-code-label">Code de la salle</div>
+                <div className="room-code-label">{t('Code de la salle')}</div>
                 <div className="room-code">{room ?? '·····'}</div>
                 {url && <div className="room-url">{url}</div>}
                 {presenterKey && (
-                  <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(true)}>🎤 QR du présentateur</button>
+                  <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(true)}>{t('🎤 QR du présentateur')}</button>
                 )}
               </>
             )}
             <div className={`room-status room-status--${status}`}>
-              ● {STATUS_TEXT[status] ?? status}
-              {mode === 'local' && <span className="room-local"> · mode test (cet ordinateur seulement)</span>}
+              ● {t(STATUS_TEXT[status] ?? status)}
+              {mode === 'local' && <span className="room-local"> · {t('mode test (cet ordinateur seulement)')}</span>}
             </div>
           </div>
 
           <div className="room-side">
-            <div className="room-side-title">Équipes</div>
+            <div className="room-side-title">{t('Équipes')}</div>
             <TeamList teams={teams} players={players} />
             <p className="room-help">
-              Scannez le QR code, entrez le nom de votre équipe et attendez le lancement.
-              Les QCM et les questions à deux choix se jouent sur le téléphone ; le premier
-              qui répond prend la main.
+              {t('Scannez le QR code, entrez le nom de votre équipe et attendez le lancement. Les QCM et les questions à deux choix se jouent sur le téléphone ; le premier qui répond prend la main.')}
             </p>
           </div>
         </div>

@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, VIDEO_COVER_LABELS, questionYouTubeIds, nextQuestion, awardedPoints } from './utils'
+import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, videoCoverLabels, questionYouTubeIds, nextQuestion, awardedPoints } from './utils'
 import { YouTubePoolProvider } from './media/youtube-pool'
+import { LangProvider, LangSwitch, useLang } from './i18n/lang'
 import { MediaRemoteProvider } from './media/media-remote'
 import { attachLocalVideos, questionForSave } from './media/local-media'
 import AdminView from './admin/AdminView'
@@ -27,7 +28,13 @@ export const DEFAULT_POINTS = {
   'trailer-duel': 100,
 }
 
-export default function App({ fontClasses = '' }) {
+export default function App(props) {
+  return <LangProvider><QpubGame {...props} /></LangProvider>
+}
+
+function QpubGame({ fontClasses = '' }) {
+  const { lang, t } = useLang()
+  const coverLabels = useMemo(() => videoCoverLabels(t), [t])
   // The game covers the whole window on top of the site: lock the page
   // behind it so only the game scrolls.
   useEffect(() => {
@@ -73,7 +80,7 @@ export default function App({ fontClasses = '' }) {
   // ── Team handlers ────────────────────────────────────────────────
   const addTeam = (name) => setTeams(ts => {
     const color = TEAM_COLORS[ts.length % TEAM_COLORS.length]
-    return [...ts, { id: uid(), name: name || `Équipe ${ts.length + 1}`, color }]
+    return [...ts, { id: uid(), name: name || t('Équipe {n}', { n: ts.length + 1 }), color }]
   })
   const removeTeam = (id) => setTeams(ts => ts.filter(t => t.id !== id))
   const updateTeam = (id, patch) => setTeams(ts => ts.map(t => t.id === id ? { ...t, ...patch } : t))
@@ -84,7 +91,7 @@ export default function App({ fontClasses = '' }) {
       id: uid(),
       name: `Round ${rounds.length + 1}`,
       type: 'synopsis',
-      answerLabels: { a: 'Vrai film', b: 'Parodie' },
+      answerLabels: { a: t('Vrai film'), b: t('Parodie') },
       intro: '',
       questions: [],
     }
@@ -416,7 +423,7 @@ export default function App({ fontClasses = '' }) {
 
   const writeSaves = (saves) => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(saves)) }
-    catch { alert('Impossible de sauvegarder (localStorage plein ?)') }
+    catch { alert(t('Impossible de sauvegarder (localStorage plein ?)')) }
   }
 
   const serializeState = () => ({
@@ -502,7 +509,7 @@ export default function App({ fontClasses = '' }) {
         const saves = readSaves()
         saves.push({
           id: uid(),
-          name: parsed.name || 'Sauvegarde importée',
+          name: parsed.name || t('Sauvegarde importée'),
           savedAt: parsed.savedAt || new Date().toISOString(),
           data: parsed.data,
         })
@@ -517,7 +524,7 @@ export default function App({ fontClasses = '' }) {
   })
 
   return (
-    <div className={`qpub-root ${fontClasses}`} style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
+    <div lang={lang} className={`qpub-root ${fontClasses}`} style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', overflow: 'auto' }}>
       <nav className="navbar">
         <div className="navbar-brand">
           <span className="brand-q">Question</span>
@@ -526,7 +533,7 @@ export default function App({ fontClasses = '' }) {
           <span className="brand-icon">🍺</span>
         </div>
         <button className={`room-chip ${phoneRoom.room ? 'is-open' : ''}`} onClick={openRoomPanel}>
-          📱 Téléphones
+          📱 {t('Téléphones')}
           {phoneRoom.room && <span className="room-chip-code">{phoneRoom.room}</span>}
         </button>
         <div className="navbar-tabs">
@@ -534,15 +541,16 @@ export default function App({ fontClasses = '' }) {
             ⚙ Admin
           </button>
           <button className={`nav-tab ${view === 'game' ? 'active' : ''}`} onClick={() => setView('game')} disabled={!gameActive}>
-            🎮 Jeu
+            🎮 {t('Jeu')}
           </button>
           <button className={`nav-tab ${view === 'sixdegrees' ? 'active' : ''}`} onClick={() => setView('sixdegrees')}>
             🔗 Six Degrees
           </button>
         </div>
+        <LangSwitch />
       </nav>
 
-      <YouTubePoolProvider wantedIds={wantedVideoIds} zoom={videoSettings.zoom} hasBadge={videoSettings.hasBadge} labels={VIDEO_COVER_LABELS}>
+      <YouTubePoolProvider wantedIds={wantedVideoIds} zoom={videoSettings.zoom} hasBadge={videoSettings.hasBadge} labels={coverLabels}>
       <MediaRemoteProvider remoteRef={mediaRemoteRef} onStatus={setMediaStatus}>
       <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {view === 'admin' ? (

@@ -1,6 +1,7 @@
 'use client'
 
 import { makeStyle } from '../utils'
+import { useLang } from '../i18n/lang'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -8,29 +9,30 @@ function BigButton({ children, onClick, tone = 'primary', disabled = false }) {
   return <button className={`pr-big pr-big--${tone}`} onClick={onClick} disabled={disabled}>{children}</button>
 }
 
-function answerText(question) {
+function answerText(question, t) {
   if (question.kind === 'mc' && Number.isInteger(question.answer)) return `${LETTERS[question.answer]} — ${question.options[question.answer] || '…'}`
   if (question.kind === 'ab') {
-    if (question.isDuel) return question.answer === 'a' ? 'Bande-annonce #1' : 'Bande-annonce #2'
+    if (question.isDuel) return t('Bande-annonce #{n}', { n: question.answer === 'a' ? 1 : 2 })
     return question.labels[question.answer] ?? null
   }
   return null
 }
 
-function mediaLabel(state) {
+function mediaLabel(state, t) {
   const { countdown, media, questionPhase, question } = state
   if (countdown) {
     if (questionPhase !== 'playing' || countdown.frozen || countdown.points <= 0) return null
-    return countdown.running ? '⏸ Pause (vidéo + points)' : '▶ Reprendre'
+    return countdown.running ? t('⏸ Pause (vidéo + points)') : t('▶ Reprendre')
   }
   if (!question?.hasVideo && media === 'idle') return null
-  if (media === 'playing') return '⏸ Pause vidéo'
-  if (media === 'paused') return '▶ Reprendre la vidéo'
-  return questionPhase === 'revealing' ? null : '▶ Lancer la vidéo'
+  if (media === 'playing') return t('⏸ Pause vidéo')
+  if (media === 'paused') return t('▶ Reprendre la vidéo')
+  return questionPhase === 'revealing' ? null : t('▶ Lancer la vidéo')
 }
 
 function MediaControls({ state, send }) {
-  const label = mediaLabel(state)
+  const { t } = useLang()
+  const label = mediaLabel(state, t)
   const { question, questionPhase, duelShown } = state
   return (
     <div className="pr-media">
@@ -38,7 +40,7 @@ function MediaControls({ state, send }) {
         <div className="pr-duel">
           {['a', 'b'].map((which, i) => (
             <button key={which} className={`pr-btn ${duelShown === which ? 'is-active' : ''}`}
-              onClick={() => send({ type: 'duelShow', which })}>▶ Bande-annonce #{i + 1}</button>
+              onClick={() => send({ type: 'duelShow', which })}>▶ {t('Bande-annonce #{n}', { n: i + 1 })}</button>
           ))}
         </div>
       )}
@@ -50,38 +52,41 @@ function MediaControls({ state, send }) {
 }
 
 function QuestionCard({ state }) {
+  const { t } = useLang()
   const { question, round } = state
-  const answer = answerText(question)
+  const answer = answerText(question, t)
   return (
     <div className="pr-card">
-      <div className="pr-kicker">Round {round.number} · {round.name} · Question {question.number}/{question.total}</div>
+      <div className="pr-kicker">{t('Round {n}', { n: round.number })} · {round.name} · {t('Question {n}/{total}', { n: question.number, total: question.total })}</div>
       {question.text && <p className="pr-text">{question.text}</p>}
-      {answer && <div className="pr-answer">Réponse : <strong>{answer}</strong></div>}
+      {answer && <div className="pr-answer">{t('Réponse :')} <strong>{answer}</strong></div>}
       {question.kind === 'buzz' && question.hint && <div className="pr-answer">💡 {question.hint}</div>}
     </div>
   )
 }
 
 function BuzzGrid({ state, send }) {
+  const { t } = useLang()
   return (
     <div className="pr-section">
-      <div className="pr-label">Qui a buzzé ?</div>
+      <div className="pr-label">{t('Qui a buzzé ?')}</div>
       <div className="pr-buzz-grid">
         {state.teams.map(team => (
           <button key={team.id} className="pr-buzz" style={makeStyle(team.color)}
             onClick={() => send({ type: 'buzz', teamId: team.id })}>{team.name}</button>
         ))}
       </div>
-      <button className="pr-link" onClick={() => send({ type: 'reveal' })}>Révéler sans buzz</button>
+      <button className="pr-link" onClick={() => send({ type: 'reveal' })}>{t('Révéler sans buzz')}</button>
     </div>
   )
 }
 
 function JudgeChoices({ question, send }) {
+  const { t } = useLang()
   if (question.kind === 'buzz') return null
   const choices = question.kind === 'mc'
     ? question.options.map((text, i) => ({ value: i, label: `${LETTERS[i]} — ${text || '…'}` }))
-    : ['a', 'b'].map((value, i) => ({ value, label: question.isDuel ? `Bande-annonce #${i + 1}` : question.labels[value] }))
+    : ['a', 'b'].map((value, i) => ({ value, label: question.isDuel ? t('Bande-annonce #{n}', { n: i + 1 }) : question.labels[value] }))
   return (
     <div className="pr-judge-grid">
       {choices.map(choice => {
@@ -98,19 +103,20 @@ function JudgeChoices({ question, send }) {
 }
 
 function JudgePanel({ state, send }) {
+  const { t } = useLang()
   const team = state.teams.find(t => t.id === state.buzzedTeamId)
   const isCountdown = state.question.kind === 'buzz'
   return (
     <div className="pr-section" style={team ? makeStyle(team.color) : undefined}>
-      <div className="pr-hand">{team?.name ?? 'Une équipe'} a la main</div>
+      <div className="pr-hand">{t('{team} a la main', { team: team?.name ?? t('Une équipe') })}</div>
       {isCountdown ? (
         <div className="pr-row">
-          <BigButton tone="good" onClick={() => send({ type: 'judge', choice: 'correct' })}>✓ Correct ({state.countdown.points} pts)</BigButton>
-          <BigButton tone="bad" onClick={() => send({ type: 'reject' })}>✗ Faux, reprendre</BigButton>
+          <BigButton tone="good" onClick={() => send({ type: 'judge', choice: 'correct' })}>{t('✓ Correct ({n} pts)', { n: state.countdown.points })}</BigButton>
+          <BigButton tone="bad" onClick={() => send({ type: 'reject' })}>{t('✗ Faux, reprendre')}</BigButton>
         </div>
       ) : (
         <>
-          <div className="pr-label">Quelle réponse donnent-ils ?</div>
+          <div className="pr-label">{t('Quelle réponse donnent-ils ?')}</div>
           <JudgeChoices question={state.question} send={send} />
         </>
       )}
@@ -118,36 +124,38 @@ function JudgePanel({ state, send }) {
   )
 }
 
-function nextLabel(state) {
-  if (state.isLastQuestion && state.isLastRound) return '🏆 Voir les résultats'
-  return state.isLastQuestion ? '→ Round suivant' : '→ Question suivante'
+function nextLabel(state, t) {
+  if (state.isLastQuestion && state.isLastRound) return t('🏆 Voir les résultats')
+  return state.isLastQuestion ? t('→ Round suivant') : t('→ Question suivante')
 }
 
 function RevealPanel({ state, send }) {
+  const { t } = useLang()
   const team = state.teams.find(t => t.id === state.buzzedTeamId)
-  const verdict = !state.result ? 'Personne n’a répondu'
-    : state.result.correct ? `✓ ${team?.name ?? ''} +${state.result.points}` : `✗ ${team?.name ?? ''} a raté`
+  const verdict = !state.result ? t('Personne n’a répondu')
+    : state.result.correct ? `✓ ${team?.name ?? ''} +${state.result.points}` : `✗ ${t('{team} a raté', { team: team?.name ?? '' })}`
   return (
     <div className="pr-section">
       <div className={`pr-verdict ${state.result?.correct ? 'is-good' : 'is-bad'}`}>{verdict}</div>
-      {state.question.hasTrailer && <button className="pr-btn" onClick={() => send({ type: 'trailer' })}>🎞 Lancer la bande-annonce</button>}
-      <BigButton onClick={() => send({ type: 'advance' })}>{nextLabel(state)}</BigButton>
+      {state.question.hasTrailer && <button className="pr-btn" onClick={() => send({ type: 'trailer' })}>{t('🎞 Lancer la bande-annonce')}</button>}
+      <BigButton onClick={() => send({ type: 'advance' })}>{nextLabel(state, t)}</BigButton>
     </div>
   )
 }
 
 function QuestionScreen({ state, send }) {
+  const { t } = useLang()
   const { questionPhase } = state
   return (
     <>
       <QuestionCard state={state} />
-      {questionPhase === 'idle' && <BigButton onClick={() => send({ type: 'startQuestion' })}>▶ Lancer la question</BigButton>}
+      {questionPhase === 'idle' && <BigButton onClick={() => send({ type: 'startQuestion' })}>{t('▶ Lancer la question')}</BigButton>}
       {questionPhase !== 'idle' && <MediaControls state={state} send={send} />}
       {questionPhase === 'playing' && state.countdown?.points > 0 && (
         <div className="pr-points">{state.countdown.points} pts</div>
       )}
       {questionPhase === 'playing' && state.countdown?.points <= 0 && (
-        <BigButton onClick={() => send({ type: 'reveal' })}>Temps écoulé : révéler</BigButton>
+        <BigButton onClick={() => send({ type: 'reveal' })}>{t('Temps écoulé : révéler')}</BigButton>
       )}
       {questionPhase === 'playing' && !(state.countdown?.points <= 0) && <BuzzGrid state={state} send={send} />}
       {questionPhase === 'buzzed' && <JudgePanel state={state} send={send} />}
@@ -170,37 +178,39 @@ function Ranking({ state }) {
 }
 
 function LobbyScreen({ state, send }) {
+  const { t } = useLang()
   if (state.roundsCount === 0) {
-    return <p className="pr-muted">Aucune partie chargée. Ouvrez ou chargez une partie sur l’ordinateur.</p>
+    return <p className="pr-muted">{t('Aucune partie chargée. Ouvrez ou chargez une partie sur l’ordinateur.')}</p>
   }
   return (
     <div className="pr-section">
-      <p className="pr-muted">{state.roundsCount} round{state.roundsCount > 1 ? 's' : ''} prêt{state.roundsCount > 1 ? 's' : ''}. {state.teams.length} équipe{state.teams.length > 1 ? 's' : ''}.</p>
-      {!state.canLaunch && <p className="pr-muted">Il faut au moins une équipe, et une question dans chaque round.</p>}
-      <BigButton onClick={() => send({ type: 'launch' })} disabled={!state.canLaunch}>🚀 Lancer le jeu</BigButton>
+      <p className="pr-muted">{t(state.roundsCount > 1 ? '{n} rounds prêts.' : '{n} round prêt.', { n: state.roundsCount })} {t(state.teams.length > 1 ? '{n} équipes' : '{n} équipe', { n: state.teams.length })}.</p>
+      {!state.canLaunch && <p className="pr-muted">{t('Il faut au moins une équipe, et une question dans chaque round.')}</p>}
+      <BigButton onClick={() => send({ type: 'launch' })} disabled={!state.canLaunch}>🚀 {t('Lancer le jeu')}</BigButton>
     </div>
   )
 }
 
 // What the presenter can do right now, following the laptop's game.
 export default function PresenterGame({ state, send }) {
+  const { t } = useLang()
   if (state.gamePhase === 'lobby') return <LobbyScreen state={state} send={send} />
   if (state.gamePhase === 'drinkintro') {
     return (
       <div className="pr-section">
-        <div className="pr-title">🍺 Mode boisson</div>
-        <p className="pr-muted">L’explication des règles est à l’écran.</p>
-        <BigButton onClick={() => send({ type: 'startDrinkIntro' })}>▶ C’est parti</BigButton>
+        <div className="pr-title">🍺 {t('Mode boisson')}</div>
+        <p className="pr-muted">{t('L’explication des règles est à l’écran.')}</p>
+        <BigButton onClick={() => send({ type: 'startDrinkIntro' })}>{t('▶ C’est parti')}</BigButton>
       </div>
     )
   }
   if (state.gamePhase === 'intro' && state.round) {
     return (
       <div className="pr-section">
-        <div className="pr-kicker">Round {state.round.number}</div>
+        <div className="pr-kicker">{t('Round {n}', { n: state.round.number })}</div>
         <div className="pr-title">{state.round.name}</div>
         {state.round.intro && <p className="pr-text">{state.round.intro}</p>}
-        <BigButton onClick={() => send({ type: 'startRound' })}>▶ Commencer le round</BigButton>
+        <BigButton onClick={() => send({ type: 'startRound' })}>{t('▶ Commencer le round')}</BigButton>
       </div>
     )
   }
@@ -208,9 +218,9 @@ export default function PresenterGame({ state, send }) {
   if (state.gamePhase === 'end') {
     return (
       <div className="pr-section">
-        <div className="pr-title">Fin du jeu</div>
+        <div className="pr-title">{t('Fin du jeu')}</div>
         <Ranking state={state} />
-        <BigButton tone="ghost" onClick={() => { if (window.confirm('Recommencer une nouvelle partie ?')) send({ type: 'reset' }) }}>🔁 Nouvelle partie</BigButton>
+        <BigButton tone="ghost" onClick={() => { if (window.confirm(t('Recommencer une nouvelle partie ?'))) send({ type: 'reset' }) }}>🔁 {t('Nouvelle partie')}</BigButton>
       </div>
     )
   }

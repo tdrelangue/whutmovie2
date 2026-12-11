@@ -2,6 +2,7 @@ import { useImperativeHandle, useRef } from 'react'
 import { getYouTubeId } from '../utils'
 import { YouTubeSlot } from '../media/youtube-slot'
 import { useMediaRemoteEntry } from '../media/media-remote'
+import { useLang } from '../i18n/lang'
 import './VideoBox.css'
 
 function FileVideoPlayer({ ref, fileUrl, onPlaying, onPause, disableNativeFullscreen }) {
@@ -37,7 +38,8 @@ function FileVideoPlayer({ ref, fileUrl, onPlaying, onPause, disableNativeFullsc
  * remoteRole names the video for the presenter's phone ('main', 'trailer');
  * null keeps it out of the remote (the countdown drives its own video).
  */
-export default function VideoBox({ ref, link, fileUrl, onPlaying, onPause, emptyText = 'Aucune vidéo', className = '', disableNativeFullscreen = false, remoteRole = 'main' }) {
+export default function VideoBox({ ref, link, fileUrl, onPlaying, onPause, emptyText = null, className = '', disableNativeFullscreen = false, remoteRole = 'main' }) {
+  const { t } = useLang()
   const playerRef = useRef(null)
   const ytId = fileUrl ? null : getYouTubeId(link)
   const hasVideo = Boolean(fileUrl || ytId)
@@ -67,5 +69,5 @@ export default function VideoBox({ ref, link, fileUrl, onPlaying, onPause, empty
     )
   }
 
-  return <div className={`video-box-empty ${className}`}>{emptyText}</div>
+  return <div className={`video-box-empty ${className}`}>{emptyText ?? t('Aucune vidéo')}</div>
 }

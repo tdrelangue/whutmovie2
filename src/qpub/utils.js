@@ -116,15 +116,15 @@ export function nextQuestion(rounds, roundIdx, questionIdx) {
 export const DEFAULT_VIDEO_SETTINGS = { zoom: 1.35, hasBadge: false }
 export const ZOOM_RANGE = { min: 1, max: 1.6, step: 0.05 }
 
-export const VIDEO_COVER_LABELS = {
-  loading: 'Chargement…',
-  warming: 'Chargement…',
-  ready: '▶ Lancer la vidéo',
-  'start-requested': 'Lecture…',
-  playing: 'Lecture…',
-  paused: '⏸ En pause',
-  ended: 'Terminé',
-}
+export const videoCoverLabels = (t) => ({
+  loading: t('Chargement…'),
+  warming: t('Chargement…'),
+  ready: t('▶ Lancer la vidéo'),
+  'start-requested': t('Lecture…'),
+  playing: t('Lecture…'),
+  paused: t('⏸ En pause'),
+  ended: t('Terminé'),
+})
 
 // Points awarded for a correct answer. Normally just the question's
 // configured points — but in "distribute" drink mode, the winning team

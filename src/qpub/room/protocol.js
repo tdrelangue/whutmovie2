@@ -35,7 +35,8 @@ function questionChoices(round, question) {
   if (kind === 'mc') return { kind, options: (question.options ?? []).map(o => String(o ?? '').slice(0, 120)) }
   if (kind === 'ab' && round.type === 'trailer-duel') {
     // The duel asks which of the two trailers is the real one.
-    return { kind, prompt: 'Quelle est la vraie bande-annonce ?', labels: { a: 'Bande-annonce #1', b: 'Bande-annonce #2' } }
+    // Each phone writes the prompt and labels in its own language.
+    return { kind, isDuel: true, labels: { a: 'Bande-annonce #1', b: 'Bande-annonce #2' } }
   }
   if (kind === 'ab') {
     return { kind, labels: { a: round.answerLabels?.a || 'A', b: round.answerLabels?.b || 'B' } }
