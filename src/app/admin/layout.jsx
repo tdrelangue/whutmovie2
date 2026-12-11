@@ -48,6 +48,13 @@ export default async function AdminLayout({ children }) {
         >
           Data
         </Link>
+        <span className="text-border">/</span>
+        <Link
+          href="/admin/riddles"
+          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
+        >
+          Riddles
+        </Link>
         {user && (
           <span className="ml-auto text-xs text-muted-foreground">
             @{user.username}

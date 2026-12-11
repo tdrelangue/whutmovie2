@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { POOLS, WRONG_LINES, findRiddle, isRightAnswer, normalizeTitle, pickRiddle, pickWrongLine } from "./qpub-riddles";
+import { POOLS, WRONG_LINES, checkRiddleInput, findRiddle, isRightAnswer, normalizeTitle, pickRiddle, pickWrongLine } from "./qpub-riddles";
 
 const riddle = (answers) => ({ id: "x", text: "", answers });
 
@@ -62,5 +62,28 @@ describe("wrong-answer lines", () => {
     for (const previous of WRONG_LINES) {
       for (let i = 0; i < 20; i += 1) expect(pickWrongLine(previous)).not.toBe(previous);
     }
+  });
+});
+
+describe("riddles typed in the admin", () => {
+  test("keeps the text and one answer per line, without blanks or repeats", () => {
+    expect(checkRiddleInput({ door: "beer", text: "  A bear eats marmalade.  ", answers: "Paddington\r\n\n  paddington 2 \nPaddington" }))
+      .toEqual({ riddle: { door: "beer", text: "A bear eats marmalade.", answers: ["Paddington", "paddington 2"] } });
+  });
+
+  test("refuses an unknown door, an empty text or no answer", () => {
+    expect(checkRiddleInput({ door: "cellar", text: "x", answers: "y" }).error).toBeTruthy();
+    expect(checkRiddleInput({ door: "beer", text: "   ", answers: "y" }).error).toBeTruthy();
+    expect(checkRiddleInput({ door: "beer", text: "x", answers: " \n " }).error).toBeTruthy();
+  });
+
+  test("refuses an answer nobody could type (only punctuation)", () => {
+    expect(checkRiddleInput({ door: "beer", text: "x", answers: "?!" }).error).toBeTruthy();
+  });
+
+  test("picks from the database riddles when there are some", () => {
+    const riddles = [{ id: "c1", text: "From the database.", answers: ["x"] }];
+    expect(pickRiddle("beer", riddles)).toEqual({ id: "c1", text: "From the database." });
+    expect(findRiddle("beer", "c1", riddles)).toBe(riddles[0]);
   });
 });
