@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ContactForm from "./contact-form";
+import { ContactDoor } from "@/components/easter-egg";
 
 export const metadata = {
   title: "Contact - WhutMovie",
@@ -18,6 +19,7 @@ export default function ContactPage() {
         </CardHeader>
         <CardContent>
           <ContactForm />
+          <ContactDoor />
         </CardContent>
       </Card>
     </div>
