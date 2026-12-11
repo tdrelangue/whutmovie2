@@ -1,0 +1,34 @@
+.qpub-root .split-pane {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+.qpub-root .split-pane--gapped.split-pane--col { gap: 18px; }
+.qpub-root .split-pane--gapped.split-pane--row { gap: 18px; }
+
+.qpub-root .split-pane-media, .qpub-root .split-pane-controls {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  gap: 18px;
+  overflow: hidden;
+}
+
+.qpub-root .split-pane-handle {
+  position: relative;
+  background: transparent;
+}
+.qpub-root .split-pane-handle.is-col { cursor: row-resize; }
+.qpub-root .split-pane-handle.is-row { cursor: col-resize; }
+.qpub-root .split-pane-handle::after {
+  content: '';
+  position: absolute;
+  background: var(--border-hi);
+  border-radius: 2px;
+  transition: background .13s;
+}
+.qpub-root .split-pane-handle.is-col::after { left: 0; right: 0; top: 0; bottom: 0; height: 3px; margin: auto 0; }
+.qpub-root .split-pane-handle.is-row::after { top: 0; bottom: 0; left: 0; right: 0; width: 3px; margin: 0 auto; }
+.qpub-root .split-pane-handle:hover::after,
+.qpub-root .split-pane-handle:active::after { background: var(--yellow); box-shadow: 0 0 8px rgba(255,230,0,.5); }

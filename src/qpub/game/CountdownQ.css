@@ -1,0 +1,327 @@
+.qpub-root .cdq { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; }
+
+/* Just the video normally — the ring lives in the controls pane (the real
+   right-hand zone) instead of beside it here. This wrapper only matters as
+   the fullscreen target: while fullscreen, the ring gets portaled into
+   .cdq-ring-portal-target below so it floats over the video instead of
+   disappearing (native fullscreen keeps only this element's own subtree). */
+.qpub-root .cdq-video-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+/* Fullscreen (the whole game root is fullscreen): the video box fills the
+   screen, above the game but below the YouTube layer (z 2500) that draws
+   the video over it. */
+.qpub-root .cdq-video-wrap.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+}
+.qpub-root .cdq-video-wrap.is-fullscreen .video-box,
+.qpub-root .cdq-video-wrap.is-fullscreen .video-box-empty {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  flex: 1;
+  border-radius: 0;
+  border: none;
+}
+
+/* The ring, portaled to the game root while fullscreen: above the video. */
+.qpub-root .cdq-fs-ring {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2600;
+}
+
+.qpub-root .cdq-ring-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px;
+  pointer-events: auto;
+}
+
+.qpub-root .cdq-fullscreen-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  color: var(--dim);
+  font-size: 13px;
+  transition: all .13s;
+}
+.qpub-root .cdq-fullscreen-btn:hover { color: var(--yellow); border-color: var(--yellow); background: rgba(255,230,0,.08); }
+
+/* Fullscreen: the portaled ring becomes a floating overlay in the video's
+   corner instead of the static block it is in the controls pane. */
+.qpub-root .cdq-fs-ring .cdq-ring-panel {
+  background: rgba(6,6,13,.65);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--r-lg);
+  transform: scale(.75);
+  transform-origin: top right;
+}
+
+.qpub-root .cd-ring-svg { display: block; }
+
+.qpub-root .cdq-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: var(--r-lg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transition: transform .12s, box-shadow .12s;
+  border: none;
+}
+.qpub-root .cdq-btn.start {
+  background: var(--cyan); color: var(--bg);
+  box-shadow: var(--glow-c);
+}
+.qpub-root .cdq-btn.reveal {
+  background: var(--bg-3); color: var(--dim);
+  border: 1px solid var(--border);
+  margin-top: 6px;
+}
+.qpub-root .cdq-btn:hover:not(:disabled) { transform: translateY(-2px); }
+
+.qpub-root .cdq-hint {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  text-align: center;
+  letter-spacing: .04em;
+  line-height: 1.5;
+}
+
+.qpub-root .cdq-timeout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.qpub-root .cdq-timeout-val {
+  font-family: var(--font-d);
+  font-size: 1.8rem;
+  color: var(--red);
+  text-shadow: 0 0 16px rgba(255,17,68,.6);
+  letter-spacing: .1em;
+}
+.qpub-root .cdq-timeout-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-h);
+  text-align: center;
+  letter-spacing: .04em;
+}
+
+/* Buzz panel */
+.qpub-root .cdq-buzz-panel { display: flex; flex-direction: column; gap: 12px; }
+
+.qpub-root .buzz-label {
+  font-family: var(--font-d);
+  font-size: 1.3rem;
+  letter-spacing: .15em;
+  color: var(--muted);
+}
+
+.qpub-root .buzz-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qpub-root .buzz-btn {
+  flex: 1;
+  min-width: 130px;
+  padding: 18px 14px;
+  border-radius: var(--r-lg);
+  background: var(--c-10);
+  border: 2px solid var(--c-45);
+  color: var(--c);
+  font-family: var(--font-h);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transition: all .13s;
+}
+.qpub-root .buzz-btn:hover:not(:disabled) {
+  border-color: var(--c);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px var(--c-28);
+}
+.qpub-root .buzz-btn:active:not(:disabled) { transform: scale(.97); }
+
+.qpub-root .skip-link {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-h);
+  letter-spacing: .06em;
+  text-decoration: underline;
+  padding: 0;
+  transition: color .13s;
+}
+.qpub-root .skip-link:hover { color: var(--dim); }
+
+/* Judge */
+.qpub-root .cdq-judge {
+  padding: 20px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: qpub-slide-up .25s ease-out;
+}
+
+.qpub-root .frozen-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.qpub-root .frozen-label {
+  font-family: var(--font-h);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.qpub-root .frozen-val {
+  font-family: var(--font-d);
+  font-size: 3rem;
+  line-height: 1;
+  text-shadow: 0 0 14px currentColor;
+}
+.qpub-root .frozen-unit {
+  font-family: var(--font-h);
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.qpub-root .judge-team {
+  font-family: var(--font-h);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--c, var(--text));
+  letter-spacing: .04em;
+}
+
+.qpub-root .judge-buttons {
+  display: flex;
+  gap: 10px;
+}
+.qpub-root .judge-btn {
+  flex: 1;
+  padding: 13px;
+  border-radius: var(--r-lg);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border: 2px solid;
+  transition: all .13s;
+  font-family: var(--font-h);
+}
+.qpub-root .judge-btn.correct {
+  background: rgba(0,255,136,.08);
+  border-color: var(--green);
+  color: var(--green);
+}
+.qpub-root .judge-btn.correct:hover { background: rgba(0,255,136,.18); box-shadow: 0 0 18px rgba(0,255,136,.3); transform: translateY(-2px); }
+.qpub-root .judge-btn.wrong {
+  background: rgba(255,17,68,.08);
+  border-color: var(--red);
+  color: var(--red);
+}
+.qpub-root .judge-btn.wrong:hover { background: rgba(255,17,68,.18); box-shadow: 0 0 18px rgba(255,17,68,.3); transform: translateY(-2px); }
+
+/* Result */
+.qpub-root .cdq-result {
+  padding: 22px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qpub-root .verdict {
+  font-family: var(--font-d);
+  font-size: 2.6rem;
+  letter-spacing: .07em;
+  line-height: 1;
+  animation: qpub-slam-in .4s ease-out;
+}
+.qpub-root .verdict.correct { color: var(--green); text-shadow: 0 0 20px rgba(0,255,136,.5); }
+.qpub-root .verdict.wrong   { color: var(--red);   text-shadow: 0 0 20px rgba(255,17,68,.5); }
+.qpub-root .verdict.nobuzz  { color: var(--dim);   font-size: 1.6rem; }
+
+.qpub-root .hint-line {
+  font-family: var(--font-b);
+  font-size: 16px;
+  color: var(--dim);
+  font-style: italic;
+}
+
+.qpub-root .drink-block { border-top: 1px solid var(--border); padding-top: 14px; }
+.qpub-root .drink-title {
+  font-family: var(--font-d);
+  font-size: 1.5rem;
+  letter-spacing: .08em;
+  color: var(--orange);
+  text-shadow: 0 0 14px rgba(255,107,0,.5);
+  margin-bottom: 10px;
+}
+.qpub-root .drink-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qpub-root .drink-chip {
+  padding: 8px 16px;
+  border-radius: var(--r-lg);
+  background: var(--c-18);
+  border: 1px solid var(--c-50);
+  font-family: var(--font-h);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  animation: qpub-slam-in .45s ease-out;
+}
+
+.qpub-root .next-btn {
+  align-self: flex-end;
+  padding: 11px 26px;
+  background: var(--bg-3);
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transition: all .13s;
+  font-family: var(--font-h);
+}
+.qpub-root .next-btn:hover { background: var(--yellow); color: var(--bg); box-shadow: var(--glow-y); }

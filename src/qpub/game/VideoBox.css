@@ -1,0 +1,49 @@
+/* aspect-ratio + flex-shrink together, with no explicit width/height: this
+   lets the video fill whichever axis its flex parent actually gives it —
+   width, if stacked in a flex column above controls (cross-axis stretch
+   gives it 100% width, aspect-ratio derives height) — or height, if
+   sitting beside something in a flex row (stretch gives it 100% height,
+   aspect-ratio derives width instead). A hardcoded width/max-height here
+   would only ever be right for one of those two cases; letting stretch +
+   aspect-ratio resolve it dynamically works for both, using whatever real
+   space the layout (SplitPane, StageFrame) actually has available. */
+.qpub-root .video-box {
+  aspect-ratio: 16/9;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: #000;
+  overflow: hidden;
+}
+.qpub-root .video-box-frame {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+}
+
+/* The pooled YouTube player is laid over this box from outside (see
+   media/youtube-pool.jsx); the box only reserves the space. */
+.qpub-root .yt-slot {
+  width: 100%;
+  height: 100%;
+}
+
+.qpub-root .video-box-empty {
+  aspect-ratio: 16/9;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-lg);
+  color: var(--muted);
+  font-family: var(--font-h);
+  font-size: 14px;
+  text-align: center;
+  padding: 12px;
+}

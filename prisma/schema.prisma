@@ -135,6 +135,7 @@ model AdminUser {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
+  qpubSaves    QpubSave[]
 }
 
 model Session {
@@ -145,4 +146,19 @@ model Session {
   createdAt DateTime @default(now())
 
   user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// A "Question pour une Boisson" game saved online. Only admin users have
+// an account for now; the game file format is the same as the .json export.
+model QpubSave {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

@@ -4,6 +4,7 @@ import { CategoryCard } from "@/components/category-card";
 import { MovieCard } from "@/components/movie-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EggLink, GameShortcut } from "@/components/easter-egg";
 
 async function getFeaturedCategories() {
   return prisma.category.findMany({
@@ -61,9 +62,11 @@ export default async function HomePage() {
           </p>
           <p>
             That&apos;s not me. I&apos;m the friend who actually watches movies and can tell you
-            which ones are worth your precious free time. Each category is a curated list of exactly
-            3 films, ranked in order of &quot;you should definitely watch this&quot; to &quot;okay this
-            one&apos;s pretty good too.&quot;
+            which ones are worth your precious free time. Each category is exactly 3 films. Number 1
+            is the one I&apos;d fight you over. Number 3 is still great, it just drew the short straw.
+            But here&apos;s the trick: they&apos;re not my top 3 of the genre. They&apos;re 3 movies
+            that fit the mood and have almost nothing else in common. So you&apos;re not picking a
+            good one, they&apos;re all good. You&apos;re picking the one that fits tonight.
           </p>
           <p>
             No algorithms. No sponsored content. No pretentious film school takes (okay, maybe a few).
@@ -71,6 +74,9 @@ export default async function HomePage() {
           </p>
           <p>
             You wanna watch a movie, I tell you WhutMovie !
+            <br />
+            Now grab a <EggLink href="/post-credits/beer" label="Beer">🍺</EggLink> and a bucket
+            of <EggLink href="/post-credits/popcorn" label="Popcorn">🍿</EggLink>.
           </p>
         </div>
         <div className="flex gap-4 pt-4">
@@ -80,6 +86,7 @@ export default async function HomePage() {
           <Button asChild variant="outline" size="lg">
             <Link href="/movies">All Movies</Link>
           </Button>
+          <GameShortcut />
         </div>
       </section>
 

@@ -1,0 +1,86 @@
+/* Lobby on the big screen: code + QR on the left, teams on the right. */
+
+.qpub-root .modal-box.room-box { max-width: min(980px, 96vw); width: 100%; max-height: 92vh; overflow: auto; }
+
+.qpub-root .room-box .modal-close {
+  background: none; color: var(--dim); font-size: 18px; padding: 4px 8px; border-radius: var(--r);
+}
+.qpub-root .room-box .modal-close:hover { color: var(--text); background: var(--bg-2); }
+
+.qpub-root .room-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(240px, 1fr);
+  gap: 28px;
+  padding: 26px 28px 30px;
+}
+@media (max-width: 720px) { .qpub-root .room-body { grid-template-columns: 1fr; } }
+
+.qpub-root .room-join { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+
+.qpub-root .room-qr {
+  width: min(320px, 70vw); aspect-ratio: 1;
+  background: #fff; border-radius: var(--r-lg); padding: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--glow-y);
+  color: #06060D; font-family: var(--font-h);
+}
+.qpub-root .room-qr img { width: 100%; height: 100%; image-rendering: pixelated; }
+
+.qpub-root .room-code-label {
+  margin-top: 10px; font-family: var(--font-h); font-size: 12px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--dim);
+}
+.qpub-root .room-code {
+  font-family: var(--font-d); font-size: clamp(54px, 8vw, 84px); line-height: 1;
+  letter-spacing: .12em; color: var(--yellow); text-shadow: var(--glow-y);
+}
+.qpub-root .room-url { font-size: 13px; color: var(--dim); word-break: break-all; }
+
+.qpub-root .room-status { margin-top: 6px; font-family: var(--font-h); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.qpub-root .room-status--connected { color: var(--green); }
+.qpub-root .room-status--reconnecting,
+.qpub-root .room-status--connecting { color: var(--orange); }
+.qpub-root .room-status--failed { color: var(--red); }
+.qpub-root .room-local { text-transform: none; letter-spacing: 0; color: var(--dim); }
+
+.qpub-root .room-error { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 10px; color: var(--text); }
+.qpub-root .room-retry { padding: 9px 20px; border-radius: var(--r); background: var(--yellow); color: var(--bg); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+.qpub-root .room-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.qpub-root .room-side-title { font-family: var(--font-h); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.qpub-root .room-empty { color: var(--muted); font-style: italic; }
+
+.qpub-root .room-teams { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.qpub-root .room-team {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px; border-radius: var(--r);
+  background: var(--c-10, var(--bg-2)); border: 1px solid var(--c-30, var(--border));
+  animation: qpub-room-pop .25s ease-out;
+}
+.qpub-root .room-team-name { font-family: var(--font-h); font-size: 20px; font-weight: 700; color: var(--c, var(--text)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qpub-root .room-team-count { font-size: 14px; color: var(--dim); flex-shrink: 0; }
+
+.qpub-root .room-help { margin-top: auto; font-size: 14px; color: var(--dim); line-height: 1.45; }
+
+@keyframes qpub-room-pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Navbar chip that opens the lobby. */
+.qpub-root .room-chip {
+  margin-left: auto; margin-right: 10px;
+  padding: 7px 14px; border-radius: var(--r);
+  background: var(--bg-2); border: 1px solid var(--border);
+  color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.qpub-root .room-chip:hover { color: var(--text); border-color: var(--border-hi); }
+.qpub-root .room-chip.is-open { color: var(--yellow); border-color: var(--yellow-d); }
+.qpub-root .room-chip-code { font-family: var(--font-d); font-size: 16px; letter-spacing: .12em; margin-left: 6px; }
+
+/* Presenter QR: kept behind a button, framed in pink as a warning. */
+.qpub-root .room-qr--presenter { box-shadow: var(--glow-p); outline: 4px solid var(--pink); }
+.qpub-root .room-presenter-warning { margin-top: 10px; max-width: 340px; color: var(--pink); font-size: 15px; line-height: 1.4; }
+.qpub-root .room-presenter-toggle {
+  margin-top: 10px; padding: 8px 14px; border-radius: var(--r);
+  background: var(--bg-2); border: 1px solid var(--border-hi); color: var(--dim);
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.qpub-root .room-presenter-toggle:hover { color: var(--text); }
