@@ -1,0 +1,129 @@
+# Plan: "Question pour une Boisson" as a hidden page in WhutMovie
+
+Status: **draft, waiting for Thomas's approval.** Nothing is built yet.
+
+## 1. What exists today
+
+| | WhutMovie (`whutmovie2`) | Question pour une Boisson (`F:\Question pour une boisson`) |
+|---|---|---|
+| Stack | Next.js 16, React 19, Tailwind 4, Prisma/Postgres, deployed on Vercel | Vite + React 18, plain CSS, no git repo |
+| Data | Movies, categories, groups, admin users and sessions | Nothing on a server. Saves live in `localStorage`, with JSON export and import (`qpub-<name>.json`) |
+| Server-side code | Route handlers, admin session auth | Vite dev-server middlewares only: `/upload/image`, `/upload/video`, `/download/video` (yt-dlp). They **only exist while `npm run dev` runs locally** and can't run on Vercel. Six Degrees already uses Vercel functions (`api/sixdegrees/*`) |
+| Code that's actually used | n/a | `App.jsx`, `admin/`, `game/`, `sixdegrees/`, `utils.js`. **Not used:** `views/`, `components/`, `context/`, `mediaStore.js` (I won't port these) |
+
+## 2. The YouTube delay: diagnosis and proposed fix
+
+From `game/VideoBox.jsx`, the delay has three causes that add up:
+
+1. **A new YouTube player is created each time a question appears.** The iframe, the YouTube player script and the first video bytes all load only when the question is shown, so the screen shows "Chargement…" or nothing.
+2. **There's a fixed 4-second blind cover.** After YouTube starts playing, an opaque shield stays up for `BRAND_FLASH_MS = 4000` to hide YouTube's title toast. Players see nothing for 4 s, and this happens again on every resume.
+3. **Buffering starts only when you press play.** Nothing loads ahead of time.
+
+Proposed fix, with no downloads:
+
+- **Hide YouTube's title and logo by cropping, not by waiting.** Render the iframe about 120–135% larger than its frame, with `overflow: hidden` and `pointer-events: none`. The top title bar and the bottom-right logo then fall outside the visible frame, and hover can never reach YouTube. That removes the 4-second shield. Our own cover stays only while the video is paused or not started, because YouTube's paused screen shows the title.
+- **Pre-warm the next video.** While the current question is on screen, create the next question's player hidden. It plays muted for a moment to buffer, then pauses at 0:00. When the question starts, we seek to 0, unmute and play, so the image is there almost instantly.
+- **Start the timer on the real "playing" signal.** The countdown timer stays tied to the player's actual "playing" event, as it is today, so it never runs while nothing is visible.
+
+**This is a hypothesis until it's tested on real videos**, so it's Phase 0: a small test page and a go/no-go on your side before porting everything.
+
+**Fallback if Phase 0 fails:** "Use a file from this computer". You attach an .mp4 already on the host laptop. It's stored in the browser (IndexedDB), never uploaded to a server and never written into the database. The game file records only the file's name, so a game loaded on another computer asks you to re-attach it. This is the same mechanism planned for image uploads (see §4).
+
+## 3. Where it lives in WhutMovie
+
+- **Hidden route**, for example `/qpub`, with the exact slug up to you. It isn't linked anywhere, is marked `noindex`, and is left out of `robots` and the sitemap.
+- The game is ported as client components under `src/app/<slug>/`. Its CSS is scoped under one wrapper class, so it can't clash with WhutMovie's Tailwind styles, and the reverse.
+- **Phone pages:** `/<slug>/join/<ROOM>` for players and `/<slug>/host/<ROOM>?k=<secret>` for the presenter.
+- **Six Degrees:** its 5 TMDB functions become Next route handlers under `/api/qpub/sixdegrees/*`. They reuse WhutMovie's existing `TMDB_API_KEY`. (Bring it along or not? See question Q4.)
+- The yt-dlp and multer upload middlewares are **removed**. Vercel can't run them, and the point of this work is not to need them.
+
+## 4. Saving: files only, no database for now
+
+- **No Prisma model and no migration in this work.** Saving a game to the database is on hold, as you said.
+- The **game file** stays the primary save format, kept compatible with the existing `qpub-*.json` (`{ name, savedAt, data: { teams, rounds, drinkingMode, pointSettings, drinkRatios, layouts } }`). I'll add a `version` field so later formats can stay compatible.
+- **Opening your old saves:** questions with a YouTube `link` use it directly. Questions that point only to an old local path (`/videos/x.mp4`) are flagged "video missing: paste a link or attach a file".
+- The browser quick-save list (`localStorage`) stays as a convenience. It's local to the browser, not the database. (Keep it or not? See question Q3.)
+- **Images** (posters): paste a URL, or pick a file stored in the browser (IndexedDB), the same way as local videos. Small images can be embedded in the game file so it stays self-contained.
+- **Future work, not in this plan:** a WhutMovie account that keeps every version of a game. The admin "save to database" button won't exist yet. The extension point is noted in the code, nothing more.
+
+## 5. Phones: QR code and live connection
+
+### Connection
+
+The laptop running the game is the **single source of truth**. It holds all game state, applies the phones' actions and sends the state back to every phone.
+
+Vercel can't hold live connections open itself, so we need a messaging service. Options:
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Ably, free tier (recommended)** | Reliable on Wi-Fi and mobile data. 200 connections and 6M messages a month is plenty. A WhutMovie route issues short-lived tokens, so the key never reaches the browser | You create a free Ably account and add `ABLY_API_KEY` in Vercel |
+| PeerJS (direct peer-to-peer WebRTC) | No account and no key | Uses a free public server. Fails on some networks (4G behind a strict NAT, venue Wi-Fi) unless we pay for a relay server. Risky at a party |
+| Supabase Realtime | Free | Only worth it if WhutMovie's database is already on Supabase |
+
+Nothing goes to the database. A room exists only while the game laptop is open.
+
+### Lobby (before the game, like Kahoot)
+
+- The game screen shows a **room code and a player QR code**.
+- The admin screen shows a **separate presenter QR code** carrying a secret key, so a player can't take over presenter controls.
+- **Player phone:** enters their team name (creates the team, or joins it if it already exists), then sees "Waiting for the game to start…" with their team colour.
+- **Presenter phone:** sees teams as they join, can add, rename and remove teams, and decides which teams play. Then **Start game**.
+- **One phone in total works:** if nobody else joins, the presenter enters every team themselves.
+
+### During the game
+
+| Situation | Player phone | Presenter phone |
+|---|---|---|
+| Multiple-choice question (`synopsis-mc`, `clip-mc`) | A/B/C/D buttons. The first tap counts as their team's buzz plus answer | Pick a team, then an answer (one-phone mode), or watch team answers arrive |
+| Open question / buzzer types (`synopsis`, `clip`, `countdown`, `trailer-duel`) | "The presenter is handling this question" | Pick which team buzzed, mark correct or wrong, reject a buzz |
+| Video playing | Not affected | **Pause / resume**, which pauses the video and the timer together (new: the countdown timer can't be paused today) |
+| Between questions | Score and "Next question…" | Start question, Next, skip to answer |
+
+The laptop's own controls keep working, and you can mix the laptop and the presenter phone.
+
+## 6. Technical changes needed
+
+- **One game-state module.** The ~20 `useState` calls in `App.jsx` become one `useReducer` (`gameReducer.js`) driven by actions such as `startQuestion`, `buzz`, `judge`, `pause` and `advance`. The laptop's buttons and the phone messages then go through the same code path. This is the one real refactor, and it's what makes phones possible.
+- **One message format** (`protocol.js`): laptop → phones `state` (only what phones need, **never the correct answer**); phones → laptop `join`, `answer`, and presenter commands. The laptop checks every message.
+- **Pausable timer** in `CountdownQ`.
+- **QR codes** with the small `qrcode` package.
+
+## 7. Phases (each one checked before the next starts)
+
+| Phase | Content | Done when |
+|---|---|---|
+| **0. YouTube test** | Test page with crop + pre-warm on 5–10 of your real videos | You confirm on the Vercel preview: image near-instant, no title/logo visible. **Go/no-go**, otherwise fallback from §2 |
+| **1. Port** | Hidden route, scoped CSS, game state in one reducer, file save/load, YouTube player from Phase 0, Six Degrees routes, no yt-dlp | A complete game runs on the preview using one of your old save files, laptop only, behaving as today |
+| **2. Rooms + players** | Ably token route, room, QR, player lobby, multiple-choice answers from phones | 2 real phones on 4G and Wi-Fi join, answer, and scores update |
+| **3. Presenter phone** | Presenter QR + key, team management, pause video/timer, judging, one-phone mode | A full game played with only your phone, plus a mixed game (teams on phones + presenter) |
+| **4. Finish** | Tests (game reducer, scoring, message checks; one browser test: laptop + 2 phones), code/security/accessibility review, mobile design pass | Reviews clean, and you approve the design on the preview before anything is merged into `master` |
+
+The design work is shown to you on the Vercel preview early (phone screens after Phase 2's first screens), not at the end.
+
+## 8. Decisions so far (2026-12-11)
+
+- Live connection: **Ably**.
+- Two-choice questions (Real film/Parody, trailer duel): **buttons on phones**, like multiple choice.
+- Browser quick-saves: **keep**.
+- How to find it: secret URL **plus a hidden trigger, more elaborate than a click sequence**. The design is still open.
+- Six Degrees: **included** in the hidden page.
+- Access: **anyone** who finds the page can open the game screen, no login.
+
+## 9. Original questions
+
+1. **Ably:** OK to use Ably (you create a free account and give the key to Vercel)? Or try PeerJS with no account, knowing it's riskier?
+2. **A/B questions** (Real film/Parody, trailer duel): treat them like multiple choice on phones (two buttons), or keep them presenter-only as "open" questions for now?
+3. **Browser quick-saves** (the existing in-browser list): keep them alongside game files, or files only?
+4. **Six Degrees:** bring it into the hidden page too, or leave it out for now?
+5. **Access:** the hidden URL is open to anyone who knows it (players' phones must be open anyway). Or do you want the game screen itself to require WhutMovie admin login?
+6. **Slug and easter-egg trigger:** just a secret URL, or also a hidden trigger on the site (e.g. a key sequence or clicking the logo 5 times)?
+
+## 10. Easter egg path (decided 2026-12-11)
+
+- **Homepage:** rewrite the "exactly 3 films" paragraph (Option A). After "You wanna watch a movie, I tell you WhutMovie!", add "Now grab a 🍺 and a bucket of 🍿" with beer and popcorn icons that are quietly clickable.
+- 🍺 and 🍿 each open a riddle page: a famous movie described badly. Solving both unlocks riddle 3, then the unlock page, then the game.
+- Riddles are picked at random from pools. Progress is saved on the device. **No hints.** Answers are matched loosely (capitals, accents, "the", small typos) and hashed so view-source doesn't spoil them.
+- **Game interface in French and English** (language switch).
+- Riddle text needs Thomas's approval before it ships.
+- Progress is kept in a **cookie**. A server route checks the answers, so the answers never reach the browser, and sets the cookie. Once everything is unlocked, the homepage (rendered on the server) shows a **direct button to the game**.
+- Wrong answers get a rotating snarky line and no clue.
