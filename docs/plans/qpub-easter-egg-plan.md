@@ -197,7 +197,7 @@ Thomas's call: saves can be linked to an account, but **only for people signed i
   - a ☁ button on each browser save to send it to the account;
   - "Also on my account" in the save prompt, ticked by default.
   The browser copy is always made, and if the account save fails a message says so.
-- **Database:** new table `QpubSave` (name, game data as JSON, owner = `AdminUser`, deleted with the user). Migration `20261211000000_add_qpub_saves`, additive only. **Not applied to any database yet.**
+- **Database:** new table `QpubSave` (name, game data as JSON, owner = `AdminUser`, deleted with the user). Migration `20261211000000_add_qpub_saves`, additive only. Applied to the db.prisma.io database on 2026-12-11 (`prisma migrate deploy`).
 - **Server checks:** every query is limited to the signed-in user, so one admin can't read or delete another admin's saves. A change must come from the site itself (Origin header), so another site can't use the session cookie. The game data is checked like an imported file. At most 4 MB per save and 200 saves per account.
 - **Tests:** route tests (signed out → 401, other site → 403, saves scoped to the user, bad saves refused) and a browser test with the API faked: save with the box ticked, load from the account, and with no session no account or sign-in shows.
-- **Still to do:** apply the migration (`npx prisma migrate deploy`) to the database the site uses, then try it signed in on the preview.
+- **Still to do:** try it signed in on the preview. Note: the database also lists an old migration from commit b317f26 (`20260428200000_add_category_type_and_group_ranks`, never on master); harmless, but `prisma migrate status` reports it.
