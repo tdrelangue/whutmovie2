@@ -155,3 +155,11 @@ Presenter phone at `/post-credits/host`, reached through a second QR code in the
 - **Tested over real Ably:** full game from the presenter phone alone (clips, countdown with pause/resume, MCQ, duel); mixed game with a player phone answering while the presenter runs the game.
 - **Ably change:** the account uses MAU pricing, which refuses the old `ably` package (error 40168). Switched to `@ably/pubsub-device` (browsers) and `@ably/pubsub-server` (token route). Each token now carries a client ID unique to its room (`host-ROOM`, `presenter-ROOM`, player id).
 - **Not tested yet:** real phones on 4G / another Wi-Fi.
+
+## 14. Easter egg path result (2026-12-11)
+
+- **Homepage:** Option A paragraph, then "Now grab a 🍺 and a bucket of 🍿." The two emojis link to `/post-credits/beer` and `/post-credits/popcorn` (they tilt a little on hover).
+- **Riddles:** pools of 5 per door (approved text). One is picked at random on each visit. `/post-credits/door` (the last door) stays locked until both are solved, then `/post-credits/unlocked` leads to the game.
+- **Answers are checked on the server** (server action) and never reach the browser. Matching ignores capitals, accents, punctuation and a leading article; titles of 5–8 characters forgive 1 typo, longer ones 2, short ones (Up, Oz…) must be exact. French titles count too (Là-haut, Le Roi Lion, Un jour sans fin…).
+- **Wrong answers:** a rotating snarky line, never the same twice in a row, no clue.
+- **Progress:** cookie `qpub_egg` for a year. The homepage stays a cached static page, so the "🍺 Question pour une Boisson" shortcut is added by the browser after load once everything is solved (it can pop in a split second late). The cookie isn't signed: faking it only reveals a link to a page anyone can open.
