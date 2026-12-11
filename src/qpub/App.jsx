@@ -1,12 +1,15 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, VIDEO_COVER_LABELS, questionYouTubeIds, nextQuestion } from './utils'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, VIDEO_COVER_LABELS, questionYouTubeIds, nextQuestion, awardedPoints } from './utils'
 import { YouTubePoolProvider } from './media/youtube-pool'
 import { attachLocalVideos, questionForSave } from './media/local-media'
 import AdminView from './admin/AdminView'
 import GameView from './game/GameView'
 import SixDegreesView from './sixdegrees/SixDegreesView'
+import RoomPanel from './room/RoomPanel'
+import { useHostRoom } from './room/use-host-room'
+import { buildPhoneState, checkAnswer, questionKey, MAX_TEAMS } from './room/protocol'
 import './styles/global.css'
 
 const defaultLayouts = () => Object.fromEntries(QUESTION_TYPES.map(t => [t, defaultLayoutForType(t)]))
@@ -53,6 +56,12 @@ export default function App({ fontClasses = '' }) {
   const [cdRunning, setCdRunning] = useState(false)
   const [cdFrozen, setCdFrozen] = useState(false)
   const [cdCurrentPoints, setCdCurrentPoints] = useState(0)
+
+  // ── Phones ───────────────────────────────────────────────────────
+  // players: { playerId: teamId } for every phone that joined a team.
+  const [players, setPlayers] = useState({})
+  const [isRoomWanted, setIsRoomWanted] = useState(false)
+  const [isRoomShown, setIsRoomShown] = useState(false)
 
   // ── Team handlers ────────────────────────────────────────────────
   const addTeam = (name) => setTeams(ts => {
@@ -220,13 +229,15 @@ export default function App({ fontClasses = '' }) {
     }
   }
 
-  const judgeAnswer = (correct, points, selectedOptionIdx = undefined) => {
+  // teamId defaults to the team that buzzed; a phone answer passes its own
+  // team, since it buzzes and answers in the same message.
+  const judgeAnswer = (correct, points, selectedOptionIdx = undefined, teamId = buzzedTeamId) => {
     const pts = points ?? 100
     const drinkers = correct
-      ? teams.filter(t => t.id !== buzzedTeamId).map(t => t.id)
-      : buzzedTeamId ? [buzzedTeamId] : []
-    if (correct && buzzedTeamId) {
-      setScores(s => ({ ...s, [buzzedTeamId]: (s[buzzedTeamId] || 0) + pts }))
+      ? teams.filter(t => t.id !== teamId).map(t => t.id)
+      : teamId ? [teamId] : []
+    if (correct && teamId) {
+      setScores(s => ({ ...s, [teamId]: (s[teamId] || 0) + pts }))
     }
     setQuestionResult({ correct, points: pts, drinkers, selectedOptionIdx })
     setQuestionPhase('revealing')
@@ -286,6 +297,72 @@ export default function App({ fontClasses = '' }) {
     return [...new Set(ids)]
   }, [gameActive, rounds, roundIdx, questionIdx])
 
+  // ── Phones: room, state sent to phones, phone messages ─────────────
+  // A reload of the tab keeps the room open (same host key, same code).
+  useEffect(() => {
+    if (sessionStorage.getItem('qpub_room_open') === '1') setIsRoomWanted(true)
+  }, [])
+
+  const openRoomPanel = () => {
+    sessionStorage.setItem('qpub_room_open', '1')
+    setIsRoomWanted(true)
+    setIsRoomShown(true)
+  }
+
+  const phoneState = useMemo(() => buildPhoneState({
+    teams, scores, players, rounds, gameActive, gamePhase,
+    roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
+  }), [teams, scores, players, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult])
+
+  // Phone messages arrive between renders: these refs hold what the last
+  // accepted message changed, so two answers sent at the same moment can't
+  // both be taken.
+  const liveTeamsRef = useRef(teams)
+  const livePhaseRef = useRef(questionPhase)
+  useEffect(() => { liveTeamsRef.current = teams }, [teams])
+  useEffect(() => { livePhaseRef.current = questionPhase }, [questionPhase])
+
+  const joinFromPhone = ({ playerId, teamName }) => {
+    const known = liveTeamsRef.current
+    const existing = known.find(t => t.name.toLocaleLowerCase('fr') === teamName.toLocaleLowerCase('fr'))
+    if (existing) {
+      setPlayers(p => ({ ...p, [playerId]: existing.id }))
+      return
+    }
+    if (known.length >= MAX_TEAMS) return
+    const team = { id: uid(), name: teamName, color: TEAM_COLORS[known.length % TEAM_COLORS.length] }
+    liveTeamsRef.current = [...known, team]
+    setTeams(ts => [...ts, team])
+    setPlayers(p => ({ ...p, [playerId]: team.id }))
+  }
+
+  const answerFromPhone = ({ playerId, key, choice }) => {
+    const teamId = players[playerId]
+    const round = rounds[roundIdx]
+    const question = round?.questions[questionIdx]
+    if (!teamId || !teams.some(t => t.id === teamId) || !question) return
+    if (gamePhase !== 'question' || key !== questionKey(roundIdx, questionIdx)) return
+    if (livePhaseRef.current !== 'playing') return
+    const checked = checkAnswer(round, question, choice)
+    if (!checked) return
+    if (checked.buzz) {
+      livePhaseRef.current = 'buzzed'
+      buzz(teamId)
+      return
+    }
+    livePhaseRef.current = 'revealing'
+    setBuzzedTeamId(teamId)
+    const points = checked.correct ? awardedPoints(question, teams) : 0
+    judgeAnswer(checked.correct, points, checked.selectedOptionIdx, teamId)
+  }
+
+  const handlePhoneMessage = (message) => {
+    if (message.type === 'join') joinFromPhone(message)
+    if (message.type === 'answer') answerFromPhone(message)
+  }
+
+  const phoneRoom = useHostRoom({ isWanted: isRoomWanted, phoneState, onMessage: handlePhoneMessage })
+
   const canLaunch = teams.length >= 1 && rounds.length >= 1 && rounds.every(r => r.questions.length >= 1)
 
   // ── Save / Load (localStorage) ──────────────────────────────────
@@ -335,7 +412,14 @@ export default function App({ fontClasses = '' }) {
     setDrinkRatios({ ...defaultDrinkRatios(), ...(data.drinkRatios ?? {}) })
     setLayouts({ ...defaultLayouts(), ...(data.layouts ?? {}) })
     setVideoSettings({ ...DEFAULT_VIDEO_SETTINGS, ...(data.videoSettings ?? {}) })
-    setTeams((data.teams ?? []).map(t => ({ ...t, id: uid() })))
+    const loadedTeams = (data.teams ?? []).map(t => ({ ...t, id: uid() }))
+    setTeams(loadedTeams)
+    // Phones already in the room stay on the team with the same name.
+    const newIdByName = Object.fromEntries(loadedTeams.map(t => [t.name.toLocaleLowerCase('fr'), t.id]))
+    const oldNameById = Object.fromEntries(teams.map(t => [t.id, t.name.toLocaleLowerCase('fr')]))
+    setPlayers(p => Object.fromEntries(Object.entries(p)
+      .map(([playerId, teamId]) => [playerId, newIdByName[oldNameById[teamId]]])
+      .filter(([, teamId]) => teamId)))
     const loaded = (data.rounds ?? []).map(r => ({
       ...r,
       id: uid(),
@@ -400,6 +484,10 @@ export default function App({ fontClasses = '' }) {
           <span className="brand-b">Boisson</span>
           <span className="brand-icon">🍺</span>
         </div>
+        <button className={`room-chip ${phoneRoom.room ? 'is-open' : ''}`} onClick={openRoomPanel}>
+          📱 Téléphones
+          {phoneRoom.room && <span className="room-chip-code">{phoneRoom.room}</span>}
+        </button>
         <div className="navbar-tabs">
           <button className={`nav-tab ${view === 'admin' ? 'active' : ''}`} onClick={() => setView('admin')}>
             ⚙ Admin
@@ -458,6 +546,14 @@ export default function App({ fontClasses = '' }) {
         )}
       </main>
       </YouTubePoolProvider>
+
+      {isRoomShown && (
+        <RoomPanel
+          room={phoneRoom.room} mode={phoneRoom.mode} status={phoneRoom.status} error={phoneRoom.error}
+          teams={teams} players={players}
+          onRetry={phoneRoom.retry} onClose={() => setIsRoomShown(false)}
+        />
+      )}
     </div>
   )
 }

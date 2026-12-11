@@ -1,0 +1,109 @@
+/* Player phone: one thumb, big targets, the team colour everywhere. */
+
+.qpub-root.qpub-phone {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  min-height: 100dvh; overflow: auto;
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--c-15, rgba(255,230,0,.08)) 0%, transparent 70%),
+    var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qpub-phone .ph-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--c-30, var(--border));
+  background: var(--bg-1);
+}
+.qpub-phone .ph-brand { font-family: var(--font-d); font-size: 22px; letter-spacing: .06em; color: var(--yellow); }
+.qpub-phone .ph-team {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  font-family: var(--font-h); font-weight: 700; font-size: 17px; color: var(--c, var(--text));
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.qpub-phone .ph-score {
+  font-family: var(--font-d); font-size: 22px; color: var(--bg); background: var(--c, var(--yellow));
+  padding: 1px 10px; border-radius: 99px; letter-spacing: .04em;
+}
+
+.qpub-phone .ph-main { flex: 1; display: flex; flex-direction: column; padding: 20px 16px 28px; gap: 16px; }
+
+.qpub-phone .ph-banner { text-align: center; color: var(--orange); font-family: var(--font-h); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* Forms */
+.qpub-phone .ph-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8vh; }
+.qpub-phone .ph-label { font-family: var(--font-h); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.qpub-phone .ph-input { font-size: 22px; padding: 14px 16px; border-radius: var(--r-lg); }
+.qpub-phone .ph-input--code { font-family: var(--font-d); font-size: 44px; letter-spacing: .3em; text-align: center; text-transform: uppercase; }
+.qpub-phone .ph-primary {
+  padding: 16px; border-radius: var(--r-lg); font-size: 20px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--yellow); color: var(--bg); box-shadow: var(--glow-y);
+}
+.qpub-phone .ph-secondary { margin-top: 14px; padding: 12px 18px; border-radius: var(--r-lg); background: var(--bg-2); color: var(--text); border: 1px solid var(--border-hi); font-size: 16px; }
+.qpub-phone .ph-error { color: var(--red); font-size: 16px; line-height: 1.4; }
+
+.qpub-phone .ph-existing { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+.qpub-phone .ph-team-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qpub-phone .ph-team-chip {
+  padding: 10px 16px; border-radius: 99px; font-size: 17px; font-weight: 700;
+  background: var(--c-12); color: var(--c); border: 1px solid var(--c-30);
+}
+
+/* Waiting screens */
+.qpub-phone .ph-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.qpub-phone .ph-big { font-family: var(--font-d); font-size: clamp(34px, 11vw, 56px); line-height: 1.05; letter-spacing: .03em; color: var(--text); }
+.qpub-phone .ph-tinted { color: var(--c, var(--yellow)); }
+.qpub-phone .ph-hint { color: var(--dim); font-size: 17px; }
+
+/* Answer buttons */
+.qpub-phone .ph-choices { flex: 1; display: grid; gap: 12px; grid-template-rows: repeat(var(--rows, 2), 1fr); }
+.qpub-phone .ph-choices--2 { --rows: 2; }
+.qpub-phone .ph-choices--3 { --rows: 3; }
+.qpub-phone .ph-choices--4 { --rows: 4; }
+.qpub-phone .ph-choice {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 14px 18px; border-radius: var(--r-lg); min-height: 72px;
+  background: var(--c-15); border: 2px solid var(--c); color: var(--text);
+  transition: transform .08s ease, background .15s ease;
+}
+.qpub-phone .ph-choice:active { transform: scale(.97); background: var(--c-30); }
+.qpub-phone .ph-choice-letter {
+  flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c); color: var(--bg); font-family: var(--font-d); font-size: 28px;
+}
+.qpub-phone .ph-choice-text { font-family: var(--font-h); font-size: 20px; font-weight: 600; line-height: 1.2; }
+
+.qpub-phone .ph-buzz {
+  margin: auto; width: min(78vw, 340px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff4d94, var(--pink) 55%, var(--pink-d));
+  color: #fff; font-family: var(--font-d); font-size: clamp(48px, 16vw, 80px); letter-spacing: .05em;
+  box-shadow: var(--glow-p), inset 0 -10px 0 rgba(0,0,0,.25);
+  transition: transform .08s ease;
+}
+.qpub-phone .ph-buzz:active { transform: scale(.95); }
+
+/* Result */
+.qpub-phone .ph-result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.qpub-phone .ph-result-title { font-family: var(--font-d); font-size: clamp(38px, 12vw, 60px); line-height: 1.05; }
+.qpub-phone .ph-result--win .ph-result-title { color: var(--green); text-shadow: 0 0 22px rgba(0,255,136,.4); }
+.qpub-phone .ph-result--lose .ph-result-title { color: var(--red); }
+.qpub-phone .ph-result--other .ph-result-title,
+.qpub-phone .ph-result--none .ph-result-title { color: var(--text); }
+.qpub-phone .ph-result-answer { font-size: 19px; color: var(--dim); }
+.qpub-phone .ph-result-answer strong { color: var(--text); }
+
+/* End */
+.qpub-phone .ph-end { display: flex; flex-direction: column; gap: 18px; align-items: stretch; text-align: center; margin-top: 4vh; }
+.qpub-phone .ph-ranking { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.qpub-phone .ph-rank {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r-lg);
+  background: var(--c-10); border: 1px solid var(--c-25);
+}
+.qpub-phone .ph-rank.is-mine { border-width: 2px; border-color: var(--c); }
+.qpub-phone .ph-rank-pos { font-family: var(--font-d); font-size: 24px; color: var(--c); width: 28px; }
+.qpub-phone .ph-rank-name { flex: 1; text-align: left; font-family: var(--font-h); font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qpub-phone .ph-rank-score { font-family: var(--font-d); font-size: 24px; }
+
+.qpub-phone .ph-prompt { font-family: var(--font-h); font-size: 20px; font-weight: 700; text-align: center; color: var(--text); }

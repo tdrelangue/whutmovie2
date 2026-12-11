@@ -3,23 +3,11 @@ import CountdownQ from './CountdownQ'
 import VideoBox from './VideoBox'
 import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
-import { makeStyle, DEFAULT_LAYOUT, DEFAULT_DRINK_RATIO, pointsToDrinks } from '../utils'
+import { makeStyle, DEFAULT_LAYOUT, DEFAULT_DRINK_RATIO, pointsToDrinks, awardedPoints } from '../utils'
 import './GameView.css'
 
 const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const OPT_COLORS  = ['#FFE600', '#00FFCC', '#FF0066', '#FF6B00', '#A855F7', '#00BFFF']
-
-// Points awarded for a correct answer. Normally just the question's
-// configured points — but in "distribute" drink mode, the winning team
-// hands out drinks instead of the losers drinking, and the drink count IS
-// the score (scales with table size for "1 to everyone"), not a separate
-// fixed value.
-function awardedPoints(question, teams) {
-  if (question.drinkMode === 'distribute') {
-    return question.distributeToAll ? Math.max(0, teams.length - 1) : (question.points ?? 0)
-  }
-  return question.points ?? 100
-}
 
 // ── Options grid (display only) ──────────────────────────────────────
 function OptionsGrid({ options, correctIdx = null, selectedIdx = null }) {

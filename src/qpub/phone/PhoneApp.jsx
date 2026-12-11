@@ -1,0 +1,170 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { makeStyle } from '../utils'
+import { TEAM_NAME_MAX, cleanTeamName } from '../room/protocol'
+import { usePlayerRoom } from './use-player-room'
+import PhoneQuestion from './PhoneQuestion'
+import '../styles/global.css'
+import './phone.css'
+
+const ROOM_PATTERN = /^[A-HJ-NP-Z2-9]{5}$/
+const JOIN_TIMEOUT_MS = 6000
+
+function readRoomFromUrl() {
+  const room = new URLSearchParams(window.location.search).get('r')?.trim().toUpperCase() ?? ''
+  return ROOM_PATTERN.test(room) ? room : null
+}
+
+// Keeps the screen on while playing, where the phone allows it.
+function useWakeLock(isActive) {
+  useEffect(() => {
+    if (!isActive || !navigator.wakeLock) return undefined
+    let lock = null
+    const request = () => navigator.wakeLock.request('screen').then(l => { lock = l }).catch(() => {})
+    request()
+    const handleVisibility = () => { if (document.visibilityState === 'visible') request() }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility)
+      lock?.release().catch(() => {})
+    }
+  }, [isActive])
+}
+
+function CodeEntry({ onSubmit }) {
+  const [code, setCode] = useState('')
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const room = code.trim().toUpperCase()
+    if (ROOM_PATTERN.test(room)) onSubmit(room)
+  }
+  return (
+    <form className="ph-form" onSubmit={handleSubmit}>
+      <label className="ph-label" htmlFor="ph-code">Code de la salle</label>
+      <input id="ph-code" className="ph-input ph-input--code" value={code} maxLength={5}
+        autoCapitalize="characters" autoComplete="off" spellCheck={false}
+        onChange={e => setCode(e.target.value.toUpperCase())} />
+      <button className="ph-primary" type="submit" disabled={!ROOM_PATTERN.test(code)}>Entrer</button>
+    </form>
+  )
+}
+
+function JoinTeam({ teams, onJoin }) {
+  const [name, setName] = useState('')
+  const [pendingAt, setPendingAt] = useState(null)
+  const [isTooSlow, setIsTooSlow] = useState(false)
+  useEffect(() => {
+    if (!pendingAt) return undefined
+    const timer = setTimeout(() => setIsTooSlow(true), JOIN_TIMEOUT_MS)
+    return () => clearTimeout(timer)
+  }, [pendingAt])
+
+  const join = (teamName) => {
+    const clean = cleanTeamName(teamName)
+    if (!clean) return
+    setIsTooSlow(false)
+    setPendingAt(Date.now())
+    onJoin(clean)
+  }
+  const handleSubmit = (event) => { event.preventDefault(); join(name) }
+
+  return (
+    <div className="ph-join">
+      <form className="ph-form" onSubmit={handleSubmit}>
+        <label className="ph-label" htmlFor="ph-team">Nom de votre équipe</label>
+        <input id="ph-team" className="ph-input" value={name} maxLength={TEAM_NAME_MAX}
+          autoComplete="off" onChange={e => setName(e.target.value)} />
+        <button className="ph-primary" type="submit" disabled={!cleanTeamName(name) || (pendingAt && !isTooSlow)}>
+          {pendingAt && !isTooSlow ? 'Connexion…' : 'Rejoindre'}
+        </button>
+      </form>
+      {isTooSlow && <p className="ph-error">Pas de réponse de l’écran. La salle est peut-être pleine (12 équipes) : réessayez ou rejoignez une équipe existante.</p>}
+      {teams.length > 0 && (
+        <div className="ph-existing">
+          <div className="ph-label">Ou rejoignez une équipe</div>
+          <div className="ph-team-chips">
+            {teams.map(team => (
+              <button key={team.id} className="ph-team-chip" style={makeStyle(team.color)} onClick={() => join(team.name)}>
+                {team.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Ranking({ teams, scores, myTeamId }) {
+  const sorted = [...teams].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0))
+  return (
+    <ol className="ph-ranking">
+      {sorted.map((team, i) => (
+        <li key={team.id} className={`ph-rank ${team.id === myTeamId ? 'is-mine' : ''}`} style={makeStyle(team.color)}>
+          <span className="ph-rank-pos">{i + 1}</span>
+          <span className="ph-rank-name">{team.name}</span>
+          <span className="ph-rank-score">{scores[team.id] || 0}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function GameScreen({ state, myTeam, onAnswer }) {
+  if (state.phase === 'lobby') {
+    return <div className="ph-wait"><div className="ph-big">En attente du lancement…</div><div className="ph-hint">{state.teams.length} équipe{state.teams.length > 1 ? 's' : ''} dans la salle</div></div>
+  }
+  if (state.phase === 'end') {
+    return <div className="ph-end"><div className="ph-big">Fin du jeu !</div><Ranking teams={state.teams} scores={state.scores} myTeamId={myTeam.id} /></div>
+  }
+  if (state.phase === 'question' && state.question) {
+    return <PhoneQuestion key={state.question.key} question={state.question} teams={state.teams} myTeamId={myTeam.id} onAnswer={onAnswer} />
+  }
+  return <div className="ph-wait"><div className="ph-big">{state.roundName ?? 'Ça arrive…'}</div><div className="ph-hint">Regardez l’écran</div></div>
+}
+
+function Shell({ team, score, children }) {
+  return (
+    <div className="qpub-root qpub-phone" style={team ? makeStyle(team.color) : undefined}>
+      <header className="ph-head">
+        <span className="ph-brand">QPUB <span aria-hidden="true">🍺</span></span>
+        {team && <span className="ph-team">{team.name}<span className="ph-score">{score}</span></span>}
+      </header>
+      <main className="ph-main">{children}</main>
+    </div>
+  )
+}
+
+export default function PhoneApp() {
+  const [room, setRoom] = useState(null)
+  const [isReady, setIsReady] = useState(false)
+  useEffect(() => { setRoom(readRoomFromUrl()); setIsReady(true) }, [])
+  const { playerId, state, status, error, isNotFound, send } = usePlayerRoom(room)
+  const myTeam = state?.teams.find(t => t.id === state.players[playerId]) ?? null
+  useWakeLock(Boolean(myTeam))
+
+  if (!isReady) return <Shell />
+  if (!room) return <Shell><CodeEntry onSubmit={setRoom} /></Shell>
+  if (status === 'failed') return <Shell><p className="ph-error">{error}</p></Shell>
+  if (!state) {
+    return (
+      <Shell>
+        <div className="ph-wait">
+          <div className="ph-big">{isNotFound ? 'Salle introuvable' : 'Connexion…'}</div>
+          {isNotFound && <div className="ph-hint">Vérifiez le code {room} et que l’écran du jeu est ouvert.</div>}
+          {isNotFound && <button className="ph-secondary" onClick={() => setRoom(null)}>Changer de code</button>}
+        </div>
+      </Shell>
+    )
+  }
+  if (!myTeam) {
+    return <Shell><JoinTeam teams={state.teams} onJoin={teamName => send({ type: 'join', teamName })} /></Shell>
+  }
+  return (
+    <Shell team={myTeam} score={state.scores[myTeam.id] || 0}>
+      {status === 'reconnecting' && <div className="ph-banner">Reconnexion…</div>}
+      <GameScreen state={state} myTeam={myTeam} onAnswer={(key, choice) => send({ type: 'answer', key, choice })} />
+    </Shell>
+  )
+}

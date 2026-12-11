@@ -125,3 +125,15 @@ export const VIDEO_COVER_LABELS = {
   paused: '⏸ En pause',
   ended: 'Terminé',
 }
+
+// Points awarded for a correct answer. Normally just the question's
+// configured points — but in "distribute" drink mode, the winning team
+// hands out drinks instead of the losers drinking, and the drink count IS
+// the score (scales with table size for "1 to everyone"), not a separate
+// fixed value.
+export function awardedPoints(question, teams) {
+  if (question.drinkMode === 'distribute') {
+    return question.distributeToAll ? Math.max(0, teams.length - 1) : (question.points ?? 0)
+  }
+  return question.points ?? 100
+}
