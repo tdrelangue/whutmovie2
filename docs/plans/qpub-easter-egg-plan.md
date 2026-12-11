@@ -201,3 +201,11 @@ Thomas's call: saves can be linked to an account, but **only for people signed i
 - **Server checks:** every query is limited to the signed-in user, so one admin can't read or delete another admin's saves. A change must come from the site itself (Origin header), so another site can't use the session cookie. The game data is checked like an imported file. At most 4 MB per save and 200 saves per account.
 - **Tests:** route tests (signed out → 401, other site → 403, saves scoped to the user, bad saves refused) and a browser test with the API faked: save with the box ticked, load from the account, and with no session no account or sign-in shows.
 - **Still to do:** try it signed in on the preview. Note: the database also lists an old migration from commit b317f26 (`20260428200000_add_category_type_and_group_ranks`, never on master); harmless, but `prisma migrate status` reports it.
+
+## 18. The last door moves to the contact page (2026-12-11)
+
+Thomas's call: the riddles no longer lead to each other.
+
+- A solved 🍺 or 🍿 riddle now only says it's solved, with "Back to the movies". There's no link to the other riddle or to the last door.
+- Once both are solved on a browser, a small WhutMovie logo appears on the contact page, under the form. It leads to the last riddle (`/post-credits/door`), and nothing else on the site does.
+- The contact page stays a static page: the logo is added by the browser after load, from the `qpub_egg` cookie, like the homepage shortcut.

@@ -28,22 +28,6 @@ function Frame({ emoji, title, children }) {
   );
 }
 
-function NextStep({ progress, door }) {
-  if (canTryFinal(progress)) {
-    return (
-      <Button asChild size="lg">
-        <Link href="/post-credits/door">A door just opened &rarr;</Link>
-      </Button>
-    );
-  }
-  const other = door === "beer" ? { href: "/post-credits/popcorn", label: "Now the 🍿" } : { href: "/post-credits/beer", label: "Now the 🍺" };
-  return (
-    <Button asChild variant="outline" size="lg">
-      <Link href={other.href}>{other.label} &rarr;</Link>
-    </Button>
-  );
-}
-
 // One riddle page of the easter egg: beer, popcorn, or the last door.
 export async function RiddleDoor({ door }) {
   const progress = await readProgress();
@@ -60,8 +44,10 @@ export async function RiddleDoor({ door }) {
   }
   if (door !== "final" && progress[door]) {
     return (
+      // No way forward from here: each riddle is found on its own, and the
+      // last door shows up somewhere else on the site once both are solved.
       <Frame emoji={text.emoji} title={text.done}>
-        <NextStep progress={progress} door={door} />
+        <Button asChild variant="outline"><Link href="/">Back to the movies</Link></Button>
       </Frame>
     );
   }
