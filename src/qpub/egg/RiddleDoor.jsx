@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { canTryFinal, readProgress } from "@/lib/qpub-egg";
 import { pickRiddle } from "@/lib/qpub-riddles";
+import { loadRiddles } from "@/lib/qpub-riddle-store";
 import { RiddleForm } from "./RiddleForm";
 
 export const EGG_METADATA = {
@@ -52,7 +53,7 @@ export async function RiddleDoor({ door }) {
     );
   }
 
-  const riddle = pickRiddle(door);
+  const riddle = pickRiddle(door, await loadRiddles(door));
   return (
     <Frame emoji={text.emoji} title={text.title}>
       <blockquote className="border-l-4 border-primary pl-5 text-xl leading-relaxed">

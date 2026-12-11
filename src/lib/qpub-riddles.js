@@ -2,6 +2,8 @@ import "server-only";
 
 // The easter-egg riddles. Server only: the accepted answers never reach the
 // browser. Text approved by Thomas on 2026-12-11. French titles are accepted too.
+// Since then the riddles live in the database (edited at /admin/riddles, see
+// qpub-riddle-store.js); these stay as the fallback when it can't be read.
 
 export const POOLS = {
   beer: [
@@ -136,14 +138,17 @@ export function isRightAnswer(riddle, guess) {
   });
 }
 
-export function findRiddle(pool, id) {
+export const RIDDLE_DOORS = ["beer", "popcorn", "final"];
+
+// riddles: the door's riddles (from the database); the built-in ones if left out.
+export function findRiddle(pool, id, riddles) {
   // Own keys only: a door named like an object built-in ("constructor") finds nothing.
   if (!Object.hasOwn(POOLS, pool)) return null;
-  return POOLS[pool].find((riddle) => riddle.id === id) ?? null;
+  return (riddles ?? POOLS[pool]).find((riddle) => riddle.id === id) ?? null;
 }
 
-export function pickRiddle(pool) {
-  const riddles = POOLS[pool];
+export function pickRiddle(pool, riddles) {
+  riddles = riddles?.length ? riddles : POOLS[pool];
   const riddle = riddles[Math.floor(Math.random() * riddles.length)];
   return { id: riddle.id, text: riddle.text };
 }
@@ -151,4 +156,23 @@ export function pickRiddle(pool) {
 export function pickWrongLine(previous) {
   const choices = WRONG_LINES.filter((line) => line !== previous);
   return choices[Math.floor(Math.random() * choices.length)];
+}
+
+export const RIDDLE_TEXT_MAX = 1000;
+export const ANSWER_MAX = 120;
+export const ANSWERS_MAX = 20;
+
+// A riddle typed in the admin: answers come one per line. Returns
+// { riddle } with clean values, or { error } in words.
+export function checkRiddleInput({ door, text, answers }) {
+  if (!RIDDLE_DOORS.includes(door)) return { error: "Unknown door." };
+  const cleanText = String(text ?? "").trim();
+  if (!cleanText) return { error: "The riddle needs a text." };
+  if (cleanText.length > RIDDLE_TEXT_MAX) return { error: `The riddle is too long (${RIDDLE_TEXT_MAX} characters at most).` };
+  const list = [...new Set(String(answers ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean))];
+  if (list.length === 0) return { error: "Give at least one accepted answer." };
+  if (list.length > ANSWERS_MAX) return { error: `${ANSWERS_MAX} answers at most.` };
+  if (list.some((answer) => answer.length > ANSWER_MAX)) return { error: `An answer is too long (${ANSWER_MAX} characters at most).` };
+  if (list.some((answer) => !normalizeTitle(answer))) return { error: "An answer has no letters or numbers in it." };
+  return { riddle: { door, text: cleanText, answers: list } };
 }

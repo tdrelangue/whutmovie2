@@ -162,3 +162,16 @@ model QpubSave {
 
   @@index([userId])
 }
+
+// An easter-egg riddle, edited from /admin/riddles. door is "beer",
+// "popcorn" or "final"; answers are the accepted movie titles.
+model QpubRiddle {
+  id        String   @id @default(cuid())
+  door      String
+  text      String
+  answers   String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([door])
+}

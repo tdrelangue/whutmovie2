@@ -209,3 +209,13 @@ Thomas's call: the riddles no longer lead to each other.
 - A solved 🍺 or 🍿 riddle now only says it's solved, with "Back to the movies". There's no link to the other riddle or to the last door.
 - Once both are solved on a browser, a small WhutMovie logo appears on the contact page, under the form. It leads to the last riddle (`/post-credits/door`), and nothing else on the site does.
 - The contact page stays a static page: the logo is added by the browser after load, from the `qpub_egg` cookie, like the homepage shortcut.
+
+## 19. Riddles edited from the admin (2026-12-11)
+
+Thomas asked to add, change and remove the riddles himself.
+
+- The riddles move into a new `QpubRiddle` table (door, text, accepted answers). The migration `20261211100000_add_qpub_riddles` creates it and copies in the 15 riddles that were in the code.
+- `/admin/riddles` (link "Riddles" in the admin menu, signed-in admin only) lists them by door. Each can be edited or deleted, and each door has an "Add riddle" form. Answers go one per line.
+- A door can't be emptied: deleting its last riddle is refused.
+- If the table can't be read (not migrated yet, database down), the riddle pages use the riddles still kept in `src/lib/qpub-riddles.js`, so the egg never breaks.
+- Every action checks the admin session itself, the riddle id and what was typed (length, at least one answer with letters).

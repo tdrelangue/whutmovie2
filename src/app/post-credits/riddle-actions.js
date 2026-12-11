@@ -2,6 +2,7 @@
 
 import { canTryFinal, openDoor, readProgress } from "@/lib/qpub-egg";
 import { findRiddle, isRightAnswer, pickWrongLine } from "@/lib/qpub-riddles";
+import { loadRiddles } from "@/lib/qpub-riddle-store";
 
 const MAX_GUESS_LENGTH = 120;
 
@@ -9,7 +10,7 @@ const MAX_GUESS_LENGTH = 120;
 // a wrong one gets a snarky line and nothing else. No hints, ever.
 export async function checkRiddle(door, riddleId, guess, previousLine) {
   try {
-    const riddle = findRiddle(door, String(riddleId ?? ""));
+    const riddle = findRiddle(door, String(riddleId ?? ""), await loadRiddles(door));
     const text = String(guess ?? "").slice(0, MAX_GUESS_LENGTH);
     if (!riddle || !text.trim()) return { isCorrect: false, line: pickWrongLine(previousLine) };
     if (door === "final" && !canTryFinal(await readProgress())) {
