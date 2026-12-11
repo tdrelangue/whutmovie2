@@ -1,0 +1,36 @@
+.qpub-root .stage-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qpub-root .stage-frame-inner {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.qpub-root .stage-frame-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  margin-left: -7px;
+  cursor: col-resize;
+  z-index: 10;
+}
+.qpub-root .stage-frame-edge::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0; right: 0;
+  margin: 0 auto;
+  width: 3px;
+  background: var(--border-hi);
+  border-radius: 2px;
+  transition: background .13s;
+}
+.qpub-root .stage-frame-edge:hover::after,
+.qpub-root .stage-frame-edge:active::after { background: var(--yellow); box-shadow: 0 0 8px rgba(255,230,0,.5); }

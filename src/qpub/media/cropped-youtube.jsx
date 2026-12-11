@@ -15,9 +15,21 @@ import { usePrewarmedPlayer, YT_BUTTON_MS } from "./use-prewarmed-player";
  *   shows its pause symbol there after each start or resume.
  *
  * Exposes start/pause/resume through `ref`. Reports status and timings
- * through `onReport` so a parent can show them.
+ * through `onReport` so a parent can show them. `onClick` makes the whole
+ * frame clickable (e.g. play/pause); `labels` overrides the cover texts.
  */
-export function CroppedYouTube({ ref, videoId, zoom = 1.35, prewarm = true, shieldMs = 0, hasBadge = false, isActive = true, onReport }) {
+export function CroppedYouTube({
+  ref,
+  videoId,
+  zoom = 1.35,
+  prewarm = true,
+  shieldMs = 0,
+  hasBadge = false,
+  isActive = true,
+  onReport,
+  onClick,
+  labels,
+}) {
   const hostRef = useRef(null);
   const player = usePrewarmedPlayer({ videoId, hostRef, prewarm });
   const isRevealed = useRevealAfter(player.status === "playing", shieldMs);
@@ -38,14 +50,15 @@ export function CroppedYouTube({ ref, videoId, zoom = 1.35, prewarm = true, shie
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-black ${isActive ? "z-10" : "z-0 opacity-0"}`}
+      className={`absolute inset-0 overflow-hidden bg-black ${isActive ? "z-10" : "z-0 opacity-0"} ${onClick ? "cursor-pointer" : ""}`}
       aria-hidden={!isActive}
+      onClick={onClick}
     >
       <div className="pointer-events-none absolute" style={frameStyle}>
         <div ref={hostRef} className="h-full w-full" />
       </div>
       <Badge isVisible={isBadgeUp} />
-      {!isRevealed && <Cover status={player.status} error={player.error} />}
+      {!isRevealed && <Cover status={player.status} error={player.error} labels={labels} />}
     </div>
   );
 }
@@ -101,8 +114,9 @@ const COVER_LABELS = {
   ended: "Finished",
 };
 
-function Cover({ status, error }) {
-  const label = status === "error" ? error : COVER_LABELS[status] ?? status;
+function Cover({ status, error, labels }) {
+  const texts = { ...COVER_LABELS, ...labels };
+  const label = status === "error" ? error : texts[status] ?? status;
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-black text-lg text-neutral-400">
       {label}

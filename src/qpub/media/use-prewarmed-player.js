@@ -133,8 +133,13 @@ export function usePrewarmedPlayer({ videoId, hostRef, prewarm }) {
   const start = useCallback(() => {
     const player = playerRef.current;
     startAtRef.current = performance.now();
+    const previous = phaseRef.current;
     phaseRef.current = "start-requested";
     if (!player?.playVideo) return; // handleReady will start it
+    // Started again after it already played: from the top.
+    // Still warming (playing muted): rewinding also makes YouTube report
+    // PLAYING again, which is what marks the start.
+    if (previous === "playing" || previous === "ended" || previous === "warming") player.seekTo(0, true);
     player.unMute();
     player.setVolume(100);
     player.playVideo();

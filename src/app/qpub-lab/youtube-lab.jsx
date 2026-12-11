@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CroppedYouTube } from "@/components/qpub/cropped-youtube";
-import { getYouTubeId } from "@/components/qpub/youtube-api";
+import { CroppedYouTube } from "@/qpub/media/cropped-youtube";
+import { getYouTubeId } from "@/qpub/media/youtube-api";
 import { LabControls, LabMetrics, LabSettings } from "./lab-panels";
 import { MODES } from "./lab-modes";
 
