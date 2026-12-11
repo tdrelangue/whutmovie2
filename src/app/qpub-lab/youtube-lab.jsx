@@ -27,7 +27,7 @@ export function YouTubeLab() {
   const [ids, setIds] = useState(() => parseIds(DEFAULT_IDS));
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState("new");
-  const [zoom, setZoom] = useState(1.25);
+  const [zoom, setZoom] = useState(1.35);
   const [hasBadge, setHasBadge] = useState(true);
   const [reports, setReports] = useState({});
   const [history, setHistory] = useState([]);

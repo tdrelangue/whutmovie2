@@ -127,3 +127,10 @@ The design work is shown to you on the Vercel preview early (phone screens after
 - Riddle text needs Thomas's approval before it ships.
 - Progress is kept in a **cookie**. A server route checks the answers, so the answers never reach the browser, and sets the cookie. Once everything is unlocked, the homepage (rendered on the server) shows a **direct button to the game**.
 - Wrong answers get a rotating snarky line and no clue.
+
+## 11. Phase 0 result (2026-12-11)
+
+- The picture appears 0.28 s after Start, versus 4.54 s with the old player, on Thomas's real videos.
+- **Crop zoom defaults to 1.35×**: Thomas tested it on the preview, and nothing of YouTube shows at that zoom. It's an **adjustable game setting** (saved with the game) that anyone hosting can change.
+- YouTube shows a small pause symbol in the middle for ~3 s after any start or resume, and no API call avoids it. The 🍺 badge can cover it.
+- Video `NxlNbcGhCXY` is no longer on YouTube.

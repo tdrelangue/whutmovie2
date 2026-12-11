@@ -17,7 +17,7 @@ import { usePrewarmedPlayer, YT_BUTTON_MS } from "./use-prewarmed-player";
  * Exposes start/pause/resume through `ref`. Reports status and timings
  * through `onReport` so a parent can show them.
  */
-export function CroppedYouTube({ ref, videoId, zoom = 1.25, prewarm = true, shieldMs = 0, hasBadge = false, isActive = true, onReport }) {
+export function CroppedYouTube({ ref, videoId, zoom = 1.35, prewarm = true, shieldMs = 0, hasBadge = false, isActive = true, onReport }) {
   const hostRef = useRef(null);
   const player = usePrewarmedPlayer({ videoId, hostRef, prewarm });
   const isRevealed = useRevealAfter(player.status === "playing", shieldMs);
