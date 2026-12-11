@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import {
   createAblyTokenRequest,
+  derivePresenterKey,
   deriveRoom,
   hasAbly,
+  isPresenterKeyFor,
   isLocalModeAllowed,
   isValidHostKey,
   isValidPlayerId,
@@ -13,6 +15,8 @@ import {
 // leaves the server.
 //   host:   { role: "host", hostKey }          → the room derived from the key
 //   player: { role: "player", room, playerId } → that room, read state / send answers
+//   presenter: { role: "presenter", room, presenterKey } → full state / send commands
+// The host's answer also carries the presenter key, for the presenter QR code.
 
 function fail(message, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -20,13 +24,23 @@ function fail(message, status = 400) {
 
 function parseRequest(body) {
   if (body?.role === "host" && isValidHostKey(body.hostKey)) {
-    return { role: "host", room: deriveRoom(body.hostKey), clientId: "host" };
+    const room = deriveRoom(body.hostKey);
+    return { role: "host", room, clientId: `host-${room}` };
   }
   if (body?.role === "player" && isValidPlayerId(body.playerId)) {
     const room = normalizeRoom(body.room);
     if (room) return { role: "player", room, clientId: `p-${body.playerId}` };
   }
+  if (body?.role === "presenter") {
+    const room = normalizeRoom(body.room);
+    if (room && isPresenterKeyFor(room, body.presenterKey)) return { role: "presenter", room, clientId: `presenter-${room}` };
+  }
   return null;
+}
+
+function roomInfo(parsed) {
+  if (parsed.role !== "host") return { room: parsed.room };
+  return { room: parsed.room, presenterKey: derivePresenterKey(parsed.room) };
 }
 
 export async function POST(request) {
@@ -40,12 +54,12 @@ export async function POST(request) {
   if (!parsed) return fail("Requête invalide.");
 
   if (!hasAbly()) {
-    if (isLocalModeAllowed()) return NextResponse.json({ mode: "local", room: parsed.room });
+    if (isLocalModeAllowed()) return NextResponse.json({ mode: "local", ...roomInfo(parsed) });
     return fail("Connexion des téléphones indisponible (ABLY_API_KEY manquante).", 503);
   }
   try {
     const tokenRequest = await createAblyTokenRequest(parsed.role, parsed.room, parsed.clientId);
-    return NextResponse.json({ mode: "ably", room: parsed.room, tokenRequest });
+    return NextResponse.json({ mode: "ably", ...roomInfo(parsed), tokenRequest });
   } catch (error) {
     console.error("[qpub-room]", error);
     return fail("Ably est indisponible, réessayez.", 502);

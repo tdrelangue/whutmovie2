@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef } from 'react'
 import { getYouTubeId } from '../utils'
 import { YouTubeSlot } from '../media/youtube-slot'
+import { useMediaRemoteEntry } from '../media/media-remote'
 import './VideoBox.css'
 
 function FileVideoPlayer({ ref, fileUrl, onPlaying, onPause, disableNativeFullscreen }) {
@@ -33,21 +34,35 @@ function FileVideoPlayer({ ref, fileUrl, onPlaying, onPause, disableNativeFullsc
  * player pool (pre-loaded, cropped, no YouTube title or logo).
  * Ref exposes play()/pause()/resume(). onPlaying fires only once the
  * picture is actually visible, which is what a synced timer should wait for.
+ * remoteRole names the video for the presenter's phone ('main', 'trailer');
+ * null keeps it out of the remote (the countdown drives its own video).
  */
-export default function VideoBox({ ref, link, fileUrl, onPlaying, onPause, emptyText = 'Aucune vidéo', className = '', disableNativeFullscreen = false }) {
+export default function VideoBox({ ref, link, fileUrl, onPlaying, onPause, emptyText = 'Aucune vidéo', className = '', disableNativeFullscreen = false, remoteRole = 'main' }) {
+  const playerRef = useRef(null)
+  const ytId = fileUrl ? null : getYouTubeId(link)
+  const hasVideo = Boolean(fileUrl || ytId)
+  const remote = useMediaRemoteEntry(hasVideo ? remoteRole : null, playerRef)
+  useImperativeHandle(ref, () => ({
+    play: () => playerRef.current?.play(),
+    pause: () => playerRef.current?.pause(),
+    resume: () => playerRef.current?.resume(),
+  }), [])
+
+  const handlePlaying = () => { remote.handlePlaying(); onPlaying?.() }
+  const handlePause = () => { remote.handlePause(); onPause?.() }
+
   if (fileUrl) {
     return (
       <div className={`video-box ${className}`}>
-        <FileVideoPlayer ref={ref} fileUrl={fileUrl} onPlaying={onPlaying} onPause={onPause} disableNativeFullscreen={disableNativeFullscreen} />
+        <FileVideoPlayer ref={playerRef} fileUrl={fileUrl} onPlaying={handlePlaying} onPause={handlePause} disableNativeFullscreen={disableNativeFullscreen} />
       </div>
     )
   }
 
-  const ytId = getYouTubeId(link)
   if (ytId) {
     return (
       <div className={`video-box ${className}`}>
-        <YouTubeSlot ref={ref} videoId={ytId} onPlaying={onPlaying} onPause={onPause} />
+        <YouTubeSlot ref={playerRef} videoId={ytId} onPlaying={handlePlaying} onPause={handlePause} />
       </div>
     )
   }

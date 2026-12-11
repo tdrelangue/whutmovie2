@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { uid, TEAM_COLORS, defaultLayoutForType, QUESTION_TYPES, DRINK_TYPES, DEFAULT_DRINK_RATIO, DEFAULT_VIDEO_SETTINGS, VIDEO_COVER_LABELS, questionYouTubeIds, nextQuestion, awardedPoints } from './utils'
 import { YouTubePoolProvider } from './media/youtube-pool'
+import { MediaRemoteProvider } from './media/media-remote'
 import { attachLocalVideos, questionForSave } from './media/local-media'
 import AdminView from './admin/AdminView'
 import GameView from './game/GameView'
@@ -10,6 +11,8 @@ import SixDegreesView from './sixdegrees/SixDegreesView'
 import RoomPanel from './room/RoomPanel'
 import { useHostRoom } from './room/use-host-room'
 import { buildPhoneState, checkAnswer, questionKey, MAX_TEAMS } from './room/protocol'
+import { buildPresenterState } from './room/presenter-protocol'
+import { runPresenterCommand } from './room/run-presenter-command'
 import './styles/global.css'
 
 const defaultLayouts = () => Object.fromEntries(QUESTION_TYPES.map(t => [t, defaultLayoutForType(t)]))
@@ -62,6 +65,10 @@ export default function App({ fontClasses = '' }) {
   const [players, setPlayers] = useState({})
   const [isRoomWanted, setIsRoomWanted] = useState(false)
   const [isRoomShown, setIsRoomShown] = useState(false)
+  // Presenter's phone: video status on this screen, and which duel trailer is shown.
+  const [mediaStatus, setMediaStatus] = useState('idle')
+  const [duelShown, setDuelShown] = useState(null)
+  const mediaRemoteRef = useRef(null)
 
   // ── Team handlers ────────────────────────────────────────────────
   const addTeam = (name) => setTeams(ts => {
@@ -160,6 +167,7 @@ export default function App({ fontClasses = '' }) {
 
   // ── Game flow ────────────────────────────────────────────────────
   const resetQ = () => {
+    setDuelShown(null)
     setBuzzedTeamId(null)
     setQuestionResult(null)
     setCdRunning(false)
@@ -361,9 +369,42 @@ export default function App({ fontClasses = '' }) {
     if (message.type === 'answer') answerFromPhone(message)
   }
 
-  const phoneRoom = useHostRoom({ isWanted: isRoomWanted, phoneState, onMessage: handlePhoneMessage })
-
   const canLaunch = teams.length >= 1 && rounds.length >= 1 && rounds.every(r => r.questions.length >= 1)
+
+  // ── Presenter's phone ───────────────────────────────────────────
+  const currentRound = rounds[roundIdx]
+  const cdPoints = Math.ceil(cdCurrentPoints)
+  const isLastQuestion = questionIdx >= (currentRound?.questions.length ?? 1) - 1
+  const isLastRound = roundIdx >= rounds.length - 1
+  const presenterState = useMemo(() => buildPresenterState({
+    teams, scores, players, rounds, gameActive, gamePhase, drinkingMode,
+    roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
+    canLaunch, isLastQuestion, isLastRound,
+    cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown,
+  }), [teams, scores, players, rounds, gameActive, gamePhase, drinkingMode, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult, canLaunch, isLastQuestion, isLastRound, cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown])
+
+  const handlePresenterCommand = (command) => {
+    const game = {
+      teams, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase,
+      canLaunch, cdRunning, cdFrozen, cdPoints, mediaStatus,
+    }
+    const media = {
+      start: (role) => mediaRemoteRef.current?.start(role),
+      pauseAll: () => mediaRemoteRef.current?.pauseAll(),
+      resume: () => mediaRemoteRef.current?.resume(),
+    }
+    runPresenterCommand(command, game, {
+      addTeam, updateTeam, removeTeam, launchGame, startFromDrinkIntro, startRoundFromIntro,
+      startQuestion, startCountdown, buzz, judgeAnswer, rejectBuzz, skipToReveal, advanceGame, resetGame,
+      setCdRunning, setDuelShown, media,
+    })
+  }
+
+  const phoneRoom = useHostRoom({
+    isWanted: isRoomWanted, phoneState, presenterState,
+    onMessage: handlePhoneMessage, onCommand: handlePresenterCommand,
+  })
+
 
   // ── Save / Load (localStorage) ──────────────────────────────────
   const LS_KEY = 'qpub_saves'
@@ -502,6 +543,7 @@ export default function App({ fontClasses = '' }) {
       </nav>
 
       <YouTubePoolProvider wantedIds={wantedVideoIds} zoom={videoSettings.zoom} hasBadge={videoSettings.hasBadge} labels={VIDEO_COVER_LABELS}>
+      <MediaRemoteProvider remoteRef={mediaRemoteRef} onStatus={setMediaStatus}>
       <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {view === 'admin' ? (
           <AdminView
@@ -534,6 +576,7 @@ export default function App({ fontClasses = '' }) {
             buzzedTeamId={buzzedTeamId} questionResult={questionResult}
             cdRunning={cdRunning} cdFrozen={cdFrozen} cdCurrentPoints={cdCurrentPoints}
             onSetCdCurrentPoints={setCdCurrentPoints}
+            duelShown={duelShown} onShowDuel={setDuelShown}
             onStartFromDrinkIntro={startFromDrinkIntro}
             onStartRoundFromIntro={startRoundFromIntro}
             onStartQuestion={startQuestion}
@@ -545,11 +588,12 @@ export default function App({ fontClasses = '' }) {
           <SixDegreesView />
         )}
       </main>
+      </MediaRemoteProvider>
       </YouTubePoolProvider>
 
       {isRoomShown && (
         <RoomPanel
-          room={phoneRoom.room} mode={phoneRoom.mode} status={phoneRoom.status} error={phoneRoom.error}
+          room={phoneRoom.room} presenterKey={phoneRoom.presenterKey} mode={phoneRoom.mode} status={phoneRoom.status} error={phoneRoom.error}
           teams={teams} players={players}
           onRetry={phoneRoom.retry} onClose={() => setIsRoomShown(false)}
         />

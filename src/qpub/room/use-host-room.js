@@ -3,21 +3,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { getHostKey, openRoom } from './transport'
 import { parseInbound } from './protocol'
+import { parsePresenterCommand } from './presenter-protocol'
 
 // The laptop's side of the room. Opens once phones are wanted, publishes
-// every new phone state, answers "hello" with the latest state and passes
-// checked phone messages to onMessage.
-export function useHostRoom({ isWanted, phoneState, onMessage }) {
+// every new player state and presenter state, answers "hello" with the
+// latest one, and passes checked messages to onMessage / onCommand.
+export function useHostRoom({ isWanted, phoneState, presenterState, onMessage, onCommand }) {
   const [link, setLink] = useState(null)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const stateRef = useRef(phoneState)
+  const presenterStateRef = useRef(presenterState)
   const onMessageRef = useRef(onMessage)
+  const onCommandRef = useRef(onCommand)
 
   useEffect(() => {
     stateRef.current = phoneState
+    presenterStateRef.current = presenterState
     onMessageRef.current = onMessage
+    onCommandRef.current = onCommand
   })
 
   useEffect(() => {
@@ -33,6 +38,13 @@ export function useHostRoom({ isWanted, phoneState, onMessage }) {
       onMessageRef.current?.(message)
     }
 
+    function handleCommand(raw) {
+      const command = parsePresenterCommand(raw)
+      if (!command) return
+      if (command.type === 'hello') opened?.publish('pstate', presenterStateRef.current)
+      else onCommandRef.current?.(command)
+    }
+
     async function connect() {
       setStatus('connecting')
       setError(null)
@@ -41,6 +53,7 @@ export function useHostRoom({ isWanted, phoneState, onMessage }) {
         if (isCancelled) { opened.close(); return }
         unsubscribers.push(opened.onStatus(setStatus))
         unsubscribers.push(opened.subscribe('in', handleInbound))
+        unsubscribers.push(opened.subscribe('cmd', handleCommand))
         setLink(opened)
       } catch (err) {
         if (isCancelled) return
@@ -62,8 +75,13 @@ export function useHostRoom({ isWanted, phoneState, onMessage }) {
     if (link && phoneState) link.publish('state', phoneState)
   }, [link, phoneState])
 
+  useEffect(() => {
+    if (link && presenterState) link.publish('pstate', presenterState)
+  }, [link, presenterState])
+
   return {
     room: link?.room ?? null,
+    presenterKey: link?.presenterKey ?? null,
     mode: link?.mode ?? null,
     status,
     error,

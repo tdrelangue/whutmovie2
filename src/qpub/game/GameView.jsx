@@ -258,7 +258,7 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
       {(question?.trailerUrl || question?.trailerLink) && (
         <div className="trailer-block">
           <div className="trailer-label">🎞 Bande-annonce</div>
-          <VideoBox className="trailer-video-box" link={question.trailerLink} fileUrl={question.trailerUrl} />
+          <VideoBox className="trailer-video-box" link={question.trailerLink} fileUrl={question.trailerUrl} remoteRole="trailer" />
         </div>
       )}
 
@@ -373,8 +373,10 @@ export function ClipQ({ question, round, questionPhase, questionResult, buzzedTe
 }
 
 // ── Trailer duel player (replayable, either trailer, any time) ────────
-function DuelPlayer({ a, b }) {
-  const [shown, setShown] = useState(null) // null | 'a' | 'b'
+// shown ('a' | 'b' | null) lives in the game state so the presenter's
+// phone can pick a trailer too.
+function DuelPlayer({ a, b, shown, onShow }) {
+  const setShown = onShow
   const videoRef = useRef(null)
   // Picking a trailer plays it straight away (it is already loaded).
   useEffect(() => {
@@ -402,7 +404,7 @@ function DuelPlayer({ a, b }) {
 }
 
 // ── Trailer duel question ──────────────────────────────────────────────
-export function DuelQ({ question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
+export function DuelQ({ duelShown, onShowDuel, question, round, questionPhase, questionResult, buzzedTeamId, teams, drinkingMode, drinkRatios, isLastQuestion, isLastRound, onStart, onBuzz, onJudge, onSkip, onAdvance, layout = DEFAULT_LAYOUT }) {
   const buzzedTeam = teams.find(t => t.id === buzzedTeamId)
   return (
     <StageFrame widthPct={layout.widthPct ?? 100} editable={layout.editable} onResize={layout.onResizeWidth} className="question-stage">
@@ -415,6 +417,7 @@ export function DuelQ({ question, round, questionPhase, questionResult, buzzedTe
           <DuelPlayer
             a={{ link: question.linkA, fileUrl: question.fileUrlA }}
             b={{ link: question.linkB, fileUrl: question.fileUrlB }}
+            shown={duelShown} onShow={onShowDuel}
           />
         )}
         controls={<>
@@ -572,6 +575,7 @@ export default function GameView({
   roundIdx, questionIdx, gamePhase, questionPhase,
   buzzedTeamId, questionResult,
   cdRunning, cdFrozen, cdCurrentPoints, onSetCdCurrentPoints,
+  duelShown, onShowDuel,
   onStartFromDrinkIntro, onStartRoundFromIntro, onStartQuestion,
   onBuzz, onJudge, onSkipToReveal, onRejectBuzz, onStartCountdown,
   onAdvance, onReset,
@@ -642,7 +646,7 @@ export default function GameView({
         )}
 
         {gamePhase === 'question' && currentRound?.type === 'trailer-duel' && (
-          <DuelQ {...commonQProps} />
+          <DuelQ {...commonQProps} duelShown={duelShown} onShowDuel={onShowDuel} />
         )}
 
         {gamePhase === 'question' && currentRound?.type === 'countdown' && (

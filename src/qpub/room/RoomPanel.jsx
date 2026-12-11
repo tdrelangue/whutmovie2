@@ -17,6 +17,11 @@ export function joinUrl(room) {
   return `${window.location.origin}/post-credits/play?r=${room}`
 }
 
+// The key travels after the #, so it is never sent to the server in a URL.
+function presenterUrl(room, presenterKey) {
+  return `${window.location.origin}/post-credits/host?r=${room}#k=${presenterKey}`
+}
+
 function useQrCode(text) {
   const [dataUrl, setDataUrl] = useState(null)
   useEffect(() => {
@@ -50,9 +55,12 @@ function TeamList({ teams, players }) {
 }
 
 // The lobby on the big screen: room code, QR code and the teams as they join.
-export default function RoomPanel({ room, mode, status, error, teams, players, onRetry, onClose }) {
+export default function RoomPanel({ room, presenterKey, mode, status, error, teams, players, onRetry, onClose }) {
+  const [isPresenterShown, setIsPresenterShown] = useState(false)
   const url = room ? joinUrl(room) : null
   const qr = useQrCode(url)
+  const hostUrl = room && presenterKey && isPresenterShown ? presenterUrl(room, presenterKey) : null
+  const hostQr = useQrCode(hostUrl)
   const isFailed = status === 'failed'
 
   return (
@@ -70,6 +78,17 @@ export default function RoomPanel({ room, mode, status, error, teams, players, o
                 <p>{error || 'Connexion impossible.'}</p>
                 <button className="room-retry" onClick={onRetry}>Réessayer</button>
               </div>
+            ) : isPresenterShown ? (
+              <>
+                <div className="room-qr room-qr--presenter">
+                  {hostQr ? <img src={hostQr} alt="QR code du téléphone du présentateur" /> : <span>…</span>}
+                </div>
+                <div className="room-presenter-warning">
+                  🎤 Téléphone du présentateur. Ne le montrez pas aux joueurs :
+                  il donne les réponses et le contrôle du jeu.
+                </div>
+                <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(false)}>← QR des joueurs</button>
+              </>
             ) : (
               <>
                 <div className="room-qr">
@@ -78,6 +97,9 @@ export default function RoomPanel({ room, mode, status, error, teams, players, o
                 <div className="room-code-label">Code de la salle</div>
                 <div className="room-code">{room ?? '·····'}</div>
                 {url && <div className="room-url">{url}</div>}
+                {presenterKey && (
+                  <button className="room-presenter-toggle" onClick={() => setIsPresenterShown(true)}>🎤 QR du présentateur</button>
+                )}
               </>
             )}
             <div className={`room-status room-status--${status}`}>

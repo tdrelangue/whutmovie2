@@ -143,3 +143,15 @@ The design work is shown to you on the Vercel preview early (phone screens after
 - **Rule chosen for phone answers:** a phone answer is a buzz that carries its answer. The first team to answer takes the hand and is judged at once; later answers are ignored. Laptop buzz buttons still work alongside phones. **Confirmed by Thomas (first answer wins, not Kahoot-style).**
 - **Without `ABLY_API_KEY`:** development falls back to tabs of one browser (test mode); production shows "Connexion des téléphones indisponible".
 - Tested in the browser with a laptop tab and a phone tab (plus a simulated second phone): join, case-insensitive team match, all four question kinds, wrong answers, countdown reject and re-buzz, two answers sent at the same instant (only the first counts), stale or invalid answers ignored, end ranking. **Not yet tested over real Ably** (no key yet) **nor on real phones.**
+
+## 13. Phase 3 result (2026-12-11)
+
+Presenter phone at `/post-credits/host`, reached through a second QR code in the lobby ("🎤 QR du présentateur", hidden behind a button, with a warning not to show it to players).
+
+- **Access:** the presenter key is `HMAC(room)`, only given to the laptop. It travels after the `#` of the QR link (never sent to the server in a URL), is kept in the tab's sessionStorage and removed from the address bar.
+- **Channels:** `pstate` (laptop → presenter, includes the answers) and `cmd` (presenter → laptop). Players' tokens can't read `pstate`.
+- **The laptop stays the source of truth:** every presenter command is checked against the current phase before it runs.
+- **Presenter can:** add / rename / remove teams (remove only before the game), launch, start each question, play / pause / resume the video, pause the countdown (video and points stop together; a "Reprendre" button also shows on the laptop), pick the duel trailer, mark who buzzed, judge (right answer highlighted), reveal, play the trailer after the answer, go on, see the final ranking, start a new game.
+- **Tested over real Ably:** full game from the presenter phone alone (clips, countdown with pause/resume, MCQ, duel); mixed game with a player phone answering while the presenter runs the game.
+- **Ably change:** the account uses MAU pricing, which refuses the old `ably` package (error 40168). Switched to `@ably/pubsub-device` (browsers) and `@ably/pubsub-server` (token route). Each token now carries a client ID unique to its room (`host-ROOM`, `presenter-ROOM`, player id).
+- **Not tested yet:** real phones on 4G / another Wi-Fi.

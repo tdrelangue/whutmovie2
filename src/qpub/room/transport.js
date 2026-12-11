@@ -4,8 +4,8 @@
 // through Ably. In development without an Ably key the route answers
 // "local" and tabs of the same browser talk through BroadcastChannel.
 //
-// The returned link has two channels: "state" (laptop → phones) and
-// "in" (phones → laptop).
+// Channels: "state" (laptop → players), "in" (players → laptop),
+// "pstate" (laptop → presenter) and "cmd" (presenter → laptop).
 
 const TOKEN_URL = '/api/qpub/room/token'
 
@@ -20,16 +20,20 @@ async function fetchToken(params) {
   return body
 }
 
+const KINDS = new Set(['state', 'in', 'pstate', 'cmd'])
+
 function channelName(room, kind) {
-  return `qpub:${room}:${kind === 'in' ? 'in' : 'state'}`
+  if (!KINDS.has(kind)) throw new Error(`Unknown channel ${kind}`)
+  return `qpub:${room}:${kind}`
 }
 
-function openLocal(room) {
+function openLocal(room, presenterKey) {
   const channels = {}
   const get = (kind) => (channels[kind] ??= new BroadcastChannel(channelName(room, kind)))
   return {
     mode: 'local',
     room,
+    presenterKey,
     publish: (kind, data) => get(kind).postMessage(data),
     subscribe: (kind, callback) => {
       const listener = (event) => callback(event.data)
@@ -46,9 +50,9 @@ const ABLY_STATES = {
   disconnected: 'reconnecting', suspended: 'reconnecting', closing: 'closed', closed: 'closed', failed: 'failed',
 }
 
-async function openAbly(room, params) {
-  const { default: Ably } = await import('ably')
-  const realtime = new Ably.Realtime({
+async function openAbly(room, presenterKey, params) {
+  const { createClient } = await import('@ably/pubsub-device')
+  const realtime = createClient({
     authCallback: (_tokenParams, done) => {
       fetchToken(params).then(body => done(null, body.tokenRequest)).catch(error => done(error.message, null))
     },
@@ -57,6 +61,7 @@ async function openAbly(room, params) {
   return {
     mode: 'ably',
     room,
+    presenterKey,
     publish: (kind, data) => { channel(kind).publish('m', data).catch(() => {}) },
     subscribe: (kind, callback) => {
       const listener = (message) => callback(message.data)
@@ -73,11 +78,14 @@ async function openAbly(room, params) {
   }
 }
 
-// params: { role: 'host', hostKey } or { role: 'player', room, playerId }
+// params: { role: 'host', hostKey }, { role: 'player', room, playerId }
+// or { role: 'presenter', room, presenterKey }. presenterKey comes back
+// for the host only.
 export async function openRoom(params) {
   const first = await fetchToken(params)
-  if (first.mode === 'local') return openLocal(first.room)
-  return openAbly(first.room, params)
+  const presenterKey = first.presenterKey ?? null
+  if (first.mode === 'local') return openLocal(first.room, presenterKey)
+  return openAbly(first.room, presenterKey, params)
 }
 
 function randomHex(bytes) {

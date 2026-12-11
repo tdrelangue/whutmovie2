@@ -1,0 +1,107 @@
+/* Presenter's phone: a control desk. Dense information, big actions. */
+
+.qpub-root.qpub-presenter {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; overflow: auto;
+  background: radial-gradient(120% 50% at 50% 0%, rgba(255,0,102,.10) 0%, transparent 70%), var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qpub-presenter .pr-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; background: var(--bg-1); border-bottom: 1px solid var(--border);
+}
+.qpub-presenter .pr-brand { font-family: var(--font-d); font-size: 22px; letter-spacing: .05em; color: var(--pink); }
+.qpub-presenter .pr-status { font-family: var(--font-h); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.qpub-presenter .pr-status--connected { color: var(--green); }
+.qpub-presenter .pr-status--reconnecting, .qpub-presenter .pr-status--connecting { color: var(--orange); }
+.qpub-presenter .pr-status--failed { color: var(--red); }
+
+.qpub-presenter .pr-main { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 28px; }
+
+.qpub-presenter .pr-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--bg-1); border-radius: var(--r-lg); border: 1px solid var(--border); }
+.qpub-presenter .pr-tabs button { padding: 10px; border-radius: var(--r); background: none; color: var(--dim); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.qpub-presenter .pr-tabs button.is-active { background: var(--bg-3); color: var(--text); }
+
+.qpub-presenter .pr-section, .qpub-presenter .pr-panel { display: flex; flex-direction: column; gap: 12px; }
+.qpub-presenter .pr-label, .qpub-presenter .pr-kicker { font-family: var(--font-h); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.qpub-presenter .pr-title { font-family: var(--font-d); font-size: 34px; line-height: 1.05; color: var(--yellow); }
+.qpub-presenter .pr-text { font-size: 17px; line-height: 1.45; color: var(--text); white-space: pre-wrap; }
+.qpub-presenter .pr-muted { color: var(--dim); font-size: 16px; line-height: 1.45; }
+.qpub-presenter .pr-error { color: var(--red); font-size: 16px; }
+
+.qpub-presenter .pr-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--r-lg); background: var(--bg-1); border: 1px solid var(--border); }
+.qpub-presenter .pr-answer { font-size: 16px; color: var(--dim); }
+.qpub-presenter .pr-answer strong { color: var(--green); }
+
+/* Buttons */
+.qpub-presenter .pr-big {
+  width: 100%; padding: 17px 14px; border-radius: var(--r-lg);
+  font-size: 19px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  transition: transform .08s ease;
+}
+.qpub-presenter .pr-big:active { transform: scale(.98); }
+.qpub-presenter .pr-big--primary { background: var(--yellow); color: var(--bg); box-shadow: var(--glow-y); }
+.qpub-presenter .pr-big--media { background: var(--bg-3); color: var(--cyan); border: 2px solid var(--cyan); }
+.qpub-presenter .pr-big--good { background: var(--green); color: var(--bg); }
+.qpub-presenter .pr-big--bad { background: var(--red); color: #fff; }
+.qpub-presenter .pr-big--ghost { background: var(--bg-2); color: var(--text); border: 1px solid var(--border-hi); }
+
+.qpub-presenter .pr-btn {
+  padding: 11px 14px; border-radius: var(--r); background: var(--bg-2); color: var(--text);
+  border: 1px solid var(--border-hi); font-size: 14px; font-weight: 600; letter-spacing: .04em;
+}
+.qpub-presenter .pr-btn.is-active { border-color: var(--cyan); color: var(--cyan); }
+.qpub-presenter .pr-btn--small { padding: 8px 10px; font-size: 13px; }
+.qpub-presenter .pr-btn--ghost { background: none; }
+.qpub-presenter .pr-link { align-self: center; background: none; color: var(--dim); text-decoration: underline; font-size: 15px; padding: 6px; }
+.qpub-presenter .pr-icon { background: none; color: var(--dim); font-size: 18px; width: 40px; height: 40px; border-radius: var(--r); }
+.qpub-presenter .pr-icon:active { background: var(--bg-3); }
+
+.qpub-presenter .pr-media { display: flex; flex-direction: column; gap: 8px; }
+.qpub-presenter .pr-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qpub-presenter .pr-points { text-align: center; font-family: var(--font-d); font-size: 44px; color: var(--yellow); line-height: 1; }
+
+.qpub-presenter .pr-buzz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qpub-presenter .pr-buzz {
+  min-height: 62px; padding: 10px; border-radius: var(--r-lg);
+  background: var(--c-15); border: 2px solid var(--c); color: var(--c);
+  font-family: var(--font-h); font-size: 18px; font-weight: 700; overflow-wrap: anywhere;
+}
+.qpub-presenter .pr-buzz:active { background: var(--c-30); }
+
+.qpub-presenter .pr-hand { font-family: var(--font-d); font-size: 30px; color: var(--c, var(--yellow)); line-height: 1.1; }
+.qpub-presenter .pr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qpub-presenter .pr-row .pr-big { font-size: 16px; }
+.qpub-presenter .pr-judge-grid { display: flex; flex-direction: column; gap: 8px; }
+.qpub-presenter .pr-judge {
+  text-align: left; padding: 14px; border-radius: var(--r-lg); background: var(--bg-2);
+  border: 1px solid var(--border-hi); color: var(--text); font-family: var(--font-h); font-size: 17px; font-weight: 600;
+}
+.qpub-presenter .pr-judge.is-right { border: 2px solid var(--green); }
+.qpub-presenter .pr-right-mark { color: var(--green); }
+
+.qpub-presenter .pr-verdict { font-family: var(--font-d); font-size: 32px; line-height: 1.1; }
+.qpub-presenter .pr-verdict.is-good { color: var(--green); }
+.qpub-presenter .pr-verdict.is-bad { color: var(--red); }
+
+/* Teams */
+.qpub-presenter .pr-teams { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.qpub-presenter .pr-team {
+  display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 6px 6px 6px 14px;
+  border-radius: var(--r-lg); background: var(--c-10); border: 1px solid var(--c-30);
+}
+.qpub-presenter .pr-team-name { flex: 1; min-width: 0; font-family: var(--font-h); font-size: 18px; font-weight: 700; color: var(--c); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qpub-presenter .pr-team-meta { font-size: 13px; color: var(--dim); }
+.qpub-presenter .pr-team-score { font-family: var(--font-d); font-size: 22px; min-width: 34px; text-align: right; }
+.qpub-presenter .pr-team-edit { flex: 1; display: flex; gap: 6px; }
+.qpub-presenter .pr-team-edit .pr-input { flex: 1; min-width: 0; }
+.qpub-presenter .pr-input { font-size: 17px; padding: 11px 12px; }
+.qpub-presenter .pr-add { display: flex; gap: 8px; }
+.qpub-presenter .pr-add .pr-input { flex: 1; min-width: 0; }
+
+.qpub-presenter .pr-ranking { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.qpub-presenter .pr-ranking li { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: var(--r-lg); background: var(--c-10); border: 1px solid var(--c-25); font-family: var(--font-h); font-size: 18px; }
+.qpub-presenter .pr-ranking strong { font-family: var(--font-d); font-size: 22px; }

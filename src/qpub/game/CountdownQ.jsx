@@ -183,6 +183,13 @@ export default function CountdownQ({
       {questionPhase === 'playing' && cdRunning && !timedOut && (
         <p className="cdq-hint">Buzzez pour figer les points !</p>
       )}
+      {/* Paused from the presenter's phone: video and points wait together. */}
+      {questionPhase === 'playing' && !cdRunning && !cdFrozen && !timedOut && (
+        <>
+          <p className="cdq-hint">⏸ En pause</p>
+          <button className="cdq-btn start" onClick={onStartCountdown}>▶ Reprendre</button>
+        </>
+      )}
       {questionPhase === 'playing' && timedOut && (
         <div className="cdq-timeout">
           <div className="cdq-timeout-val">ZÉRO</div>
@@ -207,6 +214,7 @@ export default function CountdownQ({
               onPause={() => setVideoPlaying(false)}
               emptyText="Aucune vidéo chargée"
               disableNativeFullscreen
+              remoteRole={null}
             />
           </div>
         }
