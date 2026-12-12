@@ -1,64 +1,44 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Button } from "@/components/ui/button";
-import { CategoriesList } from "@/components/admin/categories-list";
+import { CategoriesTable } from "@/components/admin/categories-table";
 
-export const metadata = {
-  title: "Manage Categories - WhutMovie Admin",
-};
+export const metadata = { title: "Categories · WhutMovie admin" };
 
 async function getCategories() {
-  return prisma.category.findMany({
-    orderBy: { title: "asc" },
-    include: {
-      assignments: {
-        orderBy: { rank: "asc" },
-        include: {
-          movie: { select: { id: true, title: true } },
-        },
-      },
+  const categories = await prisma.category.findMany({
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true, title: true, categoryType: true, updatedAt: true,
+      assignments: { orderBy: { rank: "asc" }, select: { rank: true, movie: { select: { title: true, posterUrl: true } } } },
+      groupAssignments: { orderBy: { rank: "asc" }, select: { rank: true, group: { select: { title: true, members: { take: 1, orderBy: { order: "asc" }, select: { movie: { select: { posterUrl: true } } } } } } } },
     },
+  });
+  return categories.map((c) => {
+    const isGroups = c.categoryType === "GROUPS";
+    const picks = isGroups
+      ? c.groupAssignments.map((a) => ({ rank: a.rank, title: a.group.title, posterUrl: a.group.members[0]?.movie.posterUrl ?? null }))
+      : c.assignments.map((a) => ({ rank: a.rank, title: a.movie.title, posterUrl: a.movie.posterUrl }));
+    return {
+      id: c.id, title: c.title, isGroups,
+      ranked: picks.filter((p) => p.rank),
+      mentions: picks.filter((p) => !p.rank).length,
+      updated: c.updatedAt.toLocaleDateString("en-GB"),
+    };
   });
 }
 
-async function deleteCategory(formData) {
-  "use server";
-
-  const id = formData.get("id")?.toString();
-  if (!id) return;
-
-  await prisma.category.delete({ where: { id } });
-  revalidatePath("/admin/categories");
-  revalidatePath("/categories");
-  revalidatePath("/");
-}
-
-export default async function AdminCategoriesPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
-
-  const categories = await getCategories();
-
+export default async function CategoriesPage({ searchParams }) {
+  await requireAdmin();
+  const [categories, params] = await Promise.all([getCategories(), searchParams]);
   return (
-    <div className="space-y-8">
-      <header className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Manage Categories
-          </h1>
-          <p className="text-muted-foreground">
-            Create categories and assign their ranked picks
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/admin/categories/new">+ New Category</Link>
-        </Button>
-      </header>
-
-      <CategoriesList categories={categories} deleteAction={deleteCategory} />
-    </div>
+    <>
+      <div className="page-head">
+        <div><h1>Categories</h1><p className="sub">Each mood and its three picks. Newest edits first.</p></div>
+        <Link className="btn btn-primary" href="/admin/categories/new">+ New category</Link>
+      </div>
+      {params?.deleted && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>“{params.deleted}” was deleted. Its films are still in your library.</strong></div></div>}
+      <CategoriesTable categories={categories} />
+    </>
   );
 }

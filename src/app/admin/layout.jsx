@@ -1,67 +1,29 @@
-import Link from "next/link";
+import "./admin.css";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { AdminShell } from "@/components/admin/kit/admin-shell";
 
+async function getCounts() {
+  const [movies, categories, groups, genres, riddles] = await Promise.all([
+    prisma.movie.count(),
+    prisma.category.count(),
+    prisma.movieGroup.count(),
+    prisma.genre.count(),
+    prisma.qpubRiddle.count(),
+  ]);
+  return { movies, categories, groups, genres, riddles };
+}
+
+// Signed out (the login page) gets no menu; every other admin page
+// redirects to the login itself.
 export default async function AdminLayout({ children }) {
   const user = await getCurrentUser();
+  if (!user) return <div className="wm-admin">{children}</div>;
 
+  const counts = await getCounts();
   return (
-    <div>
-      <nav className="flex items-center gap-3 text-sm mb-6 pb-4 border-b border-border flex-wrap">
-        <Link
-          href="/"
-          className="text-muted-foreground hover:text-foreground transition-colors"
-        >
-          ← Public site
-        </Link>
-        <span className="text-border">|</span>
-        <Link
-          href="/admin"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Dashboard
-        </Link>
-        <span className="text-border">/</span>
-        <Link
-          href="/admin/movies"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Movies
-        </Link>
-        <span className="text-border">/</span>
-        <Link
-          href="/admin/categories"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Categories
-        </Link>
-        <span className="text-border">/</span>
-        <Link
-          href="/admin/groups"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Groups
-        </Link>
-        <span className="text-border">/</span>
-        <Link
-          href="/admin/data"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Data
-        </Link>
-        <span className="text-border">/</span>
-        <Link
-          href="/admin/riddles"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Riddles
-        </Link>
-        {user && (
-          <span className="ml-auto text-xs text-muted-foreground">
-            @{user.username}
-          </span>
-        )}
-      </nav>
-      {children}
+    <div className="wm-admin">
+      <AdminShell counts={counts} username={user.username}>{children}</AdminShell>
     </div>
   );
 }
