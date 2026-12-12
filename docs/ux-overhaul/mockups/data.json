@@ -1,0 +1,741 @@
+{
+ "totalCategories": 31,
+ "categories": [
+  {
+   "title": "A Full War in Three Movies",
+   "slug": "a-full-war-in-three-movies",
+   "type": "MOVIES",
+   "description": "War movies usually give you one thing. The heroics. The strategy. Maybe the tragedy if the director was feeling ambitious. You watch it, you feel something, and you walk away thinking you understand what happened.\r\n\r\nYou don't.\r\n\r\nWorld War II wasn't one story. It was thousands of simultaneous ones — and most of them never made it into the history books, let alone the cinema. The three films in this category don't overlap. They don't repeat each other. Each one opens a door into a part of the war that the other two don't touch.\r\n\r\nOne shows you the men who fought and bled for a country that didn't even consider them citizens. One shows you what combat actually looked like from the inside — no glory, no clean deaths. One shows you what was happening to ordinary people while the battles were being fought. Watch all three and you'll have seen more of World War II than most history classes ever bothered to cover.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "The cost of combat",
+     "title": "Hacksaw ridge",
+     "year": 2016,
+     "slug": "hacksaw-ridge",
+     "poster": "https://image.tmdb.org/t/p/w500/fnOMP6mjmOmZwmlC1n0K7ivrzt1.jpg",
+     "whutSummary": "A man who refused to touch a weapon became one of the most important people on one of the most brutal battlefields of World War II. Not despite his pacifism but because of it. Based on a true story, and you feel that weight the entire time. Sometimes the most useful person in the room is the one who decided what they stood for and never moved.\r\n\r\nFun fact : the movie is actually a toned down version of the accomplishements of Doss. In the movie making Andrew Garfield needed a cable to help pulling the wounded soldiers (he asked it after struggling to move THE FIRST GUY). Doss however WAS SHOT IN THE LUNG before the night. HE DID IT ALL WITH ONE FUNCTIONNING LUNG!!!!",
+     "synopsis": "WWII American Army Medic Desmond T. Doss, who served during the Battle of Okinawa, refuses to kill people and becomes the first Conscientious Objector in American history to receive the Congressional Medal of Honor.",
+     "genres": [
+      "Drama",
+      "History",
+      "War"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 2,
+     "angle": "The forgotten soldiers",
+     "title": "Indigènes",
+     "year": 2006,
+     "slug": "indignes",
+     "poster": "https://image.tmdb.org/t/p/w500/d78c7G8wDVGUTWH95tpuEGiK6IZ.jpg",
+     "whutSummary": "A group of North African soldiers joins the French Army during World War II, fighting through some of the war's most brutal campaigns while facing discrimination from the very country they are risking their lives to defend. Rather than focusing on generals or grand strategy, Indigènes follows ordinary men as they build friendships, endure loss, and struggle for recognition. It's a war film filled with courage, sacrifice, and frustration, but above all, it's a deeply human story about dignity and belonging.\r\n\r\nHundreds of thousands of men from French colonies crossed the Mediterranean to liberate a country that paid them less, fed them less, and remembered them not at all. They fought the same war, in the same mud, next to men who would go home to pensions and monuments. They went home to nothing. This film told their story for the very first time. It came out in 2006, got shown at Cannes, and something rare happened, people actually did something about it. The French government, embarrassed into action, revalued the pensions of surviving veterans from former colonies and integrated their story into the history books we teach to our children. Real people. Real money. History. A film changed that, this film. Not a protest, not a lawsuit, a film.",
+     "synopsis": "1943. They have never stepped foot on French soil but because France was at war, Said, Abdelkader, Messaoud and Yassir enlist in the French Army, along with 130,000 other “indigenous” soldiers, to liberate the “fatherland” from the Nazi enemy. Heroes that history has forgotten…",
+     "genres": [
+      "Drama",
+      "History",
+      "War"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 3,
+     "angle": "The civilians behind the front",
+     "title": "Schindler’s List",
+     "year": 1993,
+     "slug": "schindlers-list",
+     "poster": "https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+     "whutSummary": "A film so heavy it changes the air in the room. Not ‘fun’, not ‘easy’, but essential if you want your humanity to stay calibrated.",
+     "synopsis": "The true story of how businessman Oskar Schindler saved over a thousand Jewish lives from the Nazis while they worked as slaves in his factory during World War II.",
+     "genres": [
+      "Drama"
+     ],
+     "streaming": [
+      "MAX/FR",
+      "MAX/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Marathon You're Ready For",
+   "slug": "the-marathon-youre-ready-for",
+   "type": "GROUPS",
+   "description": "A marathon sounds like a commitment. It sounds like you need to clear your weekend, stock the fridge, and mentally prepare. And honestly? You do. But not in the way you think.\r\n\r\nThese aren't trilogies you watch because they're famous. They're trilogies you watch because they were built to be watched together. Three films that form one complete thing - where finishing the last one feels like putting down a book you didn't want to end.\r\n\r\nThe difference between a trilogy and three movies that happen to share characters is massive. These ones have an arc. A real one. The kind where rewatching the first film after the third one hits completely differently.\r\n\r\nSo clear your weekend. Make the snacks. You're ready.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": null,
+     "group": "The lord of the rings trilogy",
+     "members": [
+      {
+       "title": "The Fellowship of the Ring",
+       "year": 2001,
+       "slug": "the-fellowship-of-the-ring",
+       "poster": "https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+       "whutSummary": "A hobbit leaves home and immediately regrets it. Nine strangers become a family, then immediately stop being a family. The longest setup in cinema history and you will not notice.",
+       "synopsis": "Young hobbit Frodo Baggins, after inheriting a mysterious ring from his uncle Bilbo, must leave his home in order to keep it from falling into the hands of its evil creator. Along the way, a fellowship is formed to protect the ringbearer and make sure that the ring arrives at its final destination: Mt. Doom, the only place where it can be destroyed.",
+       "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy"
+       ],
+       "streaming": [
+        "PRIME/FR",
+        "MAX/FR",
+        "PRIME/BE",
+        "MAX/BE"
+       ]
+      },
+      {
+       "title": "The Two Towers",
+       "year": 2002,
+       "slug": "the-two-towers",
+       "poster": "https://image.tmdb.org/t/p/w500/5VTN0pR8gcqV3EPUHHfMGnJYN9L.jpg",
+       "whutSummary": "Everything gets worse. The fellowship is in pieces, the odds are impossible, and somehow a battle sequence involving a fortress and ten thousand orcs is not even the most emotionally devastating part of the film.",
+       "synopsis": "Frodo Baggins and the other members of the Fellowship continue on their sacred quest to destroy the One Ring--but on separate paths. Their destinies lie at two towers--Orthanc Tower in Isengard, where the corrupt wizard Saruman awaits, and Sauron's fortress at Barad-dur, deep within the dark lands of Mordor. Frodo and Sam are trekking to Mordor to destroy the One Ring of Power while Gimli, Legolas and Aragorn search for the orc-captured Merry and Pippin. All along, nefarious wizard Saruman awaits the Fellowship members at the Orthanc Tower in Isengard.",
+       "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy"
+       ],
+       "streaming": [
+        "PRIME/FR",
+        "MAX/FR",
+        "PRIME/BE",
+        "MAX/BE"
+       ]
+      },
+      {
+       "title": "The Return of the King",
+       "year": 2003,
+       "slug": "the-return-of-the-king",
+       "poster": "https://image.tmdb.org/t/p/w500/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg",
+       "whutSummary": "Everything converges. Multiple endings that are all earned. Grown adults cry about a hobbit going home and they are right to do so.",
+       "synopsis": "As armies mass for a final battle that will decide the fate of the world--and powerful, ancient forces of Light and Dark compete to determine the outcome--one member of the Fellowship of the Ring is revealed as the noble heir to the throne of the Kings of Men. Yet, the sole hope for triumph over evil lies with a brave hobbit, Frodo, who, accompanied by his loyal friend Sam and the hideous, wretched Gollum, ventures deep into the very dark heart of Mordor on his seemingly impossible quest to destroy the Ring of Power.​",
+       "genres": [
+        "Action",
+        "Adventure",
+        "Fantasy"
+       ],
+       "streaming": [
+        "PRIME/FR",
+        "MAX/FR",
+        "PRIME/BE",
+        "MAX/BE"
+       ]
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": null,
+     "group": "The Cornetto Trilogy",
+     "members": [
+      {
+       "title": "Shaun of the Dead",
+       "year": 2004,
+       "slug": "shaun-of-the-dead",
+       "poster": "https://image.tmdb.org/t/p/w500/dgXPhzNJH8HFTBjXPB177yNx6RI.jpg",
+       "whutSummary": "A zombie movie that’s funny, then smart, then unexpectedly sincere. Edgar Wright flexes both comedy and craft. Plus the camera work is heavenly, if you want to nerd out about thought out camera shots this is the one.",
+       "synopsis": "Shaun lives a supremely uneventful life, which revolves around his girlfriend, his mother, and, above all, his local pub. This gentle routine is threatened when the dead return to life and make strenuous attempts to snack on ordinary Londoners.",
+       "genres": [
+        "Comedy",
+        "Horror"
+       ],
+       "streaming": [
+        "MUBI/FR",
+        "NETFLIX/BE"
+       ]
+      },
+      {
+       "title": "Hot Fuzz",
+       "year": 2007,
+       "slug": "hot-fuzz",
+       "poster": "https://image.tmdb.org/t/p/w500/zPib4ukTSdXvHP9pxGkFCe34f3y.jpg",
+       "whutSummary": "An overachieving London cop gets transferred to the quietest village in England, which is not quiet. Somehow both a loving tribute to action movies and a better action movie than most action movies. The third act goes completely insane and earns every second of it.",
+       "synopsis": "Former London constable Nicholas Angel finds it difficult to adapt to his new assignment in the sleepy British village of Sandford. Not only does he miss the excitement of the big city, but he also has a well-meaning oaf for a partner. However, when a series of grisly accidents rocks Sandford, Angel smells something rotten in the idyllic village.",
+       "genres": [],
+       "streaming": []
+      },
+      {
+       "title": "The World's End",
+       "year": 2013,
+       "slug": "the-worlds-end",
+       "poster": "https://image.tmdb.org/t/p/w500/kpglnOBYmKn0AkkWDzGxzKHDbds.jpg",
+       "whutSummary": "Five childhood friends reunite to finish a pub crawl they never completed. One of them needs it way more than the others. The sci-fi plot is real but it's not the point - this one is about addiction and nostalgia and refusing to grow up, and it hits harder than you'd expect from a movie about pubs.",
+       "synopsis": "Five friends who reunite in an attempt to top their epic pub crawl from 20 years earlier unwittingly become humankind's only hope for survival.",
+       "genres": [
+        "Comedy",
+        "Sci-Fi"
+       ],
+       "streaming": []
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": null,
+     "group": "The Before Trilogy",
+     "members": [
+      {
+       "title": "Before Sunrise",
+       "year": 1995,
+       "slug": "before-sunrise",
+       "poster": "https://image.tmdb.org/t/p/w500/kf1Jb1c2JAOqjuzA3H4oDM263uB.jpg",
+       "whutSummary": "Two strangers meet on a train, get off in Vienna, and spend one night walking and talking before going their separate ways forever. It sounds simple. It is not simple. You will feel it for days.",
+       "synopsis": "An unexpected meeting on a train leads two travelers to spend an evening wandering through Vienna. As the night unfolds, they share stories and conversations about life and love, exploring new ideas while a quiet intimacy grows between them, knowing it may be their only night together.",
+       "genres": [
+        "Drama",
+        "Romance"
+       ],
+       "streaming": [
+        "PRIME/BE"
+       ]
+      },
+      {
+       "title": "Before Sunset",
+       "year": 2004,
+       "slug": "before-sunset",
+       "poster": "https://image.tmdb.org/t/p/w500/4sW5XH9ZfYXpvFzev00S1IGAEbg.jpg",
+       "whutSummary": "Nine years later. He wrote a book about that night. She shows up at his reading in Paris. He has a life. She has a life. Neither life is the one they wanted. Someone is about to make a decision they probably shouldn't and you're going to root for them anyway.",
+       "synopsis": "Nine years later, Jesse travels across Europe giving readings from a book he wrote about the night he spent in Vienna with Celine. After his reading in Paris, Celine finds him, and they spend part of the day together before Jesse has to again leave for a flight. They are both in relationships now, and Jesse has a son, but as their strong feelings for each other start to return, both confess a longing for more.",
+       "genres": [
+        "Drama",
+        "Romance"
+       ],
+       "streaming": []
+      },
+      {
+       "title": "Before Midnight",
+       "year": 2013,
+       "slug": "before-midnight",
+       "poster": "https://image.tmdb.org/t/p/w500/qbGKJmNUroDz75kh5Oafoall89e.jpg",
+       "whutSummary": "They're together now. It's real, it's lived-in, and it's hard. This is not the romance film. This is what comes after the romance film — a long argument in a hotel room that will make you deeply uncomfortable because it's too accurate. Still worth it.",
+       "synopsis": "It has been nine years since we last met Jesse and Celine, the French-American couple who once met on a train in Vienna. They now live in Paris with twin daughters but have spent a summer in Greece at the invitation of an author colleague of Jesse's. When the vacation is over and Jesse must send his teenage son off to the States, he begins to question his life decisions, and his relationship with Celine is at risk.",
+       "genres": [
+        "Drama",
+        "Romance"
+       ],
+       "streaming": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "No Baggage Just Feelings",
+   "slug": "no-baggage-just-feelings",
+   "type": "MOVIES",
+   "description": "Rom coms have a problem. Not the falling in love part, that's fine. The problem is the detour. You know the one. One half of the couple is already with someone, meets someone else, spends 90 minutes emotionally checked out while the audience is supposed to root for them. And somehow by the end, the original partner is the villain for not being perfect enough.\r\n\r\nI like romance. I don't like being asked to celebrate someone stringing two people along and calling it a love story.\r\n\r\nThe movies in this category skipped that whole arc. The obstacle isn't a partner standing in the way. It's time, fear, circumstance, ego, or just the terrifying fact that feelings are complicated. That's more than enough. It always was.\r\n\r\nThese are rom coms where the drama is real, nobody gets cheated on, and the love actually means something when it lands.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Quietly phylosophical",
+     "title": "About Time",
+     "year": 2013,
+     "slug": "about-time",
+     "poster": "https://image.tmdb.org/t/p/w500/ls6zswrOZVhCXQBh96DlbnLBajM.jpg",
+     "whutSummary": "A man who can relive any moment slowly figures out that the whole point is to stop needing to. Romantic, warm, and quietly one of the most useful movies ever made about how to actually live.",
+     "synopsis": "The night after another unsatisfactory New Year's party, Tim's father tells his son that the men in his family have always had the ability to travel through time. They can't change history, but they can change what happens and has happened in their own lives. Thus begins the start of a lesson in learning to appreciate life itself as it is, as it comes, and most importantly, the people living alongside us.",
+     "genres": [
+      "Drama",
+      "Romance",
+      "Feel-good"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 2,
+     "angle": "Slowburn classic",
+     "title": "When Harry Met Sally",
+     "year": 1989,
+     "slug": "when-harry-met-sally",
+     "poster": "https://image.tmdb.org/t/p/w500/rFOiFUhTMtDetqCGClC9PIgnC1P.jpg",
+     "whutSummary": "Two people spend twelve years being wrong about each other. The dialogue is so good you almost don't notice it's basically a feature-length argument.",
+     "synopsis": "Sex always gets in the way of friendships between men and women. At least, that's what Harry Burns believes. So when Harry meets Sally Albright and a deep friendship blossoms between them, Harry's determined not to let his attraction to Sally destroy it. But when a night of weakness ends in a morning of panic, can the pair avoid succumbing to Harry's fears by remaining friends and admitting they just might be the perfect match for each other?",
+     "genres": [
+      "Comedy",
+      "Romance"
+     ],
+     "streaming": [
+      "PRIME/FR",
+      "MUBI/FR",
+      "PRIME/BE"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Unhinged wildcard",
+     "title": "Me, Myself & Irene",
+     "year": 2000,
+     "slug": "me-myself-irene",
+     "poster": "https://image.tmdb.org/t/p/w500/rvRrcbLbpn7UJGRH1JupgHOeJFq.jpg",
+     "whutSummary": "Jim Carrey plays a man whose repressed rage has developed its own personality and its own dating strategy. Absolutely unhinged from start to finish.",
+     "synopsis": "Rhode Island State Trooper Charlie Baileygates has a multiple personality disorder. One personality is crazy and aggressive, while the other is more friendly and laid back. Both of these personalities fall in love with the same woman named Irene after Charlie loses his medication.",
+     "genres": [
+      "Comedy",
+      "Romance"
+     ],
+     "streaming": []
+    }
+   ]
+  },
+  {
+   "title": "Deliciously good",
+   "slug": "deliciously-good",
+   "type": "MOVIES",
+   "description": "Look, some movies just make you hungry. You're sitting there watching someone assemble the perfect bowl of ramen or grill a Cuban sandwich at 11pm and suddenly you hate yourself for not having planned better. So here's the idea: pick one of these, make the food, eat while you watch. A proper eat-along.\r\n\r\nChef is obvious. Tampopo is a commitment but absolutely worth it. And Delicatessen... Actually. Maybe have a light snack for that one.\r\n\r\nThese are three movies where food is the whole point. Not the backdrop, not a metaphor the director is very proud of. The actual point. One is warm and funny. One is obsessive and strange. And one is a French post-apocalyptic black comedy about a butcher who is very good at keeping his tenants fed.\r\n\r\nBon appétit.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Cult obsession",
+     "title": "Tampopo",
+     "year": 1985,
+     "slug": "tampopo",
+     "poster": "https://image.tmdb.org/t/p/w500/ArYdSuX3zY9fMsE4LqmBl7xJq5R.jpg",
+     "whutSummary": "A woman decides her ramen is not good enough and refuses to accept that. An entire team of strangers shows up to help her fix it, because that's apparently what happens when you care about something enough. Absurd, warm, and weirdly erotic in places. You will leave hungry.",
+     "synopsis": "In this humorous paean to the joys of food, a pair of truck drivers happen onto a decrepit roadside shop selling ramen noodles. The widowed owner, Tampopo, begs them to help her turn her establishment into a paragon of the \"art of noodle-soup making\". Interspersed are satirical vignettes about the importance of food to different aspects of human life.",
+     "genres": [
+      "Comedy",
+      "Drama"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 2,
+     "angle": "Feel-good redemption",
+     "title": "Chef",
+     "year": 2014,
+     "slug": "chef",
+     "poster": "https://image.tmdb.org/t/p/w500/hyp8EXDmO4dSC8V6Q5jU7gD1kcg.jpg",
+     "whutSummary": "A burned-out chef loses everything, buys a food truck, and drives across America with his only remaining friend and the son he'd been too absent to actually know. Turns out the kid is great, whoops. Jon Favreau wrote, directed, starred, and somehow wrote himself a sensual thing with Scarlett Johansson AND a marriage to Sofia Vergara. No notes. MY MAN!!!",
+     "synopsis": "When Chef Carl Casper suddenly quits his job at a prominent Los Angeles restaurant after refusing to compromise his creative integrity for its controlling owner, he is left to figure out what's next. Finding himself in Miami, he teams up with his ex-wife, his friend and his son to launch a food truck. Taking to the road, Chef Carl goes back to his roots to reignite his passion for the kitchen -- and zest for life and love.",
+     "genres": [
+      "Comedy",
+      "Drama",
+      "Feel-good"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "NETFLIX/BE"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Dark comedy wildcard",
+     "title": "Delicatessen",
+     "year": 1991,
+     "slug": "delicatessen",
+     "poster": "https://image.tmdb.org/t/p/w500/gNtOgQHxE5B8e08zuNRAdDpmK5Z.jpg",
+     "whutSummary": "A clown takes a job as a handyman in an apartment building. The landlord is the butcher. The tenants eat well. The clown does not read the room. Jeunet's debut is beautiful, insane, and has no business being this funny about cannibalism.",
+     "synopsis": "In a post-apocalyptic world, the residents of an apartment above the butcher shop receive an occasional delicacy of meat, something that is in low supply. A young man new in town falls in love with the butcher's daughter, which causes conflicts in her family, who need the young man for other business-related purposes.",
+     "genres": [
+      "Comedy",
+      "Fantasy",
+      "Horror"
+     ],
+     "streaming": [
+      "MUBI/FR",
+      "MUBI/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fuck Romance, All Hail Bromance",
+   "slug": "fuck-romance-all-hail-bromance",
+   "type": "MOVIES",
+   "description": "Are you sick of every single movie trying to push a love interest into the plot because they fail to make their film interesting without it?\r\n\r\nNot because love is bad. Love is cool. Romance can be great. But it’s become the default shortcut, the easy solution when a movie doesn’t trust its story to stand on its own. Action, comedy, drama… somehow it all bends until it fits a couple by the end.\r\n\r\nMe? I like friendship. Friendship is cool too. Movies about people who stick around, grow together, and matter to each other without everything turning into a romance.\r\nAnd if that sounds refreshing, you’re in the right place.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Beautiful and gives the sniffles",
+     "title": "Our friend",
+     "year": 2019,
+     "slug": "our-friend",
+     "poster": "https://image.tmdb.org/t/p/w500/vg9C5LttsKBqoLuqeQvOXaeBGiD.jpg",
+     "whutSummary": "They say you see who your real friends are in the hard moments not the good ones. Fck me that is a friend! this movie is gonna make you cry your heart out. In it a woman gets a terminal cancer diagnosis. Heer husband, etween taking care of her and their two daughters gets overwhelmed. Their friend Dave steps up in the best of ways putting his entire life on hold to help the couple through the toughest of times. Knowing this is based on a true story makes me hope I am at least half the friend he is to the people I love.... at least two boxes of tissues required to watch this but DAMN is it a good movie!",
+     "synopsis": "After learning that his terminally ill wife has six months to live, a man welcomes the support of his best friend who moves into their home to help out.",
+     "genres": [
+      "Drama"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 2,
+     "angle": "A fun slice of life",
+     "title": "A Man Called Otto",
+     "year": 2022,
+     "slug": "a-man-called-otto",
+     "poster": "https://image.tmdb.org/t/p/w500/130H1gap9lFfiTF9iDrqNIkFvC9.jpg",
+     "whutSummary": "Grumpy man tries to be left alone but keeps accidentally becoming a decent human. The neighborhood refuses to let him self-destruct in peace.",
+     "synopsis": "When a lively young family moves in next door, grumpy widower Otto Anderson meets his match in a quick-witted, pregnant woman named Marisol, leading to an unlikely friendship that turns his world upside down.",
+     "genres": [
+      "Comedy",
+      "Drama"
+     ],
+     "streaming": [
+      "NETFLIX/FR"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Action packed",
+     "title": "Tag",
+     "year": 2018,
+     "slug": "tag",
+     "poster": "https://image.tmdb.org/t/p/w500/eXXpuW2xaq5Aen9N5prFlARVIvr.jpg",
+     "whutSummary": "Friendship so committed it turns into cardio and mild property damage.\r\nRidiculous, energetic, and surprisingly sincere.",
+     "synopsis": "For one month every year, five highly competitive friends hit the ground running in a no-holds-barred game of tag they’ve been playing since the first grade. This year, the game coincides with the wedding of their only undefeated player, which should finally make him an easy target. But he knows they’re coming...and he’s ready.",
+     "genres": [
+      "Action",
+      "Comedy",
+      "Buddy movie"
+     ],
+     "streaming": [
+      "PRIME/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The sports you never hear about",
+   "slug": "the-sports-you-never-hear-about",
+   "type": "MOVIES",
+   "description": "Some sports are relatively rare.\r\nNot because they don’t exist, but because nobody ever talks about them.\r\n\r\nThis category isn’t about football, basketball, or anything you already know the rules of by accident. It’s about movies that throw you into a sport you’ve barely heard of (or never considered interesting) and somehow make you care anyway.\r\n\r\nYou don’t watch these movies because you love the sport.\r\nYou watch them because the movie does the hard work for you: explaining the rules, the culture, the obsession, and why it matters to the people involved.\r\n\r\nBy the end, you’re emotionally invested in something you didn’t even know existed two hours ago.\r\nAnd honestly, that’s kind of the point.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Underdog Comedy",
+     "title": "Rasta Rockets (Cool Runnings)",
+     "year": 1993,
+     "slug": "rasta-rockets-cool-runnings",
+     "poster": "https://image.tmdb.org/t/p/w500/6fXuGEb7EqGmAeUodxm7l5ELPZ.jpg",
+     "whutSummary": "Jamaican bobsleigh team decides gravity is optional. You come for the laughs, you stay for the surprisingly real heart.",
+     "synopsis": "When a Jamaican sprinter is disqualified from the Olympic Games, he enlists the help of a dishonored coach to start the first Jamaican bobsled team.",
+     "genres": [
+      "Comedy"
+     ],
+     "streaming": [
+      "DISNEY/FR",
+      "DISNEY/BE"
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": "Sports Anti-Myth",
+     "title": "I, Tonya",
+     "year": 2017,
+     "slug": "i-tonya",
+     "poster": "https://image.tmdb.org/t/p/w500/6gNXwSHxaksR1PjVZRqNapmkgj3.jpg",
+     "whutSummary": "Figure skating meets chaos. Darkly funny, brutally human, and allergic to polite biopic storytelling.",
+     "synopsis": "Competitive ice skater Tonya Harding rises amongst the ranks at the U.S. Figure Skating Championships, but her future in the sport is thrown into doubt when her ex-husband intervenes.",
+     "genres": [
+      "Comedy",
+      "Drama"
+     ],
+     "streaming": [
+      "MAX/FR"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Friendship Sports Comedy",
+     "title": "Racewalkers",
+     "year": 2025,
+     "slug": "racewalkers",
+     "poster": "https://image.tmdb.org/t/p/w500/pIjr6zMhT7k7NHa06rYTSgyc6C2.jpg",
+     "whutSummary": "Racewalking sounds ridiculous until two guys take it deadly seriously. An overlooked coach and a washed-up athlete bond over a sport nobody respects, and somehow turn it into a matter of pride. You start by laughing at the sport. You end up respecting the effort.",
+     "synopsis": "Will could never compete in the sport he’s always loved: racewalking. While struggling to find respect as a coach, Will’s fortunes change when he spots a burnout pitcher with the most impeccable racewalking stride he’s ever seen. Together, Will and Matt team up, face the challenges of a sport that doesn’t want them, and to try to take down the best walker in the country.",
+     "genres": [
+      "Comedy",
+      "Buddy movie"
+     ],
+     "streaming": []
+    }
+   ]
+  },
+  {
+   "title": "Getting Hallmarked for Christmas",
+   "slug": "getting-hallmarked-for-christmas",
+   "type": "MOVIES",
+   "description": "We all know the plot already.\r\nSnow. A small town that somehow exists only for Christmas. A career woman who hates Christmas (for no reason) but still has a fiancé waiting uselessly in the big city. A divorced or widowed man whose entire personality is “owns a flannel shirt and cuts down Christmas trees.”\r\n\r\nHe is, of course, the town’s hot stuff. He can’t date. He’s too busy being a dad. His daughter will absolutely play matchmaker. This is not subtle. Hot chocolate will be consumed. Christmas cookies will solve a municipal crisis. The town will be saved. Love will occur exactly on schedule.\r\n\r\nNothing bad will happen. Nothing surprising will happen. If your brain is tired and your expectations are on the floor, this is the warm beige blanket you’re looking for.\r\nThat said, in this selection, I deliberately picked movies that add a small twist to the overused Hallmark formula. Nothing revolutionary - still good old feel-good Christmas comfort - but with that tiny extra something. The smidge of nutmeg in your usual cinnamon hot chocolate.\r\n\r\nWatch these when you want vibes, not stakes. Hot chocolate, not plot.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Time Loop",
+     "title": "12 Dates of Christmas",
+     "year": 2011,
+     "slug": "12-dates-of-christmas",
+     "poster": "https://image.tmdb.org/t/p/w500/26X4Lldt6bwLnrX6kkLfUZTLojw.jpg",
+     "whutSummary": "A Hallmark-style Christmas rom-com with a Groundhog Day problem. Same parties, same conversations, same mistakes until repetition forces growth. It keeps the cozy Christmas vibes but adds a clever time-loop twist that makes the romance feel earned instead of automatic.",
+     "synopsis": "In an attempt to win back her ex-boyfriend Jack on Christmas Eve, Kate ends up ruining her blind date with Miles, a handsome guy she's been set up with. In a strange twist of fate, Kate is magically given the chance to re-live Christmas Eve twelve times!",
+     "genres": [
+      "Romance",
+      "Feel-good",
+      "Christmas"
+     ],
+     "streaming": [
+      "DISNEY/FR",
+      "DISNEY/BE"
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": "Secret Town",
+     "title": "Christmas Under Wraps",
+     "year": 2014,
+     "slug": "christmas-under-wraps",
+     "poster": "https://image.tmdb.org/t/p/w500/r2tadWhvP5oyRma1aYrVtAIQMe9.jpg",
+     "whutSummary": "Peak Hallmark setup, but with a quiet twist: the town doesn’t need saving, it already works. Snow, isolation, and Christmas rituals do most of the emotional work. The romance is predictable, but the focus stays on discovering a place that quietly knows exactly what it is.",
+     "synopsis": "When a driven doctor doesn't get the prestigious position she planned for, she unexpectedly finds herself moving to a remote Alaskan town. While she meets the locals and even starts a new romance, she has to learn to let the life she planned for give way to a love she never could have imagined, and finds this festive small town is hiding one big holiday secret.",
+     "genres": [
+      "Mystery",
+      "Romance",
+      "Christmas"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 3,
+     "angle": "Amnesia Reset",
+     "title": "Falling for Christmas",
+     "year": 2022,
+     "slug": "falling-for-christmas",
+     "poster": "https://image.tmdb.org/t/p/w500/zgtkXLJagDMlW4iXTCojL5guDeu.jpg",
+     "whutSummary": "Classic Hallmark structure with a clean twist: the city girl doesn’t flee the city instead she forgets it. Snow, a struggling inn, a town worth saving, and Christmas doing its thing. It’s predictable, cozy, and knowingly sentimental, but the amnesia gimmick keeps it light, playful, and just different enough to stay enjoyable.",
+     "synopsis": "An engaged, spoiled hotel heiress finds herself in the care of a handsome, blue-collar lodge owner and his precocious daughter after getting amnesia in a skiing accident.",
+     "genres": [
+      "Romance",
+      "Feel-good",
+      "Christmas"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "NETFLIX/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Time Does Weird Things",
+   "slug": "time-does-weird-things",
+   "type": "MOVIES",
+   "description": "Not time travel. Not time loops. Just… time behaving like it’s drunk.\n\nThese movies treat time as mood, metaphor, or emotional weapon. You’ll understand the feeling even when you don’t understand the math.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Slice of life",
+     "title": "The Curious Case of Benjamin Button",
+     "year": 2008,
+     "slug": "benjamin-button",
+     "poster": "https://image.tmdb.org/t/p/w500/26wEWZYt6yJkwRVkjcbwJEFh9IS.jpg",
+     "whutSummary": "A man ages backwards, and the movie quietly asks what ‘a life’ even means when time refuses to cooperate.",
+     "synopsis": "Born under unusual circumstances, Benjamin Button springs into being as an elderly man in a New Orleans nursing home and ages in reverse. Twelve years after his birth, he meets Daisy, a child who flits in and out of his life as she grows up to be a dancer. Though he has all sorts of unusual adventures over the course of his life, it is his relationship with Daisy, and the hope that they will come together at the right time, that drives Benjamin forward.",
+     "genres": [
+      "Drama",
+      "Fantasy",
+      "Romance"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "MAX/FR",
+      "PRIME/BE",
+      "MAX/BE"
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": "Romance",
+     "title": "The Lake House",
+     "year": 2006,
+     "slug": "the-lake-house",
+     "poster": "https://image.tmdb.org/t/p/w500/tHpc1118dYWLnHZleGhwZxRbpae.jpg",
+     "whutSummary": "Two people fall in love through a mailbox that refuses linear time. It’s romantic sci-fi, but gentle and strangely calming.",
+     "synopsis": "When architect Alex Wyler moves into an unusual glass house on stilts over a lake, he discovers a note from the previous tenant in the mailbox--but no one's lived in the house for years. He replies and soon discovers that he's corresponding with a doctor named Kate Forster. Their correspondence, only through the 'magical' mailbox, turns romantic and their paths cross in unexpected ways, but when they try to truly connect, danger looms. They must try to unravel the mystery behind their extraordinary romance before it's too late.",
+     "genres": [
+      "Drama",
+      "Fantasy",
+      "Romance"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "NETFLIX/BE"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Action",
+     "title": "Tenet",
+     "year": 2020,
+     "slug": "tenet",
+     "poster": "https://image.tmdb.org/t/p/w500/aCIFMriQh8rvhxpN1IWGgvH0Tlg.jpg",
+     "whutSummary": "Time inversion spy action where the soundtrack is a panic attack and the plot is a puzzle box. Don’t try to ‘get it’. Let it happen.",
+     "synopsis": "Armed with only one word - Tenet - and fighting for the survival of the entire world, the Protagonist journeys through a twilight world of international espionage on a mission that will unfold in something beyond real time.",
+     "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "PRIME/FR",
+      "MAX/FR",
+      "PRIME/BE",
+      "MAX/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Jim FUCKING Carrey Category",
+   "slug": "the-jim-fucking-carrey-category",
+   "type": "MOVIES",
+   "description": "Some actors act. Jim Carrey commits crimes against subtlety.\r\n\r\nThis category is for when you want elastic-face chaos, emotional whiplash, and jokes that should not work but do.\r\n\r\nHe is so good I can't choose \"only 3 movies\". He is the main reason for the presence of \"Honorable Mentions\" on this website. \r\n\r\nHe is a genre. Deal with it.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Heart sent on a rollercoaster",
+     "title": "Eternal Sunshine of the Spotless Mind",
+     "year": 2004,
+     "slug": "eternal-sunshine-of-the-spotless-mind",
+     "poster": "https://image.tmdb.org/t/p/w500/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg",
+     "whutSummary": "You ever wished to forget your ex even existed... Breakup movie where the solution is deleting the relationship from your brain. Spoiler: the brain keeps receipts.",
+     "synopsis": "Joel Barish, heartbroken that his girlfriend underwent a procedure to erase him from her memory, decides to do the same. However, as he watches his memories of her fade away, he realises that he still loves her, and may be too late to correct his mistake.",
+     "genres": [
+      "Drama",
+      "Romance",
+      "Sci-Fi"
+     ],
+     "streaming": [
+      "MAX/FR",
+      "MAX/BE"
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": "Carrey Facial humour",
+     "title": "The Mask",
+     "year": 1994,
+     "slug": "the-mask",
+     "poster": "https://image.tmdb.org/t/p/w500/jPC2eYub74zwf2tPGVtzSlBW6Oy.jpg",
+     "whutSummary": "A magical mask turns a shy guy into a cartoon tornado. The physics are illegal and that’s why it works.",
+     "synopsis": "Stanley Ipkiss, an insecure banker who has lost his zest for life stumbles upon an ancient mask, that turns him into a confident suave cartoon-like character who upsets his ordinary life.",
+     "genres": [
+      "Comedy",
+      "Crime",
+      "Fantasy"
+     ],
+     "streaming": [
+      "MAX/FR",
+      "PRIME/BE",
+      "MAX/BE"
+     ]
+    },
+    {
+     "rank": 3,
+     "angle": "Only a christmas masterpiece",
+     "title": "How the Grinch Stole Christmas",
+     "year": 2000,
+     "slug": "how-the-grinch-stole-christmas",
+     "poster": "https://image.tmdb.org/t/p/w500/1WZbbPApEivA421gCOluuzMMKCk.jpg",
+     "whutSummary": "Green hater tries to cancel Christmas, learns feelings exist. Jim Carrey’s face does things no face should do.",
+     "synopsis": "The Grinch decides to rob Whoville of Christmas - but a dash of kindness from little Cindy Lou Who and her family may be enough to melt his heart...",
+     "genres": [
+      "Comedy",
+      "Fantasy",
+      "Christmas"
+     ],
+     "streaming": [
+      "NETFLIX/FR",
+      "NETFLIX/BE",
+      "DISNEY/BE"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Movies with a fuck ton of songs but is NOT a musical",
+   "slug": "movies-with-a-fuck-ton-of-songs-but-is-not-a-musical",
+   "type": "MOVIES",
+   "description": "Musicals are when characters sing to advance the story.\r\n\r\nThis is not that.\r\n\r\nThis is music everywhere because the world is loud: rehearsals, performances, dance floors, stages, garages. You’ll leave with songs stuck in your head without ever watching a “musical number”.",
+   "picks": [
+    {
+     "rank": 1,
+     "angle": "Power of dancing",
+     "title": "Footloose",
+     "year": 1984,
+     "slug": "footloose",
+     "poster": "https://image.tmdb.org/t/p/w500/9JEDjBCXCx3eKTSkXwispf0UN3O.jpg",
+     "whutSummary": "Dance as rebellion. Small-town pressure. Pure 80s energy. Nobody sings to advance the plot. They just move.",
+     "synopsis": "When teenager Ren and his family move from big-city Chicago to a small town in the West, he's in for a real case of culture shock after discovering he's living in a place where music and dancing are illegal.",
+     "genres": [
+      "Drama"
+     ],
+     "streaming": [
+      "PARAMOUNT/FR"
+     ]
+    },
+    {
+     "rank": 2,
+     "angle": "Slim shady",
+     "title": "8 Mile",
+     "year": 2002,
+     "slug": "8-mile",
+     "poster": "https://image.tmdb.org/t/p/w500/7BmQj8qE1FLuLTf7Xjf9sdIHzoa.jpg",
+     "whutSummary": "Music as survival. Rap battles as identity. Raw, grounded, and surprisingly tight.",
+     "synopsis": "For Jimmy Smith, Jr., life is a daily fight just to keep hope alive. Feeding his dreams in Detroit's vibrant music scene, Jimmy wages an extraordinary personal struggle to find his own voice - and earn a place in a world where rhymes rule, legends are born and every moment… is another chance.",
+     "genres": [
+      "Drama"
+     ],
+     "streaming": []
+    },
+    {
+     "rank": 3,
+     "angle": "Rock and roll",
+     "title": "School of Rock",
+     "year": 2003,
+     "slug": "school-of-rock",
+     "poster": "https://image.tmdb.org/t/p/w500/zXLXaepIBvFVLU25DH3wv4IPSbe.jpg",
+     "whutSummary": "Jack Black weaponizes rock music to teach kids confidence. It’s loud, joyful, and weirdly wholesome.",
+     "synopsis": "Fired from his band and hard up for cash, guitarist and vocalist Dewey Finn finagles his way into a job as a fifth-grade substitute teacher at a private school, where he secretly begins teaching his straight-A students the finer points of rock 'n' roll and the power of sticking it to the man. But as the school’s stern principal closes in and the Battle of the Bands looms, Dewey risks everything to prove that rock 'n' roll can change lives.",
+     "genres": [
+      "Comedy"
+     ],
+     "streaming": [
+      "PARAMOUNT/FR"
+     ]
+    }
+   ]
+  }
+ ],
+ "movie": {
+  "title": "A Man Called Otto",
+  "year": 2022,
+  "slug": "a-man-called-otto",
+  "poster": "https://image.tmdb.org/t/p/w500/130H1gap9lFfiTF9iDrqNIkFvC9.jpg",
+  "whutSummary": "Grumpy man tries to be left alone but keeps accidentally becoming a decent human. The neighborhood refuses to let him self-destruct in peace.",
+  "synopsis": "When a lively young family moves in next door, grumpy widower Otto Anderson meets his match in a quick-witted, pregnant woman named Marisol, leading to an unlikely friendship that turns his world upside down.",
+  "genres": [
+   "Comedy",
+   "Drama"
+  ],
+  "streaming": [
+   "NETFLIX/FR"
+  ],
+  "featuredIn": [
+   {
+    "rank": 3,
+    "angle": null,
+    "category": "Watch Me When Humanity Seems Hopeless"
+   },
+   {
+    "rank": 2,
+    "angle": "A fun slice of life",
+    "category": "Fuck Romance, All Hail Bromance"
+   }
+  ]
+ }
+}

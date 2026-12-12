@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Full War in Three Movies - WhutMovie (mock-up)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  main { padding-bottom: var(--s7); }
+  .crumb { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s4); font-size: 14px; }
+  .intro { padding: var(--s3) 0 var(--s6); }
+  .intro .eyebrow { display: block; margin: var(--s3) 0 var(--s4); }
+  .intro .h1 { margin: 0 0 var(--s5); max-width: 14ch; }
+  .intro .lead { margin: 0; }
+
+  .note { position: relative; transform: rotate(-.6deg); margin: var(--s4) 0; }
+  .note.r { transform: rotate(.5deg); margin-left: auto; }
+
+  /* Spotlight (#1) */
+  .picks-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .spot { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: var(--s6); padding: var(--s6); background: linear-gradient(135deg, var(--booth-2), var(--booth)); border: 1px solid var(--rule); border-top: 3px solid var(--marquee); border-radius: var(--r-poster); }
+  .spot .rank-numeral { font-size: clamp(6rem, 4rem + 9vw, 11rem); display: block; margin: 0 0 var(--s3) -4px; }
+  .spot .tag { display: block; margin-bottom: var(--s2); color: var(--marquee); }
+  .angle { font-family: var(--font-display); font-style: italic; font-size: 1.5rem; line-height: 1.2; margin: 0 0 var(--s4); }
+  .spot p { margin: 0 0 var(--s4); max-width: 60ch; }
+  .spot-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s5); }
+  .btn-marquee { background: var(--marquee); color: var(--ink); }
+  .btn-marquee:hover { background: #f0c164; }
+
+  .where { margin-top: var(--s5); }
+  .where h3 { font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 var(--s2); color: var(--muted); }
+  .stub .where h3 { color: #5b554d; }
+  .where .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+  .where .region { font-size: 13px; color: var(--muted); }
+  .fallback { margin: 0; font-size: 14px; }
+  .fallback em { font-family: var(--font-display); }
+  .stub .link { color: #8f1329; }
+  .stub .platform { color: var(--ink); border-color: #8a8173; }
+
+  /* Ticket stubs (#2, #3) */
+  .stubs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--s5); }
+  .stub { display: grid; grid-template-columns: 120px 1fr; gap: var(--s4); padding: var(--s5) var(--s6); }
+  .stub .poster { box-shadow: 0 8px 18px -10px rgb(0 0 0 / .6); }
+  .stub .rank-numeral { font-size: 4.5rem; display: block; color: var(--ink); margin: 0 0 var(--s2); }
+  .stub .angle { font-size: 1.2rem; margin-bottom: var(--s3); }
+  .stub p { margin: 0 0 var(--s3); font-size: 15px; line-height: 1.55; }
+  .stub .perf { grid-column: 1 / -1; border-top: 2px dashed #b9ad98; margin: var(--s2) 0 0; }
+  .stub .stub-foot { grid-column: 1 / -1; }
+
+  /* Compare */
+  .compare { margin-top: var(--s8); }
+  .compare h2 { margin: 0 0 var(--s2); }
+  table { width: 100%; border-collapse: collapse; margin-top: var(--s5); }
+  caption { text-align: left; }
+  th, td { text-align: left; padding: var(--s4) var(--s4) var(--s4) 0; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 15px; }
+  thead th { font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--rule-strong); }
+  tbody th { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
+  tbody th .n { display: inline-block; min-width: 2ch; font-style: italic; color: var(--muted); }
+  tbody tr:first-child th .n { color: var(--marquee); }
+  td.angle-c { font-family: var(--font-display); font-style: italic; }
+  .est { font-size: 13px; color: var(--muted); }
+  .table-note { margin: var(--s3) 0 0; font-size: 13px; color: var(--muted); }
+
+  /* Long version */
+  .long { margin-top: var(--s8); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .long summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; cursor: pointer; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; list-style: none; }
+  .long summary::-webkit-details-marker { display: none; }
+  .long summary::after { content: "+ Read it"; font: 600 14px var(--font-body); color: var(--bordeaux-lit); }
+  .long[open] summary::after { content: "- Close"; }
+  .long .col { max-width: 62ch; padding: var(--s3) 0 var(--s6); font-size: 1.0625rem; line-height: 1.75; }
+  .long .col p { margin: 0 0 var(--s4); }
+
+  .menu-open .nav { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--booth); padding: var(--s3) var(--s5) var(--s5); border-bottom: 1px solid var(--rule); gap: 0; }
+  .menu-open .nav a { min-height: 44px; display: flex; align-items: center; }
+
+  @media (max-width: 900px) {
+    .spot { grid-template-columns: 1fr; padding: var(--s5); }
+    .spot .poster { max-width: 240px; }
+    .stubs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 var(--s4); }
+    .stub { grid-template-columns: 96px 1fr; padding: var(--s5) var(--s6); }
+    .intro { padding-bottom: var(--s5); }
+    .spot { display: grid; grid-template-columns: 120px 1fr; gap: var(--s4); }
+    .spot .poster { max-width: none; }
+    .spot .spot-body { display: contents; }
+    .spot .rank-numeral { font-size: 6rem; }
+    .spot .spot-rest { grid-column: 1 / -1; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { border-bottom: 1px solid var(--rule-strong); padding: var(--s4) 0; }
+    th, td { border: 0; padding: var(--s1) 0; }
+    td[data-label]::before { content: attr(data-label) ": "; font: 600 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .notes-toggle { bottom: var(--s3); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap">
+    <a class="logo" href="home.html">Whut<span>Movie</span></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="categories.html" aria-current="page">Categories</a>
+      <a href="movies.html">Movies</a>
+      <a href="#about">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false" onclick="var h=document.querySelector('.site-header');var o=h.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)">&#9776;</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <a class="crumb link" href="categories.html">&larr; All categories</a>
+
+    <header class="intro">
+      <span class="eyebrow">Mood &middot; 3 picks</span>
+      <h1 class="display h1">A Full War in Three Movies</h1>
+      <p class="lead">War movies usually give you one thing. The heroics. The strategy. Maybe the tragedy if the director was feeling ambitious. You watch it, you feel something, and you walk away thinking you understand what happened.</p>
+      <aside class="note" style="margin-top:var(--s5)"><b>Issue #3.</b> Today four paragraphs and 18 genre chips sit above the films (about 2.5 mobile screens). Now: title, first paragraph only, then the picks. The genre filter is gone from this page: on a 3-film page it could only hide picks. The rest of the pitch moves to "The long version" below.</aside>
+    </header>
+
+    <section aria-labelledby="picks-h">
+      <h2 class="picks-h" id="picks-h">The three picks, ranked</h2>
+
+      <article class="spot" aria-labelledby="t1">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/fnOMP6mjmOmZwmlC1n0K7ivrzt1.jpg" width="500" height="750" alt="Poster of Hacksaw Ridge"></div>
+        <div class="spot-body">
+          <div>
+            <span class="rank-numeral rank-1" aria-hidden="true">1</span>
+          </div>
+          <div class="spot-rest">
+            <span class="eyebrow tag">#1 &middot; The one I'd fight you over</span>
+            <h3 class="display h2" id="t1" style="margin:0 0 var(--s3)">Hacksaw ridge <span class="aside" style="font-size:1.25rem">(2016)</span></h3>
+            <p class="angle">The cost of combat</p>
+            <p>A man who refused to touch a weapon became one of the most important people on one of the most brutal battlefields of World War II. Not despite his pacifism but because of it. Based on a true story, and you feel that weight the entire time. Sometimes the most useful person in the room is the one who decided what they stood for and never moved.</p>
+            <div class="where">
+              <h3>Where to watch &middot; France</h3>
+              <p class="fallback">Not streaming in France right now. Blame licensing, not me. <a class="link" href="https://www.justwatch.com/fr/recherche?q=Hacksaw+Ridge" rel="noopener">Search on JustWatch</a></p>
+            </div>
+            <div class="spot-actions">
+              <a class="btn btn-marquee" href="movie.html">Read my full take on Hacksaw Ridge &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <aside class="note r"><b>Issues #6, #7.</b> #1 gets the whole stage: big poster, gold numeral (gold is reserved for #1, nowhere else), the "fight you over" line. The CTA is the only gold button on the site.</aside>
+
+      <div class="stubs">
+        <article class="stub" aria-labelledby="t2">
+          <div class="poster"><img src="https://image.tmdb.org/t/p/w500/d78c7G8wDVGUTWH95tpuEGiK6IZ.jpg" width="500" height="750" alt="Poster of Indigènes" loading="lazy"></div>
+          <div>
+            <span class="rank-numeral" aria-hidden="true">2</span>
+            <h3 class="display h3" id="t2" style="margin:0 0 var(--s2)">Indigènes <span class="muted" style="font-weight:400">(2006)</span></h3>
+            <p class="angle">The forgotten soldiers</p>
+          </div>
+          <div class="stub-foot">
+            <p>A group of North African soldiers joins the French Army during World War II, fighting through some of the war's most brutal campaigns while facing discrimination from the very country they are risking their lives to defend. Above all, it's a deeply human story about dignity and belonging. <a class="link" href="movie.html">Full take</a></p>
+            <div class="where">
+              <h3>Where to watch &middot; France</h3>
+              <p class="fallback">Not streaming in France right now. Blame licensing, not me. <a class="link" href="https://www.justwatch.com/fr/recherche?q=Indig%C3%A8nes" rel="noopener">Search on JustWatch</a></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="stub" aria-labelledby="t3">
+          <div class="poster"><img src="https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg" width="500" height="750" alt="Poster of Schindler's List" loading="lazy"></div>
+          <div>
+            <span class="rank-numeral" aria-hidden="true">3</span>
+            <h3 class="display h3" id="t3" style="margin:0 0 var(--s2)">Schindler&rsquo;s List <span class="muted" style="font-weight:400">(1993)</span></h3>
+            <p class="angle">The civilians behind the front</p>
+          </div>
+          <div class="stub-foot">
+            <p>A film so heavy it changes the air in the room. Not &lsquo;fun&rsquo;, not &lsquo;easy&rsquo;, but essential if you want your humanity to stay calibrated. <a class="link" href="movie.html">Full take</a></p>
+            <div class="where">
+              <h3>Where to watch &middot; France</h3>
+              <div class="row"><a class="platform" style="--dot:#0b1df5" href="#">Max</a></div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <aside class="note"><b>Issue #6.</b> #2 and #3 are ticket stubs on paper stock: still clearly "picks", clearly below #1. Every pick keeps its angle label, the best decision aid on the site. <b>Issue #2:</b> the where-to-watch block never disappears; no links means an in-voice line plus JustWatch.</aside>
+    </section>
+
+    <section class="compare" aria-labelledby="cmp-h">
+      <h2 class="display h2" id="cmp-h">Compare tonight</h2>
+      <p class="aside" style="margin:0">Three tabs, or one table. I made the table.</p>
+      <table>
+        <caption class="muted" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Year, runtime, angle and streaming in France for the three picks</caption>
+        <thead>
+          <tr><th scope="col">Film</th><th scope="col">Year</th><th scope="col">Runtime</th><th scope="col">Angle</th><th scope="col">Stream in France</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="n">1</span> Hacksaw ridge</th>
+            <td data-label="Year">2016</td>
+            <td data-label="Runtime">2h 19 <span class="est">(illustrative)</span></td>
+            <td class="angle-c" data-label="Angle">The cost of combat</td>
+            <td data-label="Stream in France">Not streaming. <a class="link" href="https://www.justwatch.com/fr/recherche?q=Hacksaw+Ridge" rel="noopener">JustWatch</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="n">2</span> Indigènes</th>
+            <td data-label="Year">2006</td>
+            <td data-label="Runtime">2h 08 <span class="est">(illustrative)</span></td>
+            <td class="angle-c" data-label="Angle">The forgotten soldiers</td>
+            <td data-label="Stream in France">Not streaming. <a class="link" href="https://www.justwatch.com/fr/recherche?q=Indig%C3%A8nes" rel="noopener">JustWatch</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="n">3</span> Schindler&rsquo;s List</th>
+            <td data-label="Year">1993</td>
+            <td data-label="Runtime">3h 15 <span class="est">(illustrative)</span></td>
+            <td class="angle-c" data-label="Angle">The civilians behind the front</td>
+            <td data-label="Stream in France"><a class="platform" style="--dot:#0b1df5" href="#">Max</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-note">Runtimes here are illustrative: the database has no runtime field yet (issue #8). The real feature needs it added via the TMDB sync.</p>
+      <aside class="note"><b>Issue #4.</b> One glance answers "which one fits tonight?": length, angle, and whether I can press play. Today that takes three tabs. On mobile each row becomes a labelled card (no horizontal scroll).</aside>
+    </section>
+
+    <details class="long">
+      <summary>The long version</summary>
+      <div class="col">
+        <p>You don't.</p>
+        <p>World War II wasn't one story. It was thousands of simultaneous ones &mdash; and most of them never made it into the history books, let alone the cinema. The three films in this category don't overlap. They don't repeat each other. Each one opens a door into a part of the war that the other two don't touch.</p>
+        <p>One shows you the men who fought and bled for a country that didn't even consider them citizens. One shows you what combat actually looked like from the inside &mdash; no glory, no clean deaths. One shows you what was happening to ordinary people while the battles were being fought. Watch all three and you'll have seen more of World War II than most history classes ever bothered to cover.</p>
+      </div>
+    </details>
+    <aside class="note r"><b>Issue #3.</b> The rest of the pitch is kept, not cut: a readable 62-character column, one click away.</aside>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><span class="credits">Programme notes by someone with opinions.</span><span>Design mock-up. Not production code.</span></div></footer>
+
+<button class="btn btn-ghost notes-toggle" onclick="document.body.classList.toggle('hide-notes')">Toggle notes</button>
+</body>
+</html>
