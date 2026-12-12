@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact - WhutMovie (mock-up)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  main { padding: var(--s7) 0; }
+  .col { max-width: 560px; margin: 0 auto; }
+  .col .h1 { margin: var(--s3) 0 var(--s4); }
+  form { margin-top: var(--s6); display: grid; gap: var(--s5); }
+  .field label { display: flex; align-items: baseline; gap: var(--s2); font-weight: 600; margin-bottom: var(--s2); }
+  .req { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .req::before { content: "* "; color: var(--text); }
+  .field input, .field textarea { width: 100%; min-height: 44px; padding: var(--s3) var(--s4); background: var(--booth); color: var(--text); border: 1px solid var(--rule-strong); border-radius: var(--r-btn); font: 400 16px/1.5 var(--font-body); }
+  .field textarea { min-height: 150px; resize: vertical; }
+  .field input[aria-invalid="true"] { border: 2px solid var(--error); padding: calc(var(--s3) - 1px) calc(var(--s4) - 1px); }
+  .err { display: flex; gap: var(--s2); align-items: flex-start; margin: var(--s2) 0 0; color: var(--error); font-size: 14px; font-weight: 500; }
+  .err svg { flex: none; margin-top: 2px; }
+  .hint { margin: var(--s2) 0 0; font-size: 13px; color: var(--muted); }
+  .submit { min-height: 44px; width: 100%; justify-content: center; font-size: 16px; }
+  .sent { margin-top: var(--s7); padding: var(--s5); background: var(--booth); border: 1px solid var(--rule); border-left: 3px solid var(--bordeaux-lit); border-radius: var(--r-poster); }
+  .sent .eyebrow { display: block; margin-bottom: var(--s3); }
+  .sent p { margin: 0; }
+  .sent .big { font-family: var(--font-display); font-style: italic; font-size: 1.5rem; }
+  .mini { display: flex; justify-content: center; padding-top: var(--s7); }
+  .mini a { display: inline-block; color: var(--muted); font-family: var(--font-display); font-weight: 800; font-size: 14px; letter-spacing: -0.02em; text-decoration: none; padding: var(--s2); }
+  .note { position: relative; transform: rotate(-.5deg); margin: var(--s4) 0; }
+  .note.r { transform: rotate(.5deg); margin-left: auto; }
+
+  .menu-open .nav { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--booth); padding: var(--s3) var(--s5) var(--s5); border-bottom: 1px solid var(--rule); gap: 0; }
+  .menu-open .nav a { min-height: 44px; display: flex; align-items: center; }
+  @media (max-width: 640px) { .wrap { padding: 0 var(--s4); } .notes-toggle { bottom: var(--s3); } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="home.html">Whut<span>Movie</span></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="categories.html">Categories</a>
+      <a href="movies.html">Movies</a>
+      <a href="#about">About</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false" onclick="var h=document.querySelector('.site-header');var o=h.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)">&#9776;</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="col">
+      <span class="eyebrow">The box office</span>
+      <h1 class="display h1">Say something.</h1>
+      <p class="lead">Disagree with a ranking? Want a mood I haven't covered? Tell me. I read everything, and I will probably argue back.</p>
+
+      <aside class="note"><b>Issue #1 (High).</b> The form currently sends nothing: it waits 1 s, <code>console.log</code>s and shows "Message Sent". Must post to a real endpoint (API route) or fall back to a <code>mailto:</code> until then. Never show "sent" before the server confirms it.</aside>
+
+      <form action="#" method="post" novalidate>
+        <div class="field">
+          <label for="name">Name <span class="req">required</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" aria-required="true" value="Camille">
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="req">required</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" aria-required="true" aria-invalid="true" aria-describedby="email-err" value="camille@example">
+          <p class="err" id="email-err" role="alert">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5 17 16H1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7v4M9 13.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Error: that email looks incomplete. It needs something like name@example.com so I can answer.</span>
+          </p>
+        </div>
+        <div class="field">
+          <label for="message">Message <span class="req">required</span></label>
+          <textarea id="message" name="message" aria-required="true" aria-describedby="msg-hint"></textarea>
+          <p class="hint" id="msg-hint">At least 10 characters. Rants welcome.</p>
+        </div>
+        <button class="btn btn-primary submit" type="submit">Send message</button>
+      </form>
+      <aside class="note r"><b>Issue #14.</b> Visible labels, required = "* required" text (not colour), 3:1 input borders, error in lighter red with an icon and the word "Error", linked via <code>aria-describedby</code>. Submit is 44px.</aside>
+
+      <section class="sent" aria-label="Success state (shown after sending)">
+        <span class="eyebrow">Success state (separate panel, replaces the form)</span>
+        <p class="big" role="status">Sent. I'll read it, probably with popcorn.</p>
+      </section>
+      <aside class="note"><b>Issue #1.</b> Success copy in voice, announced with <code>role="status"</code>. It appears only after a real confirmation.</aside>
+
+      <div class="mini"><a href="#" aria-label="WhutMovie">WM</a></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><span class="credits">Programme notes by someone with opinions.</span><span>Design mock-up. Not production code.</span></div></footer>
+
+<button class="btn btn-ghost notes-toggle" onclick="document.body.classList.toggle('hide-notes')">Toggle notes</button>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 
@@ -86,6 +87,11 @@ export async function GET(request) {
  * Body: { title, slug?, description?, year?, genreSlugs?: string[], picks?: { categorySlug: string, rank?: 1|2|3, honorable?: boolean }[] }
  */
 export async function POST(request) {
+  // Writes are admin-only: this route is outside the /admin middleware.
+  if (!(await getCurrentUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
 

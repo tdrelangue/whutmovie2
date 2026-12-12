@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhutMovie — Movies (mock-up)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mnav { border-top: 1px solid var(--rule); background: var(--booth); padding: var(--s2) var(--s5) var(--s4); }
+.mnav a { display: flex; align-items: center; min-height: 48px; text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--rule); }
+.mnav a[aria-current="page"] { color: var(--bordeaux-lit); font-weight: 700; }
+@media (min-width: 761px) { .mnav { display: none !important; } }
+.notes { display: grid; gap: var(--s3); margin: var(--s5) 0; justify-items: start; }
+
+.page-head { padding: var(--s8) 0 var(--s5); }
+.page-head h1 { margin: var(--s3) 0 var(--s3); }
+
+/* Controls */
+.controls { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--booth); padding: var(--s4) 0; }
+.chips-scroll { position: relative; }
+.chips { display: flex; gap: var(--s2); overflow-x: auto; padding: var(--s1) var(--s6) var(--s2) 0; scroll-snap-type: x proximity; scrollbar-color: var(--rule-strong) transparent; }
+.chips .chip { flex: 0 0 auto; scroll-snap-align: start; font-family: var(--font-body); cursor: pointer; min-height: 40px; padding: 0 var(--s4); white-space: nowrap; }
+.chips .chip:hover { border-color: var(--text); }
+.chips .chip[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; font-weight: 700; }
+@media (min-width: 761px) { .chips .chip { min-height: 36px; } }
+.chips-scroll::after { content: ""; position: absolute; right: 0; top: 0; bottom: 8px; width: 40px; background: linear-gradient(90deg, transparent, var(--booth)); pointer-events: none; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); margin-top: var(--s3); }
+.count { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: #d8d2c9; }
+.sort { display: flex; align-items: center; gap: var(--s2); }
+.sort label { font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sort select { min-height: 44px; background: var(--slate); color: var(--text); border: 1px solid var(--rule-strong); border-radius: var(--r-btn); padding: 0 var(--s4); font: 500 15px var(--font-body); }
+.sort select:focus-visible { outline-offset: 0; }
+
+/* Grid */
+.grid { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; gap: var(--s6) var(--s4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--s5); } }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1120px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.card { position: relative; display: flex; flex-direction: column; gap: var(--s2); }
+.card .poster { transition: transform var(--fast) var(--ease), box-shadow var(--fast); }
+.card:hover .poster { transform: translateY(-4px); box-shadow: 0 1px 0 rgb(255 255 255 / .1) inset, 0 26px 40px -18px #000; }
+.card h2 { margin: var(--s2) 0 0; font-size: 1.0625rem; line-height: 1.2; font-weight: 600; font-family: var(--font-body); letter-spacing: 0; }
+.card h2 a { text-decoration: none; }
+.card h2 a::after { content: ""; position: absolute; inset: 0; }
+.card:hover h2 a { text-decoration: underline; text-underline-offset: 3px; }
+.year { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.rankline { margin: 0; font-size: 13px; line-height: 1.35; color: #d8d2c9; }
+.rankline b { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 1.05rem; margin-right: 4px; }
+.rankline.r1 b { color: var(--marquee); }
+.rankline.r2 b, .rankline.r3 b { color: var(--text); }
+.rankline.none { font-family: var(--font-display); font-style: italic; color: var(--muted); }
+.rankline .sub { display: block; color: var(--muted); font-size: 12px; }
+.dots { list-style: none; margin: var(--s1) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: 12px; color: var(--text); }
+.dots li { display: inline-flex; align-items: center; gap: 6px; }
+.dots li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--muted)); box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
+.dots.off { color: var(--muted); }
+.dots.off li::before { display: none; }
+.poster-fallback { aspect-ratio: 2 / 3; border: 1px solid var(--rule-strong); position: relative; overflow: hidden; }
+.poster-fallback::before { content: "WHUTMOVIE"; position: absolute; top: var(--s3); left: var(--s4); font: 700 10px var(--font-body); letter-spacing: .3em; color: var(--muted); }
+.poster-fallback::after { content: ""; position: absolute; left: var(--s4); right: var(--s4); top: 36px; border-top: 1px solid var(--rule-strong); }
+
+/* Pagination */
+.pager { margin: var(--s8) 0 0; }
+.pager ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.pager a, .pager span.gap { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--rule-strong); border-radius: var(--r-btn); text-decoration: none; font-weight: 600; font-size: 15px; }
+.pager span.gap { border: none; color: var(--muted); }
+.pager a:hover { border-color: var(--text); }
+.pager a[aria-current="page"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.pager a[aria-disabled="true"] { color: var(--muted); border-color: var(--rule); pointer-events: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="home.html">Whut<span>Movie</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="categories.html">Categories</a>
+      <a href="movies.html" aria-current="page">Movies</a>
+      <a href="#about">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu">&#9776;</button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Main (mobile)" hidden>
+    <a href="home.html">Home</a>
+    <a href="categories.html">Categories</a>
+    <a href="movies.html" aria-current="page">Movies</a>
+    <a href="#about">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">The whole collection</p>
+    <h1 class="display h1">Movies</h1>
+    <p class="aside" style="margin:0">Every film I've ranked, and where it landed.</p>
+  </div>
+
+  <section class="controls" aria-label="Filter and sort">
+    <div class="wrap">
+      <div class="chips-scroll">
+        <div class="chips" role="group" aria-label="Filter by genre">
+          <button class="chip" type="button" aria-pressed="true">All</button>
+          <button class="chip" type="button" aria-pressed="false">Action</button>
+          <button class="chip" type="button" aria-pressed="false">Adventure</button>
+          <button class="chip" type="button" aria-pressed="false">Buddy movie</button>
+          <button class="chip" type="button" aria-pressed="false">Christmas</button>
+          <button class="chip" type="button" aria-pressed="false">Comedy</button>
+          <button class="chip" type="button" aria-pressed="false">Crime</button>
+          <button class="chip" type="button" aria-pressed="false">Drama</button>
+          <button class="chip" type="button" aria-pressed="false">Fantasy</button>
+          <button class="chip" type="button" aria-pressed="false">Feel-good</button>
+          <button class="chip" type="button" aria-pressed="false">History</button>
+          <button class="chip" type="button" aria-pressed="false">Horror</button>
+          <button class="chip" type="button" aria-pressed="false">Mystery</button>
+          <button class="chip" type="button" aria-pressed="false">Romance</button>
+          <button class="chip" type="button" aria-pressed="false">Sci-Fi</button>
+          <button class="chip" type="button" aria-pressed="false">Thriller</button>
+          <button class="chip" type="button" aria-pressed="false">War</button>
+        </div>
+      </div>
+      <div class="bar">
+        <p class="count" role="status" aria-live="polite">Showing 1&ndash;20 of 134 films</p>
+        <div class="sort">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option>Recently added</option>
+            <option>Title A&ndash;Z</option>
+            <option>Year, newest first</option>
+            <option>Year, oldest first</option>
+            <option>Ranked #1 first</option>
+          </select>
+        </div>
+      </div>
+      <div class="notes" style="margin-bottom:0">
+        <aside class="note"><b>UX #11, #14.</b> 18 wrapping genre chips become one horizontal scroll row (fade at the edge hints there is more). State uses <code>aria-pressed</code> plus a check mark, so it is not colour-only. A live results count and a labelled sort replace the unlabelled controls.</aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="grid">
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/pIjr6zMhT7k7NHa06rYTSgyc6C2.jpg" alt="Poster of Racewalkers" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Racewalkers</a></h2><div class="year">2025</div>
+        <p class="rankline r3"><b>#3</b>in The sports you never hear about</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/zgtkXLJagDMlW4iXTCojL5guDeu.jpg" alt="Poster of Falling for Christmas" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Falling for Christmas</a></h2><div class="year">2022</div>
+        <p class="rankline r3"><b>#3</b>in Getting Hallmarked for Christmas</p>
+        <ul class="dots"><li style="--dot:#e50914">Netflix</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/fnOMP6mjmOmZwmlC1n0K7ivrzt1.jpg" alt="Poster of Hacksaw Ridge" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Hacksaw Ridge</a></h2><div class="year">2016</div>
+        <p class="rankline r1"><b>#1</b>in A Full War in Three Movies</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/d78c7G8wDVGUTWH95tpuEGiK6IZ.jpg" alt="Poster of Indigènes" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Indigènes</a></h2><div class="year">2006</div>
+        <p class="rankline r2"><b>#2</b>in A Full War in Three Movies</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg" alt="Poster of Schindler's List" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Schindler's List</a></h2><div class="year">1993</div>
+        <p class="rankline r3"><b>#3</b>in A Full War in Three Movies</p>
+        <ul class="dots"><li style="--dot:#0b1df5">Max</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/aCIFMriQh8rvhxpN1IWGgvH0Tlg.jpg" alt="Poster of Tenet" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Tenet</a></h2><div class="year">2020</div>
+        <p class="rankline r3"><b>#3</b>in Time Does Weird Things</p>
+        <ul class="dots"><li style="--dot:#e50914">Netflix</li><li style="--dot:#00a8e1">Prime</li><li style="--dot:#0b1df5">Max</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/tHpc1118dYWLnHZleGhwZxRbpae.jpg" alt="Poster of The Lake House" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">The Lake House</a></h2><div class="year">2006</div>
+        <p class="rankline r2"><b>#2</b>in Time Does Weird Things</p>
+        <ul class="dots"><li style="--dot:#e50914">Netflix</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/ArYdSuX3zY9fMsE4LqmBl7xJq5R.jpg" alt="Poster of Tampopo" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Tampopo</a></h2><div class="year">1985</div>
+        <p class="rankline r1"><b>#1</b>in Deliciously good</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/hyp8EXDmO4dSC8V6Q5jU7gD1kcg.jpg" alt="Poster of Chef" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Chef</a></h2><div class="year">2014</div>
+        <p class="rankline r2"><b>#2</b>in Deliciously good</p>
+        <ul class="dots"><li style="--dot:#e50914">Netflix</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/gNtOgQHxE5B8e08zuNRAdDpmK5Z.jpg" alt="Poster of Delicatessen" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Delicatessen</a></h2><div class="year">1991</div>
+        <p class="rankline r3"><b>#3</b>in Deliciously good</p>
+        <ul class="dots"><li style="--dot:#f5c518">Mubi</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/ls6zswrOZVhCXQBh96DlbnLBajM.jpg" alt="Poster of About Time" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">About Time</a></h2><div class="year">2013</div>
+        <p class="rankline r1"><b>#1</b>in No Baggage Just Feelings</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/rFOiFUhTMtDetqCGClC9PIgnC1P.jpg" alt="Poster of When Harry Met Sally" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">When Harry Met Sally</a></h2><div class="year">1989</div>
+        <p class="rankline r2"><b>#2</b>in No Baggage Just Feelings</p>
+        <ul class="dots"><li style="--dot:#00a8e1">Prime</li><li style="--dot:#f5c518">Mubi</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/vg9C5LttsKBqoLuqeQvOXaeBGiD.jpg" alt="Poster of Our friend" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Our friend</a></h2><div class="year">2019</div>
+        <p class="rankline r1"><b>#1</b>in Fuck Romance, All Hail Bromance</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/130H1gap9lFfiTF9iDrqNIkFvC9.jpg" alt="Poster of A Man Called Otto" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">A Man Called Otto</a></h2><div class="year">2022</div>
+        <p class="rankline r2"><b>#2</b>in Fuck Romance, All Hail Bromance</p>
+        <ul class="dots"><li style="--dot:#e50914">Netflix</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/eXXpuW2xaq5Aen9N5prFlARVIvr.jpg" alt="Poster of Tag" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Tag</a></h2><div class="year">2018</div>
+        <p class="rankline r3"><b>#3</b>in Fuck Romance, All Hail Bromance</p>
+        <ul class="dots"><li style="--dot:#00a8e1">Prime (BE only)</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg" alt="Poster of Eternal Sunshine of the Spotless Mind" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Eternal Sunshine of the Spotless Mind</a></h2><div class="year">2004</div>
+        <p class="rankline r1"><b>#1</b>in The Jim FUCKING Carrey Category</p>
+        <ul class="dots"><li style="--dot:#0b1df5">Max</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/9JEDjBCXCx3eKTSkXwispf0UN3O.jpg" alt="Poster of Footloose" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Footloose</a></h2><div class="year">1984</div>
+        <p class="rankline r1"><b>#1</b>in Movies with a fuck ton of songs but is NOT a musical</p>
+        <ul class="dots"><li style="--dot:#0064ff">Paramount+</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster"><img src="https://image.tmdb.org/t/p/w500/zPib4ukTSdXvHP9pxGkFCe34f3y.jpg" alt="Poster of Hot Fuzz" loading="lazy" width="200" height="300"></div>
+        <h2><a href="movie.html">Hot Fuzz</a></h2><div class="year">2007</div>
+        <p class="rankline r2">Part of The Cornetto Trilogy <span class="sub"><b style="font-size:.95rem">#2</b> in The Marathon You're Ready For</span></p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+      <li class="card">
+        <div class="poster poster-fallback" role="img" aria-label="No poster available for Paddington 2">
+          <span>Paddington 2</span><small>2017 &middot; poster not available</small>
+        </div>
+        <h2><a href="movie.html">Paddington 2</a></h2><div class="year">2017</div>
+        <p class="rankline none">Not in a mood yet</p>
+        <ul class="dots off"><li>Not streaming in France right now</li></ul>
+      </li>
+    </ul>
+
+    <div class="notes">
+      <aside class="note"><b>UX #11.</b> Every card now says where the film sits in the concept: "#2 in A Full War in Three Movies" (full mood name, wrapping, no truncation). #1 is gold; a group film names its trilogy and the trilogy's rank in the marathon mood (Hot Fuzz). Films with no mood say "Not in a mood yet" in the same slot, so the 16 orphan films are visible instead of silently inconsistent. Titles/ranks here are real; Paddington 2 is an illustrative orphan.</aside>
+      <aside class="note"><b>UX #2, #14.</b> Platforms are a coloured dot <em>and</em> a name (never colour alone). When a film has no stream the card says so in plain words rather than showing nothing, which is the same dead end the movie page has today. Each card is one link with one tab stop.</aside>
+      <aside class="note"><b>UX #15.</b> The no-poster fallback becomes a typographic poster (title set in Fraunces on a ticket-like panel with the film's year) instead of a bare 🎬.</aside>
+    </div>
+
+    <nav class="pager" aria-label="Pagination">
+      <ul>
+        <li><a href="movies.html" aria-disabled="true" tabindex="-1">&larr;<span class="sr">Previous page</span></a></li>
+        <li><a href="movies.html" aria-current="page" aria-label="Page 1, current page">1</a></li>
+        <li><a href="movies.html" aria-label="Page 2">2</a></li>
+        <li><a href="movies.html" aria-label="Page 3">3</a></li>
+        <li><span class="gap" aria-hidden="true">&hellip;</span></li>
+        <li><a href="movies.html" aria-label="Page 7">7</a></li>
+        <li><a href="movies.html" aria-label="Next page">Next &rarr;</a></li>
+      </ul>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="credits">134 films. One friend with opinions.</span>
+    <span><a class="link" href="home.html">Home</a> &middot; <a class="link" href="categories.html">Categories</a> &middot; <a class="link" href="contact.html">Contact</a></span>
+  </div>
+</footer>
+
+<button class="btn btn-ghost notes-toggle" style="background: var(--booth)" onclick="document.body.classList.toggle('hide-notes')">Toggle notes</button>
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn');
+  var nav = document.getElementById('mnav');
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav.hidden = open;
+  });
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chips .chip'));
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

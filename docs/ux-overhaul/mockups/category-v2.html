@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Category page v2 · WhutMovie mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Thomas's own palette, taken from src/app/globals.css */
+  :root {
+    --bg: oklch(0.24 0.015 240);          /* slate grey page */
+    --card: oklch(0.17 0 0);              /* near-black cards */
+    --muted-surface: oklch(0.28 0.01 240);
+    --bordeaux: oklch(0.35 0.15 20);      /* primary: fills, badges, buttons */
+    --bordeaux-text: oklch(0.74 0.12 15); /* lighter Bordeaux, only for small text on dark */
+    --fg: oklch(1 0 0);
+    --fg-soft: oklch(0.88 0 0);
+    --muted: oklch(0.7 0 0);
+    --border: oklch(1 0 0 / 12%);
+    --focus: oklch(0.95 0 0);             /* light focus ring: Bordeaux is invisible on slate */
+    --radius: 0.625rem;
+    --wrap: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 12px; background: var(--card); padding: 8px 12px; z-index: 10; }
+
+  /* Mock-up bar: not part of the design */
+  .mockbar { background: #f4e7a1; color: #2a2400; font-size: 13px; }
+  .mockbar .wrap { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+  .mockbar button { font: 600 13px Geist, sans-serif; border: 1px solid #8a7a20; background: transparent; color: inherit; padding: 4px 10px; border-radius: 99px; cursor: pointer; }
+  .mockbar button[aria-pressed="true"] { background: #2a2400; color: #f4e7a1; }
+  .mockbar a { font-weight: 600; }
+
+  /* Header (unchanged structure from the live site) */
+  .site-header { border-bottom: 1px solid var(--border); background: var(--card); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 800; font-size: 20px; text-decoration: none; letter-spacing: -0.02em; }
+  .logo span { color: var(--bordeaux-text); }
+  .nav { display: flex; gap: 22px; font-size: 15px; }
+  .nav a { text-decoration: none; color: var(--fg-soft); }
+  .nav a[aria-current="page"] { color: var(--fg); box-shadow: inset 0 -2px var(--bordeaux); }
+  @media (max-width: 640px) { .nav { display: none; } }
+  .menu { display: none; background: none; border: 1px solid var(--border); color: var(--fg); border-radius: 8px; padding: 6px 10px; font: inherit; }
+  @media (max-width: 640px) { .menu { display: block; } }
+
+  /* Category intro: Thomas's full text, untouched, before the picks */
+  .back { display: inline-block; margin: 28px 0 0; font-size: 14px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--fg); }
+  h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 800; margin: 10px 0 14px; max-width: 22ch; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 14px; color: var(--muted); }
+  .jump { display: inline-flex; align-items: center; gap: 6px; background: var(--bordeaux); color: var(--fg); text-decoration: none; font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 99px; }
+  .jump:hover { filter: brightness(1.15); }
+  .intro { max-width: 66ch; margin: 28px 0 0; font-size: 18px; line-height: 1.7; color: var(--fg-soft); }
+  .intro p { margin: 0 0 1em; }
+  .intro p:last-child { margin-bottom: 0; }
+  @media (max-width: 640px) { .intro { font-size: 17px; } }
+
+  /* Section headings */
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 56px 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); scroll-margin-top: 16px; }
+  .section-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.01em; }
+  .section-head .count { color: var(--muted); font-size: 14px; }
+
+  /* Picks: poster beside the text at every width */
+  .picks { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .pick { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; grid-template-columns: var(--poster-w) 1fr; gap: 6px 22px; align-items: start; --poster-w: 150px; position: relative; }
+  .pick.rank-1 { --poster-w: 190px; border-color: color-mix(in oklch, var(--bordeaux) 70%, transparent); box-shadow: inset 4px 0 0 var(--bordeaux); }
+  .poster { grid-row: 1 / span 4; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; background: var(--muted-surface); display: block; }
+  .pick-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .rank { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 8px; font-weight: 800; font-size: 18px; background: var(--muted-surface); color: var(--fg); }
+  .rank-1 .rank { background: var(--bordeaux); min-width: 48px; height: 48px; font-size: 22px; }
+  .angle { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bordeaux-text); }
+  .pick h3 { margin: 6px 0 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
+  .rank-1 h3 { font-size: 1.85rem; }
+  .pick h3 a { text-decoration: none; }
+  .pick h3 a:hover { text-decoration: underline; text-decoration-color: var(--bordeaux-text); text-underline-offset: 4px; }
+  .year { color: var(--muted); font-weight: 400; font-size: 0.75em; margin-left: 6px; }
+  .take { margin: 8px 0 0; color: var(--fg-soft); max-width: 62ch; }
+  .take-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .watch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; }
+  .watch-label { color: var(--muted); margin-right: 2px; }
+  .platform { display: inline-block; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--muted-surface); text-decoration: none; font-weight: 500; }
+  .platform:hover { border-color: var(--bordeaux-text); }
+  .no-stream { color: var(--muted); }
+  .no-stream a { color: var(--bordeaux-text); }
+
+  /* Phone: small poster on the left, text wraps beside then under it */
+  @media (max-width: 640px) {
+    .pick { display: block; padding: 16px; }
+    .pick .poster { float: left; width: 96px; margin: 0 14px 8px 0; }
+    .pick.rank-1 .poster { width: 116px; }
+    .pick h3 { font-size: 1.3rem; }
+    .rank-1 h3 { font-size: 1.5rem; }
+    .rank { min-width: 34px; height: 34px; font-size: 16px; }
+    .rank-1 .rank { min-width: 40px; height: 40px; font-size: 19px; }
+    .watch { clear: both; padding-top: 4px; }
+  }
+
+  /* Honorable mentions: always visible, lighter than the picks */
+  .mentions-intro { margin: -8px 0 18px; color: var(--muted); max-width: 62ch; }
+  .mentions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mention { display: grid; grid-template-columns: 72px 1fr; gap: 4px 14px; align-items: start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in oklch, var(--card) 55%, var(--bg)); }
+  .mention .poster { grid-row: 1 / span 3; border-radius: 4px; }
+  .mention h3 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+  .mention h3 a { text-decoration: none; }
+  .mention h3 a:hover { text-decoration: underline; }
+  .mention p { margin: 2px 0 0; font-size: 15px; color: var(--fg-soft); }
+  .mention .watch { margin-top: 8px; font-size: 13px; }
+  .mention .platform { padding: 2px 8px; }
+  @media (max-width: 760px) { .mentions { grid-template-columns: 1fr; } }
+  .none { color: var(--muted); font-style: italic; }
+
+  .site-footer { margin-top: 72px; border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+
+  /* Notes: what changed, for Thomas */
+  .notes { margin-top: 56px; padding: 18px 20px; border: 2px dashed #b9a63a; border-radius: var(--radius); background: oklch(0.3 0.04 95 / 35%); font-size: 15px; color: var(--fg-soft); }
+  .notes h2 { font-size: 1rem; margin: 0 0 8px; color: #f4e7a1; }
+  .notes ol { margin: 0; padding-left: 20px; }
+  .notes li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#picks">Skip to the picks</a>
+
+<div class="mockbar" role="region" aria-label="Mock-up controls">
+  <div class="wrap">
+    <strong>Mock-up v2 · real data</strong>
+    <span>Category:</span>
+    <span id="switch"></span>
+    <a href="index.html">← All mock-ups</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#">Whut<span>Movie</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Home</a>
+      <a href="#" aria-current="page">Categories</a>
+      <a href="#">Movies</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+    <button class="menu" type="button" aria-label="Open menu">Menu</button>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<footer class="site-footer">
+  <div class="wrap">WhutMovie · three very different films for one very specific mood.</div>
+</footer>
+
+<script src="category-v2-data.js"></script>
+<script>
+  const PLATFORM_NAMES = { NETFLIX: "Netflix", MAX: "Max", PRIME: "Prime Video", DISNEY: "Disney+", MUBI: "MUBI", PARAMOUNT: "Paramount+", APPLE: "Apple TV+", CANAL: "Canal+" };
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+    });
+    (children || []).forEach((c) => c && node.append(c));
+    return node;
+  }
+
+  function smallPoster(url, size) {
+    return url ? url.replace("/w500/", "/" + size + "/") : "";
+  }
+
+  function posterImg(movie, size) {
+    return el("img", { class: "poster", src: smallPoster(movie.poster, size), alt: "", width: "200", height: "300", loading: "lazy" });
+  }
+
+  function watchRow(movie) {
+    const row = el("div", { class: "watch" });
+    if (movie.streaming.length === 0) {
+      const msg = el("span", { class: "no-stream", text: "Not on streaming in France right now · " });
+      msg.append(el("a", { href: "https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(movie.title), text: "check JustWatch" }));
+      row.append(msg);
+      return row;
+    }
+    row.append(el("span", { class: "watch-label", text: "Watch on" }));
+    movie.streaming.forEach((p) => row.append(el("a", { class: "platform", href: "#", text: PLATFORM_NAMES[p] || p })));
+    return row;
+  }
+
+  function titleLink(movie) {
+    const a = el("a", { href: "movie.html", text: movie.title });
+    return [a, el("span", { class: "year", text: String(movie.year) })];
+  }
+
+  function pickCard(movie) {
+    const top = el("div", { class: "pick-top" }, [
+      el("span", { class: "rank", text: "#" + movie.rank, "aria-label": "Rank " + movie.rank }),
+      movie.angle ? el("span", { class: "angle", text: movie.angle }) : null,
+    ]);
+    const take = el("p", { class: "take" }, [el("span", { class: "take-label", text: "My take" }), document.createTextNode(movie.summary || "")]);
+    return el("li", { class: "pick rank-" + movie.rank }, [posterImg(movie, "w342"), top, el("h3", {}, titleLink(movie)), take, watchRow(movie)]);
+  }
+
+  function mentionCard(movie) {
+    return el("li", { class: "mention" }, [posterImg(movie, "w185"), el("h3", {}, titleLink(movie)), el("p", { text: movie.summary || "" }), watchRow(movie)]);
+  }
+
+  function mentionsSection(mentions) {
+    if (mentions.length === 0) return null;
+    return el("section", { "aria-labelledby": "hm-h" }, [
+      el("div", { class: "section-head" }, [el("h2", { id: "hm-h", text: "Honorable mentions" }), el("span", { class: "count", text: mentions.length + " more" })]),
+      el("p", { class: "mentions-intro", text: "Seen the three above? These fit the mood just as well." }),
+      el("ol", { class: "mentions" }, mentions.map(mentionCard)),
+    ]);
+  }
+
+  function notes(hasMentions) {
+    const items = [
+      "Your full intro, unedited, sits before the picks, so the setup and the punchline land.",
+      "The genre-filter wall is gone. It was most of the scrolling before the picks.",
+      "“Jump to the picks” is for people in a hurry; it hides nothing.",
+      "Phone: small poster on the left, text beside and under it (resize the window to see it).",
+      "#1 stands out through a bigger poster and a Bordeaux badge and edge. No gold.",
+      hasMentions ? "Honorable mentions are always visible, after the picks, in lighter, smaller cards. The one-line lead-in above them is my placeholder copy: replace it or delete it." : "This category has no honorable mentions in the database, so the section doesn't appear. Switch to Jim Carrey or Bromance to see it.",
+      "Colours are yours (from globals.css). Two additions: a lighter Bordeaux for small text, and a light focus outline for keyboard users.",
+      "“Not on streaming in France right now · check JustWatch” replaces the empty space when a film has no links.",
+    ];
+    return el("aside", { class: "notes", "aria-label": "Mock-up notes" }, [el("h2", { text: "What changed (mock-up notes)" }), el("ol", {}, items.map((t) => el("li", { text: t })))]);
+  }
+
+  function render(slug) {
+    const cat = window.CATEGORIES.find((c) => c.slug === slug);
+    const top3 = cat.picks.filter((p) => !p.hm).sort((a, b) => a.rank - b.rank);
+    const mentions = cat.picks.filter((p) => p.hm);
+    const main = document.getElementById("main");
+    const meta = el("div", { class: "meta" }, [
+      el("a", { class: "jump", href: "#picks", text: "Jump to the picks ↓" }),
+      el("span", { text: "3 picks" + (mentions.length ? " · " + mentions.length + " honorable mentions" : "") }),
+    ]);
+    const intro = el("div", { class: "intro" }, cat.description.split(/\n\s*\n/).map((para) => el("p", { text: para.trim() })));
+    main.replaceChildren(
+      el("a", { class: "back", href: "categories.html", text: "← All moods" }),
+      el("h1", { text: cat.title }),
+      meta,
+      intro,
+      el("section", { "aria-labelledby": "picks-h" }, [
+        el("div", { class: "section-head", id: "picks" }, [el("h2", { id: "picks-h", text: "The picks" })]),
+        el("ol", { class: "picks" }, top3.map(pickCard)),
+      ]),
+      mentionsSection(mentions) || "",
+      notes(mentions.length > 0),
+    );
+    document.title = cat.title + " · WhutMovie mock-up";
+    document.querySelectorAll("#switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.slug === slug)));
+    history.replaceState(null, "", "#" + slug);
+  }
+
+  function buildSwitch() {
+    const holder = document.getElementById("switch");
+    window.CATEGORIES.forEach((c) => {
+      const b = el("button", { type: "button", "data-slug": c.slug, "aria-pressed": "false", text: c.title });
+      b.addEventListener("click", () => render(c.slug));
+      holder.append(b, document.createTextNode(" "));
+    });
+  }
+
+  function renderFromHash() {
+    const slug = location.hash.slice(1);
+    if (window.CATEGORIES.some((c) => c.slug === slug)) render(slug);
+  }
+
+  buildSwitch();
+  window.addEventListener("hashchange", renderFromHash);
+  const initial = location.hash.slice(1);
+  render(window.CATEGORIES.some((c) => c.slug === initial) ? initial : "the-jim-fucking-carrey-category");
+</script>
+</body>
+</html>

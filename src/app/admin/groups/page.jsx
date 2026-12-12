@@ -1,103 +1,51 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { posterAt } from "@/lib/poster";
 
-export const metadata = { title: "Movie Groups - WhutMovie Admin" };
+export const metadata = { title: "Groups · WhutMovie admin" };
 
 async function getGroups() {
   return prisma.movieGroup.findMany({
     orderBy: { title: "asc" },
-    include: {
-      members: {
-        orderBy: { order: "asc" },
-        include: { movie: { select: { title: true } } },
-      },
+    select: {
+      id: true, title: true,
+      members: { orderBy: { order: "asc" }, select: { movie: { select: { title: true, posterUrl: true } } } },
+      categoryGroups: { select: { category: { select: { id: true, title: true } } } },
     },
   });
 }
 
-async function deleteGroup(formData) {
-  "use server";
-  const id = formData.get("id")?.toString();
-  if (!id) return;
-  await prisma.movieGroup.delete({ where: { id } });
-  revalidatePath("/admin/groups");
+function GroupRow({ g }) {
+  const href = `/admin/groups/${g.id}`;
+  const names = g.members.map((m) => m.movie.title);
+  return (
+    <tr>
+      <td><div style={{ display: "flex", gap: 3 }}>{g.members.slice(0, 4).map((m, i) => m.movie.posterUrl ? <img key={i} className="thumb" src={posterAt(m.movie.posterUrl, "w92")} alt="" width="34" height="51" /> : <span key={i} className="thumb" />)}</div></td>
+      <td><Link className="title" href={href}>{g.title}</Link><div className="small muted">{g.members.length} films · {names.slice(0, 3).join(", ")}{names.length > 3 ? "…" : ""}</div></td>
+      <td className="small">{g.categoryGroups.length ? g.categoryGroups.map((c) => <span key={c.category.id} className="tag">{c.category.title}</span>) : <span className="pill warn">Not used</span>}</td>
+      <td><Link className="btn btn-sm" href={href}>Edit</Link></td>
+    </tr>
+  );
 }
 
-export default async function AdminGroupsPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
-
-  const groups = await getGroups();
-
+export default async function GroupsPage({ searchParams }) {
+  await requireAdmin();
+  const [groups, params] = await Promise.all([getGroups(), searchParams]);
   return (
-    <div className="space-y-8">
-      <header className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Movie Groups</h1>
-          <p className="text-muted-foreground">
-            Trilogies, sagas, and series to use inside categories
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/admin/groups/new">+ New Group</Link>
-        </Button>
-      </header>
-
-      {groups.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-center text-muted-foreground">
-            No groups yet. Create one above.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {groups.map((group) => (
-            <Card key={group.id}>
-              <CardHeader>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <CardTitle>{group.title}</CardTitle>
-                    {group.description && (
-                      <CardDescription className="mt-1 line-clamp-1">
-                        {group.description}
-                      </CardDescription>
-                    )}
-                  </div>
-                  <div className="flex gap-2 shrink-0">
-                    <Button asChild variant="outline" size="sm">
-                      <Link href={`/admin/groups/${group.id}`}>Edit</Link>
-                    </Button>
-                    <form action={deleteGroup}>
-                      <input type="hidden" name="id" value={group.id} />
-                      <Button type="submit" variant="destructive" size="sm">
-                        Delete
-                      </Button>
-                    </form>
-                  </div>
-                </div>
-              </CardHeader>
-              {group.members.length > 0 && (
-                <CardContent>
-                  <div className="flex flex-wrap gap-1">
-                    {group.members.map((m, i) => (
-                      <Badge key={m.id} variant={m.spoilerHidden ? "secondary" : "outline"}>
-                        {i + 1}. {m.movie.title}
-                        {m.spoilerHidden && " 🔒"}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-          ))}
-        </div>
-      )}
-    </div>
+    <>
+      <div className="page-head">
+        <div><h1>Groups</h1><p className="sub">Sagas and sets watched together, used as picks in group categories.</p></div>
+        <Link className="btn btn-primary" href="/admin/groups/new">+ New group</Link>
+      </div>
+      {params?.deleted && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>“{params.deleted}” was deleted. Its films are still in your library.</strong></div></div>}
+      <div className="table-wrap">
+        <table className="list">
+          <thead><tr><th scope="col">Films</th><th scope="col">Group</th><th scope="col">Used in</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+          <tbody>{groups.map((g) => <GroupRow key={g.id} g={g} />)}</tbody>
+        </table>
+        {groups.length === 0 && <p className="empty-note">No groups yet.</p>}
+      </div>
+    </>
   );
 }

@@ -2,85 +2,53 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export default function LoginForm({ redirectTo }) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
-
-    const formData = new FormData(e.target);
-    const username = formData.get("username");
-    const password = formData.get("password");
-
+    setIsLoading(true);
+    const formData = new FormData(e.currentTarget);
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: formData.get("username"), password: formData.get("password") }),
       });
-
       const data = await res.json();
-
       if (!res.ok) {
-        setError(data.error || "Login failed");
-        setLoading(false);
+        setError(data.error || "Sign-in failed.");
+        setIsLoading(false);
         return;
       }
-
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
-      setLoading(false);
+      setError("Couldn't reach the site. Check your connection and try again.");
+      setIsLoading(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <label htmlFor="username" className="block text-sm font-medium">
-          Username
-        </label>
-        <Input
-          id="username"
-          name="username"
-          type="text"
-          autoComplete="username"
-          required
-          disabled={loading}
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label htmlFor="password" className="block text-sm font-medium">
-          Password
-        </label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          disabled={loading}
-        />
-      </div>
-
+    <form onSubmit={handleSubmit}>
       {error && (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
+        <div className="banner error" role="alert"><span aria-hidden="true">⚠</span><div><strong>{error}</strong></div></div>
       )}
-
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? "Signing in..." : "Sign in"}
-      </Button>
+      <div className="field">
+        <label htmlFor="username">Username</label>
+        <input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" required disabled={isLoading} />
+      </div>
+      <div className="field">
+        <label htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required disabled={isLoading} />
+      </div>
+      <button type="submit" className="btn btn-primary" style={{ width: "100%", justifyContent: "center" }} disabled={isLoading}>
+        {isLoading ? "Signing in…" : "Sign in"}
+      </button>
     </form>
   );
 }

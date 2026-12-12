@@ -1,380 +1,161 @@
 import Link from "next/link";
-import { redirect, notFound } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+import { formatRuntime } from "@/lib/runtime";
 import { STREAMING_PLATFORMS, STREAMING_REGIONS } from "@/lib/streaming-platforms";
-import { TmdbFetchPanel } from "@/components/admin/tmdb-fetch-panel";
+import { MovieForm } from "@/components/admin/movie-form";
+import { PlaceInCategory } from "@/components/admin/place-in-category";
+import { ConfirmForm } from "@/components/admin/kit/confirm-form";
+import { ChangeAddress } from "@/components/admin/kit/change-address";
+import { Notice } from "@/components/admin/kit/notice";
+import {
+  addStreamingLink, changeMovieSlug, deleteMovie, deleteStreamingLink,
+  placeInCategory, removeFromCategory, saveMovie,
+} from "../actions";
 
-export const metadata = {
-  title: "Edit Movie - WhutMovie Admin",
+export const metadata = { title: "Edit movie · WhutMovie admin" };
+
+const MESSAGES = {
+  "1": "Saved.",
+  new: "Movie added. Now put it in a category →",
+  slug: "Address changed.",
+  placed: "Added to the category.",
+  "placed-demoted": "Added. The film that held that rank is now an honorable mention.",
+  removed: "Removed from the category. The film is still in your library.",
+  link: "Streaming link added.",
+  "link-removed": "Streaming link removed.",
+  "error:slug-taken": "Another film already uses that address. Nothing changed.",
+  "error:slug-empty": "The new address was empty. Nothing changed.",
+  "error:link": "That link wasn't added: pick a platform and region, and use an https:// address.",
+  "error:no-category": "Choose a category first.",
 };
 
-async function getMovie(id) {
-  return prisma.movie.findUnique({
-    where: { id },
-    include: {
-      genres: true,
-      categories: {
-        include: {
-          category: { select: { id: true, title: true, slug: true } },
-        },
-      },
-      streamingLinks: {
-        orderBy: { createdAt: "asc" },
-      },
-    },
-  });
-}
-
-async function getGenres() {
-  return prisma.genre.findMany({ orderBy: { name: "asc" } });
-}
-
-async function updateMovie(formData) {
-  "use server";
-
-  const id = formData.get("id")?.toString();
-  const title = formData.get("title")?.toString().trim();
-  const whutSummary = formData.get("whutSummary")?.toString().trim();
-  const description = formData.get("description")?.toString().trim() || null;
-  const yearStr = formData.get("year")?.toString().trim();
-  const year = yearStr ? parseInt(yearStr) : null;
-  const tmdbIdStr = formData.get("tmdbId")?.toString().trim();
-  const tmdbId = tmdbIdStr ? parseInt(tmdbIdStr) : null;
-  const posterUrl = formData.get("posterUrl")?.toString().trim() || null;
-  const genreIds = formData.getAll("genres").map((g) => g.toString());
-
-  if (!id || !title || !whutSummary) {
-    return { error: "ID, Title and WhutSummary are required" };
-  }
-
-  const slug = slugify(title);
-
-  try {
-    await prisma.movie.update({
+async function getData(id) {
+  const [movie, genres, categories] = await Promise.all([
+    prisma.movie.findUnique({
       where: { id },
-      data: {
-        title,
-        slug,
-        whutSummary,
-        description,
-        year,
-        tmdbId,
-        ...(posterUrl !== null && { posterUrl }),
-        genres: {
-          set: genreIds.map((gid) => ({ id: gid })),
-        },
+      include: {
+        genres: { select: { id: true } },
+        categories: { include: { category: { select: { id: true, title: true, slug: true } } }, orderBy: { rank: "asc" } },
+        streamingLinks: { orderBy: { createdAt: "asc" } },
       },
-    });
-    revalidatePath("/admin/movies");
-    revalidatePath(`/admin/movies/${id}`);
-    revalidatePath("/movies");
-    revalidatePath("/");
-  } catch (e) {
-    if (e.code === "P2002") {
-      return { error: "A movie with this title already exists" };
-    }
-    throw e;
-  }
-
-  redirect("/admin/movies");
+    }),
+    prisma.genre.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.category.findMany({
+      where: { categoryType: "MOVIES" },
+      orderBy: { title: "asc" },
+      select: { id: true, title: true, assignments: { where: { rank: { not: null } }, select: { rank: true, movie: { select: { title: true } } } } },
+    }),
+  ]);
+  return { movie, genres, categories };
 }
 
-async function deleteMovie(formData) {
-  "use server";
-
-  const id = formData.get("id")?.toString();
-  if (!id) return;
-
-  await prisma.movie.delete({ where: { id } });
-  revalidatePath("/admin/movies");
-  revalidatePath("/movies");
-  revalidatePath("/");
-
-  redirect("/admin/movies");
+function label(list, id) {
+  return list.find((x) => x.id === id)?.label ?? id;
 }
 
-async function addStreamingLink(formData) {
-  "use server";
-
-  const movieId = formData.get("movieId")?.toString();
-  const platform = formData.get("platform")?.toString();
-  const region = formData.get("region")?.toString();
-  const url = formData.get("url")?.toString().trim();
-
-  if (!movieId || !platform || !region || !url) return;
-  if (!url.startsWith("https://")) return;
-
-  await prisma.streamingLink.create({ data: { movieId, platform, region, url } });
-  revalidatePath(`/admin/movies/${movieId}`);
-  revalidatePath("/movies");
+function CategoryList({ movie }) {
+  if (movie.categories.length === 0) return <p className="small muted">Not in any category yet, so it only shows in the Movies list.</p>;
+  return (
+    <ul className="todo">
+      {movie.categories.map((a) => (
+        <li key={a.categoryId}>
+          <div>
+            <span className={`tag${a.rank ? " rank" : ""}`}>{a.rank ? `#${a.rank}` : "HM"}</span> <Link href={`/admin/categories/${a.categoryId}`}>{a.category.title}</Link>
+            {a.angleLabel && <div className="small muted">{a.angleLabel}</div>}
+          </div>
+          <ConfirmForm action={removeFromCategory} fields={{ movieId: movie.id, categoryId: a.categoryId }} trigger="Remove" triggerClassName="btn btn-sm btn-ghost"
+            title={`Remove from ${a.category.title}?`} body="The film stays in your library; only this pick goes." confirmLabel="Remove pick" />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-async function deleteStreamingLink(formData) {
-  "use server";
-
-  const id = formData.get("id")?.toString();
-  const movieId = formData.get("movieId")?.toString();
-
-  if (!id || !movieId) return;
-
-  await prisma.streamingLink.delete({ where: { id } });
-  revalidatePath(`/admin/movies/${movieId}`);
-  revalidatePath("/movies");
+function StreamingPanel({ movie }) {
+  const fromTmdb = movie.streamingLinks.filter((l) => l.source === "TMDB");
+  const manual = movie.streamingLinks.filter((l) => l.source !== "TMDB");
+  return (
+    <section className="panel" aria-labelledby="watch-h">
+      <h2 id="watch-h">Where to watch</h2>
+      <div className="small muted">From TMDB (replaced by every sync):</div>
+      <div style={{ margin: "6px 0 12px" }}>
+        {fromTmdb.length ? fromTmdb.map((l) => <span key={l.id} className="tag">{label(STREAMING_PLATFORMS, l.platform)} · {l.region}</span>) : <span className="small muted">None. The public page points to JustWatch.</span>}
+      </div>
+      <div className="small muted">Added by you (kept by the sync):</div>
+      <ul className="todo">
+        {manual.map((l) => (
+          <li key={l.id}>
+            <a className="small" href={l.url} target="_blank" rel="noopener noreferrer">{label(STREAMING_PLATFORMS, l.platform)} · {l.region}</a>
+            <ConfirmForm action={deleteStreamingLink} fields={{ id: l.id, movieId: movie.id }} trigger="Remove" triggerClassName="btn btn-sm btn-ghost"
+              title="Remove this link?" body={l.url} confirmLabel="Remove link" />
+          </li>
+        ))}
+        {manual.length === 0 && <li className="small muted">None</li>}
+      </ul>
+      <details style={{ marginTop: 8 }}>
+        <summary className="btn btn-sm">+ Add a link</summary>
+        <form action={addStreamingLink} style={{ display: "grid", gap: 8, marginTop: 10 }}>
+          <input type="hidden" name="movieId" value={movie.id} />
+          <select name="platform" aria-label="Platform" required>{STREAMING_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
+          <select name="region" aria-label="Region" required>{STREAMING_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select>
+          <input type="url" name="url" aria-label="Link (https://)" placeholder="https://…" required pattern="https://.*" />
+          <button type="submit" className="btn btn-sm btn-primary">Add link</button>
+        </form>
+      </details>
+    </section>
+  );
 }
 
-export default async function EditMoviePage({ params }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/admin/login");
+function deleteList(movie) {
+  if (movie.categories.length === 0) return ["No category uses it."];
+  return movie.categories.map((a) => `${a.rank ? `#${a.rank}` : "Honorable mention"} in ${a.category.title}`);
+}
 
-  const { id } = await params;
-  const [movie, genres] = await Promise.all([getMovie(id), getGenres()]);
+export default async function EditMoviePage({ params, searchParams }) {
+  await requireAdmin();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const { movie, genres, categories } = await getData(id);
+  if (!movie) notFound();
 
-  if (!movie) {
-    notFound();
-  }
-
-  const movieGenreIds = movie.genres.map((g) => g.id);
+  const facts = [movie.year, movie.runtime ? formatRuntime(movie.runtime) : null].filter(Boolean).join(" · ");
+  const placeable = categories
+    .filter((c) => !movie.categories.some((a) => a.categoryId === c.id))
+    .map((c) => ({ id: c.id, title: c.title, holders: Object.fromEntries(c.assignments.map((a) => [a.rank, a.movie.title])) }));
 
   return (
-    <div className="space-y-8">
-      <header>
-        <div className="flex items-center gap-4 mb-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/admin/movies">&larr; Back to Movies</Link>
-          </Button>
+    <>
+      <Link className="crumb" href="/admin/movies">← Movies</Link>
+      <div className="page-head">
+        <div><h1>{movie.title}</h1><p className="sub">{facts}</p></div>
+        <Link className="btn btn-ghost" href={`/movies/${movie.slug}`} target="_blank">View on site ↗</Link>
+      </div>
+      <Notice searchParams={query} messages={MESSAGES} />
+      <div className="grid-2">
+        <MovieForm action={saveMovie} movie={{ ...movie, genreIds: movie.genres.map((g) => g.id) }} genres={genres} />
+        <div className="stack">
+          <section className="panel" aria-labelledby="addr-h">
+            <h2 id="addr-h">Page address</h2>
+            <ChangeAddress action={changeMovieSlug} id={movie.id} basePath="/movies" slug={movie.slug} suggestion={slugify(movie.title)} />
+          </section>
+          <section className="panel" aria-labelledby="cats-h">
+            <h2 id="cats-h">In categories</h2>
+            <CategoryList movie={movie} />
+            <div className="label" style={{ marginTop: 12 }}>Add to a category</div>
+            <PlaceInCategory action={placeInCategory} movieId={movie.id} categories={placeable} />
+          </section>
+          <StreamingPanel movie={movie} />
+          <section className="panel danger-zone" aria-labelledby="del-h">
+            <h2 id="del-h">Delete this film</h2>
+            <p className="small muted">Removes it from the site and from every category. There's no undo.</p>
+            <ConfirmForm action={deleteMovie} fields={{ id: movie.id }} trigger="Delete film…"
+              title={`Delete “${movie.title}”?`} body="This can't be undone. It also disappears from:" list={deleteList(movie)}
+              typeToConfirm="DELETE" confirmLabel="Delete for good" />
+          </section>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight">Edit Movie</h1>
-        <p className="text-muted-foreground">Editing: {movie.title}</p>
-      </header>
-
-      {/* Edit Movie Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Movie Details</CardTitle>
-          <CardDescription>Update the movie information</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form action={updateMovie} className="space-y-4">
-            <input type="hidden" name="id" value={movie.id} />
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="space-y-2">
-                <label htmlFor="title" className="block text-sm font-medium">
-                  Title *
-                </label>
-                <Input
-                  id="title"
-                  name="title"
-                  required
-                  defaultValue={movie.title}
-                  placeholder="Movie title"
-                />
-              </div>
-              <div className="space-y-2">
-                <label htmlFor="year" className="block text-sm font-medium">
-                  Year
-                </label>
-                <Input
-                  id="year"
-                  name="year"
-                  type="number"
-                  min="1900"
-                  max="2100"
-                  defaultValue={movie.year || ""}
-                  placeholder="2024"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label htmlFor="whutSummary" className="block text-sm font-medium">
-                WhutSummary * (your funny take)
-              </label>
-              <Textarea
-                id="whutSummary"
-                name="whutSummary"
-                required
-                rows={4}
-                defaultValue={movie.whutSummary}
-                placeholder="Your blunt, funny summary of what this movie is actually about..."
-              />
-            </div>
-
-            <TmdbFetchPanel
-              movieTitle={movie.title}
-              movieYear={movie.year}
-              initialTmdbId={movie.tmdbId ? String(movie.tmdbId) : ""}
-              initialDescription={movie.description || ""}
-              initialPosterUrl={movie.posterUrl || ""}
-            />
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium">Genres</label>
-              <div className="flex flex-wrap gap-3">
-                {genres.map((g) => (
-                  <label key={g.id} className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      name="genres"
-                      value={g.id}
-                      defaultChecked={movieGenreIds.includes(g.id)}
-                      className="rounded"
-                    />
-                    <span className="text-sm">{g.name}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <Button type="submit">Save Changes</Button>
-              <Button asChild variant="outline">
-                <Link href="/admin/movies">Cancel</Link>
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Category Assignments */}
-      {movie.categories.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Category Assignments</CardTitle>
-            <CardDescription>This movie appears in the following categories</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {movie.categories.map((ca) => (
-                <Badge key={ca.categoryId} variant="secondary">
-                  {ca.category.title} {ca.rank && `#${ca.rank}`}
-                  {ca.isHonorableMention && "(Honorable Mention)"}
-                </Badge>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">
-              To change category assignments, go to{" "}
-              <Link href="/admin/categories" className="underline">
-                Manage Categories
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Streaming Links */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Streaming Links</CardTitle>
-          <CardDescription>Where to watch this movie</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Existing links */}
-          {movie.streamingLinks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No streaming links yet.</p>
-          ) : (
-            <ul className="space-y-2">
-              {movie.streamingLinks.map((link) => {
-                const platform = STREAMING_PLATFORMS.find((p) => p.id === link.platform);
-                const region = STREAMING_REGIONS.find((r) => r.id === link.region);
-                return (
-                  <li key={link.id} className="flex items-center gap-3">
-                    <Badge variant="default" style={{ backgroundColor: platform?.hex ?? "#555" }}>
-                      {platform?.label ?? link.platform}
-                    </Badge>
-                    <Badge variant="outline">{region?.label ?? link.region}</Badge>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-muted-foreground underline truncate max-w-xs hover:text-foreground transition-colors"
-                    >
-                      {link.url}
-                    </a>
-                    <form action={deleteStreamingLink} className="ml-auto">
-                      <input type="hidden" name="id" value={link.id} />
-                      <input type="hidden" name="movieId" value={movie.id} />
-                      <Button type="submit" variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-                        Remove
-                      </Button>
-                    </form>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          {/* Add link form */}
-          <form action={addStreamingLink} className="space-y-3 border-t border-border pt-4">
-            <input type="hidden" name="movieId" value={movie.id} />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="space-y-1">
-                <label htmlFor="sl-platform" className="block text-sm font-medium">
-                  Platform
-                </label>
-                <select id="sl-platform" name="platform" required className="select-dark w-full">
-                  {STREAMING_PLATFORMS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="sl-region" className="block text-sm font-medium">
-                  Region
-                </label>
-                <select id="sl-region" name="region" required className="select-dark w-full">
-                  {STREAMING_REGIONS.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="sl-url" className="block text-sm font-medium">
-                  URL (https://)
-                </label>
-                <Input
-                  id="sl-url"
-                  name="url"
-                  type="url"
-                  required
-                  placeholder="https://www.netflix.com/..."
-                />
-              </div>
-            </div>
-            <Button type="submit" size="sm">
-              Add Link
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Danger Zone */}
-      <Card className="border-destructive">
-        <CardHeader>
-          <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>Permanently delete this movie</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form action={deleteMovie}>
-            <input type="hidden" name="id" value={movie.id} />
-            <Button type="submit" variant="destructive">
-              Delete Movie
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+      </div>
+    </>
   );
 }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin mock-ups · WhutMovie</title>
+<link rel="stylesheet" href="admin.css">
+<style>
+  main { margin: 0 auto; max-width: 980px; }
+  .screens { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .screens a { display: block; height: 100%; text-decoration: none; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .screens a:hover { border-color: var(--fg-soft); }
+  .screens strong { display: block; font-size: 1.05rem; }
+  .screens span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .principles li { margin: 6px 0; color: var(--fg-soft); }
+</style>
+</head>
+<body>
+<div class="mockbar"><strong>Admin mock-ups · real data</strong> <a href="../index.html">Public-site mock-ups</a> <a href="../../admin-review.md">Admin review</a></div>
+<main id="main">
+  <h1>Admin, redesigned</h1>
+  <p class="sub">Same grey and Bordeaux as the site. Clickable: search, filters, pickers, dialogs and save bars work; nothing is saved.</p>
+
+  <section class="panel" style="margin-top:18px">
+    <h2>The rules every screen follows</h2>
+    <ol class="principles">
+      <li><strong>One menu</strong> on the left with every page (today: two menus listing different pages).</li>
+      <li><strong>Lists first, with search.</strong> Adding something is a button that opens its own page.</li>
+      <li><strong>Nothing is deleted in one click.</strong> Delete lives on the item's page, says what it breaks, and asks you to confirm.</li>
+      <li><strong>Addresses don't move.</strong> Editing a title never changes the page's URL.</li>
+      <li><strong>One save button per page</strong>, in a bar that says when something isn't saved, and errors that say why.</li>
+      <li><strong>Search to pick a film</strong> (posters + titles), never a 128-item dropdown.</li>
+    </ol>
+  </section>
+
+  <ul class="screens">
+    <li><a href="login.html"><strong>Sign in</strong><span>Stands alone; clear wrong-password message.</span></a></li>
+    <li><a href="dashboard.html"><strong>Dashboard</strong><span>What needs you: missing picks, films in no category.</span></a></li>
+    <li><a href="movies.html"><strong>Movies</strong><span>Searchable list with filters; no delete buttons.</span></a></li>
+    <li><a href="movie-edit.html"><strong>Edit a movie</strong><span>Runtime, locked address, categories, streaming, safe delete. Try “Save failed”.</span></a></li>
+    <li><a href="movie-edit.html?new"><strong>Add a movie</strong><span>Its own page, same layout.</span></a></li>
+    <li><a href="categories.html"><strong>Categories</strong><span>Posters of the 3 picks per row; incomplete ones flagged.</span></a></li>
+    <li><a href="category-edit.html"><strong>Edit a category</strong><span>Three slots, search picker, replace warning, promote mentions.</span></a></li>
+    <li><a href="groups.html"><strong>Groups</strong><span>Sagas and where they're used.</span></a></li>
+    <li><a href="group-edit.html"><strong>Edit a group</strong><span>Reorder with arrows, spoiler toggle per film.</span></a></li>
+    <li><a href="genres.html"><strong>Genres</strong><span>Rename in place, merge instead of delete.</span></a></li>
+    <li><a href="riddles.html"><strong>Riddles</strong><span>One tab per door. Placeholder text: the real answers stay secret.</span></a></li>
+    <li><a href="data.html"><strong>Backup &amp; import</strong><span>A complete backup, and a preview before any import.</span></a></li>
+    <li><a href="users.html"><strong>Account</strong><span>Change password, sign out other devices.</span></a></li>
+  </ul>
+</main>
+</body>
+</html>

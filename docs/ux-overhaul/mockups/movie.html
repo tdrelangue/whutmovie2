@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Man Called Otto - WhutMovie (mock-up)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  main { padding-bottom: var(--s7); }
+  .crumb { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s4); font-size: 14px; }
+  .layout { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: var(--s7); padding-top: var(--s5); align-items: start; }
+  .layout .poster { position: sticky; top: 88px; }
+  .meta { margin: var(--s3) 0 0; color: var(--muted); font-size: 15px; }
+  .meta .est { font-size: 13px; }
+  .genres { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+  .take { margin: var(--s7) 0 0; padding: 0 0 0 var(--s5); border-left: 3px solid var(--bordeaux); }
+  .take .eyebrow { display: block; margin-bottom: var(--s3); }
+  .take blockquote { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem); line-height: 1.25; letter-spacing: -0.01em; max-width: 26ch; }
+  .take blockquote::before { content: "\201C"; color: var(--bordeaux-lit); }
+  .take blockquote::after { content: "\201D"; color: var(--bordeaux-lit); }
+  .take figcaption { margin-top: var(--s3); font-size: 14px; color: var(--muted); }
+  section.block { margin-top: var(--s7); }
+  section.block > h2 { font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 var(--s4); }
+  .region { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--rule); }
+  .region:last-of-type { border-bottom: 1px solid var(--rule); }
+  .region .lbl { width: 8ch; font-weight: 600; font-size: 14px; }
+  .btn-plat { background: var(--booth); border: 1px solid var(--rule-strong); color: var(--text); }
+  .btn-plat::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
+  .btn-plat:hover { border-color: var(--text); }
+  .small { font-size: 14px; color: var(--muted); margin: var(--s3) 0 0; }
+  details.syn { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  details.syn summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-weight: 600; }
+  details.syn summary::-webkit-details-marker { display: none; }
+  details.syn summary::after { content: "+"; color: var(--bordeaux-lit); font-size: 22px; }
+  details.syn[open] summary::after { content: "\2212"; }
+  details.syn p { max-width: 62ch; margin: 0 0 var(--s4); color: #d8d2c9; }
+  .featured { list-style: none; margin: 0; padding: 0; }
+  .featured li { display: grid; grid-template-columns: 56px 1fr; gap: var(--s4); align-items: center; padding: var(--s4) 0; border-top: 1px solid var(--rule); }
+  .featured li:last-child { border-bottom: 1px solid var(--rule); }
+  .featured .rank-numeral { font-size: 3.25rem; color: var(--text); }
+  .featured .t { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+  .featured .t a { text-decoration: none; }
+  .featured .t a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .featured .a { margin: var(--s1) 0 0; font-family: var(--font-display); font-style: italic; color: var(--muted); }
+  .note { position: relative; transform: rotate(-.5deg); margin: var(--s4) 0; }
+  .note.r { transform: rotate(.5deg); margin-left: auto; }
+
+  .menu-open .nav { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--booth); padding: var(--s3) var(--s5) var(--s5); border-bottom: 1px solid var(--rule); gap: 0; }
+  .menu-open .nav a { min-height: 44px; display: flex; align-items: center; }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 var(--s4); }
+    .layout { grid-template-columns: 1fr; gap: var(--s5); }
+    .layout .poster { position: static; max-width: 220px; }
+    .take { margin-top: var(--s6); }
+    .notes-toggle { bottom: var(--s3); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="home.html">Whut<span>Movie</span></a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="categories.html">Categories</a>
+      <a href="movies.html" aria-current="page">Movies</a>
+      <a href="#about">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false" onclick="var h=document.querySelector('.site-header');var o=h.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)">&#9776;</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <a class="crumb link" href="category.html">&larr; Back to Fuck Romance, All Hail Bromance</a>
+    <aside class="note"><b>Issue #12.</b> The label says where the link goes (the category you came from). Today it reads "Back to Movies" and, after a category &rarr; group &rarr; movie path, drops you into the group. Fix: carry a sanitised <code>?from=</code> through group pages too, and only accept known internal paths (also closes the small open-redirect risk).</aside>
+
+    <div class="layout">
+      <div class="poster"><img src="https://image.tmdb.org/t/p/w500/130H1gap9lFfiTF9iDrqNIkFvC9.jpg" width="500" height="750" alt="Poster of A Man Called Otto"></div>
+
+      <div>
+        <h1 class="display h1" style="margin:0">A Man Called Otto</h1>
+        <p class="meta">2022 &middot; 2h 06 <span class="est">(runtime illustrative)</span> &middot; Comedy, Drama</p>
+        <ul class="genres" aria-label="Genres"><li class="chip">Comedy</li><li class="chip">Drama</li></ul>
+
+        <figure class="take">
+          <span class="eyebrow">My take</span>
+          <blockquote>Grumpy man tries to be left alone but keeps accidentally becoming a decent human. The neighborhood refuses to let him self-destruct in peace.</blockquote>
+        </figure>
+        <aside class="note r"><b>Issue #7 / voice.</b> "My Take" was already first; now it's the star: a big Fraunces italic pull quote instead of a paragraph of body text.</aside>
+
+        <section class="block" aria-labelledby="w-h">
+          <h2 id="w-h">Where to watch</h2>
+          <div class="region"><span class="lbl">France</span><a class="btn btn-plat" style="--dot:#e50914" href="#">Netflix</a></div>
+          <p class="small">Looking from elsewhere, or after a different service? <a class="link" href="https://www.justwatch.com/fr/recherche?q=A+Man+Called+Otto" rel="noopener">Search on JustWatch</a></p>
+        </section>
+        <aside class="note"><b>Issues #2, #15.</b> Heading is English ("Où regarder" is gone), each button is region-labelled, and platforms are neutral buttons with a brand dot instead of Netflix-red blocks fighting the Bordeaux. If a film has no links, this block still renders with the "Blame licensing, not me" line.</aside>
+
+        <section class="block" aria-labelledby="s-h">
+          <h2 id="s-h">Official synopsis</h2>
+          <details class="syn">
+            <summary>Read the studio's version</summary>
+            <p>When a lively young family moves in next door, grumpy widower Otto Anderson meets his match in a quick-witted, pregnant woman named Marisol, leading to an unlikely friendship that turns his world upside down.</p>
+          </details>
+        </section>
+
+        <section class="block" aria-labelledby="f-h">
+          <h2 id="f-h">Featured in</h2>
+          <ul class="featured">
+            <li>
+              <span class="rank-numeral" aria-hidden="true">2</span>
+              <div>
+                <div class="t"><a href="category.html"><span class="muted" style="font-family:var(--font-body);font-weight:500;font-size:13px">#2 in </span>Fuck Romance, All Hail Bromance</a></div>
+                <p class="a">A fun slice of life</p>
+              </div>
+            </li>
+            <li>
+              <span class="rank-numeral" aria-hidden="true">3</span>
+              <div>
+                <div class="t"><a href="category.html"><span class="muted" style="font-family:var(--font-body);font-weight:500;font-size:13px">#3 in </span>Watch Me When Humanity Seems Hopeless</a></div>
+                <p class="a">No angle label yet</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+        <aside class="note"><b>Issues #9, #11.</b> Rank, category title and angle on one row. Gold is not used here: Otto is #2 and #3, and gold means #1 only. The second row shows the data gap (null angle) so the empty state gets designed, not discovered.</aside>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="wrap"><span class="credits">Programme notes by someone with opinions.</span><span>Design mock-up. Not production code.</span></div></footer>
+
+<button class="btn btn-ghost notes-toggle" onclick="document.body.classList.toggle('hide-notes')">Toggle notes</button>
+</body>
+</html>

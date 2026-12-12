@@ -20,6 +20,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-accent-text: var(--accent-text);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -86,8 +87,12 @@
   /* Input - slightly brighter border */
   --input: oklch(1 0 0 / 18%);
 
-  /* Ring - Bordeaux for focus */
-  --ring: oklch(0.35 0.15 20);
+  /* Ring - light, so keyboard focus is visible on slate (Bordeaux was invisible) */
+  --ring: oklch(0.92 0 0);
+
+  /* Lighter Bordeaux for small text (angle labels, links) on dark surfaces.
+     Primary Bordeaux stays for fills, badges and buttons. */
+  --accent-text: oklch(0.74 0.12 15);
 
   /* Contrast surface - for Bordeaux text to meet WCAG AA */
   --surface-contrast: oklch(0.98 0 0); /* near-white */

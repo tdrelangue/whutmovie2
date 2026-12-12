@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhutMovie — Categories (mock-up)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mnav { border-top: 1px solid var(--rule); background: var(--booth); padding: var(--s2) var(--s5) var(--s4); }
+.mnav a { display: flex; align-items: center; min-height: 48px; text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--rule); }
+.mnav a[aria-current="page"] { color: var(--bordeaux-lit); font-weight: 700; }
+@media (min-width: 761px) { .mnav { display: none !important; } }
+.notes { display: grid; gap: var(--s3); margin: var(--s5) 0; justify-items: start; }
+
+.page-head { padding: var(--s8) 0 var(--s5); }
+.page-head h1 { margin: var(--s3) 0 var(--s3); }
+.count-line { display: flex; align-items: baseline; gap: var(--s4); flex-wrap: wrap; }
+.count-big { font-family: var(--font-display); font-style: italic; font-size: 1.5rem; color: var(--bordeaux-lit); }
+
+/* Search + shelves */
+.finder { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: var(--s5) 0; background: var(--booth); }
+.finder label.big { display: block; font: 600 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s2); }
+.search { display: flex; gap: var(--s2); }
+.search input { flex: 1; min-width: 0; min-height: 52px; background: var(--slate); color: var(--text); border: 1px solid var(--rule-strong); border-radius: var(--r-btn); padding: 0 var(--s4); font: 400 1rem var(--font-body); }
+.search input::placeholder { color: var(--muted); }
+.search input:focus-visible { outline-offset: 0; border-color: var(--focus); }
+.search .btn { min-height: 52px; }
+.shelves { margin-top: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.shelves .eyebrow { margin-right: var(--s2); }
+.chip { font-family: var(--font-body); cursor: pointer; min-height: 40px; padding: 0 var(--s4); }
+.chip:hover { border-color: var(--text); }
+.chip[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; font-weight: 700; }
+@media (min-width: 761px) { .chip { min-height: 36px; } }
+.status { margin: var(--s4) 0 0; color: var(--muted); font-size: 14px; }
+
+/* Mood rows */
+.list { list-style: none; margin: var(--s5) 0 0; padding: 0; counter-reset: mood; }
+.row { position: relative; display: grid; gap: var(--s4); padding: var(--s5) var(--s3); border-bottom: 1px solid var(--rule); transition: background var(--fast); }
+.row:hover, .row:focus-within { background: var(--booth); }
+.row[hidden] { display: none; }
+@media (min-width: 760px) { .row { grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--s5); align-items: center; padding: var(--s5) var(--s4); } }
+.idx { display: none; font-family: var(--font-display); font-style: italic; font-size: 1.25rem; color: var(--muted); align-self: start; padding-top: 8px; }
+@media (min-width: 760px) { .idx { display: block; } }
+.row h2 { margin: 0 0 var(--s2); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.08; }
+.row h2 a { text-decoration: none; }
+.row h2 a::after { content: ""; position: absolute; inset: 0; }
+.row:hover h2 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.row .pitch { margin: 0 0 var(--s3); color: #cfc9c0; max-width: 60ch; }
+.order { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 14px; }
+.order li { display: flex; gap: 6px; align-items: baseline; }
+.order b { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; }
+.order li:first-child b { color: var(--marquee); }
+.minis { display: flex; gap: var(--s2); }
+.mini { width: 64px; position: relative; }
+.mini .poster { width: 100%; }
+.mini:first-child .poster { outline: 2px solid var(--marquee); }
+.mini .t { position: absolute; left: 4px; bottom: 0; font-size: 1.5rem; z-index: 2; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+.mini .poster { position: relative; }
+.mini .poster::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .85)); }
+@media (min-width: 900px) { .mini { width: 76px; } }
+.tag-line { font-size: 12px; color: var(--muted); margin-top: var(--s2); }
+.hidden-demo { margin-top: var(--s5); padding: var(--s4) var(--s5); border: 1px dashed var(--rule-strong); border-radius: var(--r-poster); color: var(--muted); font-size: 14px; }
+.hidden-demo b { color: var(--text); }
+.more { display: flex; flex-direction: column; align-items: center; gap: var(--s3); margin: var(--s7) 0 0; }
+.empty { display: none; padding: var(--s7) 0; text-align: center; }
+.empty.show { display: block; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="home.html">Whut<span>Movie</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="categories.html" aria-current="page">Categories</a>
+      <a href="movies.html">Movies</a>
+      <a href="#about">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu">&#9776;</button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Main (mobile)" hidden>
+    <a href="home.html">Home</a>
+    <a href="categories.html" aria-current="page">Categories</a>
+    <a href="movies.html">Movies</a>
+    <a href="#about">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">The programme</p>
+    <h1 class="display h1">Categories</h1>
+    <div class="count-line">
+      <span class="count-big">29 moods</span>
+      <p class="aside" style="margin:0">Three films each. Newest on top.</p>
+    </div>
+  </div>
+
+  <section class="finder" aria-label="Find a mood">
+    <div class="wrap">
+      <form role="search" id="search-form" onsubmit="return false">
+        <label class="big" for="q">Search</label>
+        <div class="search">
+          <input id="q" type="search" autocomplete="off" placeholder="Matches moods, films and descriptions: try “time loop”, “Carrey” or “ramen”">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+      </form>
+      <div class="shelves" role="group" aria-label="Shelves">
+        <span class="eyebrow">Shelves</span>
+        <button class="chip" type="button" data-shelf="all" aria-pressed="true">All moods</button>
+        <button class="chip" type="button" data-shelf="history" aria-pressed="false">History &amp; heavy</button>
+        <button class="chip" type="button" data-shelf="love" aria-pressed="false">Love &amp; friendship</button>
+        <button class="chip" type="button" data-shelf="laughs" aria-pressed="false">Big laughs</button>
+        <button class="chip" type="button" data-shelf="christmas" aria-pressed="false">Christmas</button>
+        <button class="chip" type="button" data-shelf="weird" aria-pressed="false">Weird &amp; clever</button>
+        <button class="chip" type="button" data-shelf="marathon" aria-pressed="false">Marathons</button>
+      </div>
+      <p class="status" role="status" aria-live="polite" id="status">Showing 10 of 29 moods</p>
+      <div class="notes" style="margin-bottom:0">
+        <aside class="note"><b>UX #10.</b> Search now also matches film titles and descriptions (type "ramen" or "Carrey" and the right mood appears), and the placeholder says so. The status line announces the result count to screen readers.</aside>
+        <aside class="note"><b>UX #10, #14.</b> Optional mood shelves replace the flat 31-item list. They are a chip row with <code>aria-pressed</code> and a check mark, so the active state is not colour-only. The shelves are curated by hand; a mood can sit on more than one shelf.</aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="list" id="list">
+      <li class="row" data-shelf="history weird" data-text="a full war in three movies world war ii hacksaw ridge indigènes schindler's list">
+        <span class="idx" aria-hidden="true">01</span>
+        <div>
+          <h2 class="display"><a href="category.html">A Full War in Three Movies</a></h2>
+          <p class="pitch">War movies usually give you one thing. These three each open a door into a part of World War II the other two don't touch.</p>
+          <ol class="order"><li><b>1</b>Hacksaw Ridge</li><li><b>2</b>Indigènes</li><li><b>3</b>Schindler's List</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/fnOMP6mjmOmZwmlC1n0K7ivrzt1.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/d78c7G8wDVGUTWH95tpuEGiK6IZ.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="marathon" data-text="the marathon you're ready for trilogies lord of the rings cornetto before sunrise">
+        <span class="idx" aria-hidden="true">02</span>
+        <div>
+          <h2 class="display"><a href="category.html">The Marathon You're Ready For</a></h2>
+          <p class="pitch">Trilogies built to be watched together: three films that form one complete thing. Clear your weekend.</p>
+          <ol class="order"><li><b>1</b>The Lord of the Rings</li><li><b>2</b>The Cornetto Trilogy</li><li><b>3</b>The Before Trilogy</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/dgXPhzNJH8HFTBjXPB177yNx6RI.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/kf1Jb1c2JAOqjuzA3H4oDM263uB.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="love" data-text="no baggage just feelings rom com romance about time when harry met sally me myself irene">
+        <span class="idx" aria-hidden="true">03</span>
+        <div>
+          <h2 class="display"><a href="category.html">No Baggage Just Feelings</a></h2>
+          <p class="pitch">Rom coms where nobody gets cheated on and the love actually means something when it lands.</p>
+          <ol class="order"><li><b>1</b>About Time</li><li><b>2</b>When Harry Met Sally</li><li><b>3</b>Me, Myself &amp; Irene</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/ls6zswrOZVhCXQBh96DlbnLBajM.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/rFOiFUhTMtDetqCGClC9PIgnC1P.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/rvRrcbLbpn7UJGRH1JupgHOeJFq.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="weird laughs" data-text="deliciously good food ramen eat-along tampopo chef delicatessen">
+        <span class="idx" aria-hidden="true">04</span>
+        <div>
+          <h2 class="display"><a href="category.html">Deliciously good</a></h2>
+          <p class="pitch">Three movies where food is the whole point. Pick one, make the food, eat while you watch. Bon appétit.</p>
+          <ol class="order"><li><b>1</b>Tampopo</li><li><b>2</b>Chef</li><li><b>3</b>Delicatessen</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/ArYdSuX3zY9fMsE4LqmBl7xJq5R.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/hyp8EXDmO4dSC8V6Q5jU7gD1kcg.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/gNtOgQHxE5B8e08zuNRAdDpmK5Z.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="love laughs" data-text="fuck romance all hail bromance friendship our friend a man called otto tag">
+        <span class="idx" aria-hidden="true">05</span>
+        <div>
+          <h2 class="display"><a href="category.html">Fuck Romance, All Hail Bromance</a></h2>
+          <p class="pitch">Movies about people who stick around, grow together and matter to each other without it turning into a romance.</p>
+          <ol class="order"><li><b>1</b>Our friend</li><li><b>2</b>A Man Called Otto</li><li><b>3</b>Tag</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/vg9C5LttsKBqoLuqeQvOXaeBGiD.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/130H1gap9lFfiTF9iDrqNIkFvC9.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/eXXpuW2xaq5Aen9N5prFlARVIvr.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="laughs weird" data-text="the sports you never hear about bobsleigh figure skating racewalking rasta rockets cool runnings i tonya racewalkers">
+        <span class="idx" aria-hidden="true">06</span>
+        <div>
+          <h2 class="display"><a href="category.html">The sports you never hear about</a></h2>
+          <p class="pitch">Movies that throw you into a sport you've barely heard of and somehow make you care anyway.</p>
+          <ol class="order"><li><b>1</b>Rasta Rockets (Cool Runnings)</li><li><b>2</b>I, Tonya</li><li><b>3</b>Racewalkers</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/6fXuGEb7EqGmAeUodxm7l5ELPZ.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/6gNXwSHxaksR1PjVZRqNapmkgj3.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/pIjr6zMhT7k7NHa06rYTSgyc6C2.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="christmas love" data-text="getting hallmarked for christmas hallmark snow small town 12 dates of christmas christmas under wraps falling for christmas">
+        <span class="idx" aria-hidden="true">07</span>
+        <div>
+          <h2 class="display"><a href="category.html">Getting Hallmarked for Christmas</a></h2>
+          <p class="pitch">The warm beige blanket of Christmas movies, each with a smidge of nutmeg. Vibes, not stakes. Hot chocolate, not plot.</p>
+          <ol class="order"><li><b>1</b>12 Dates of Christmas</li><li><b>2</b>Christmas Under Wraps</li><li><b>3</b>Falling for Christmas</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/26X4Lldt6bwLnrX6kkLfUZTLojw.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/r2tadWhvP5oyRma1aYrVtAIQMe9.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/zgtkXLJagDMlW4iXTCojL5guDeu.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="weird love" data-text="time does weird things time travel benjamin button the lake house tenet">
+        <span class="idx" aria-hidden="true">08</span>
+        <div>
+          <h2 class="display"><a href="category.html">Time Does Weird Things</a></h2>
+          <p class="pitch">Slice of life, romance, action. Same problem: time won't behave.</p>
+          <ol class="order"><li><b>1</b>The Curious Case of Benjamin Button</li><li><b>2</b>The Lake House</li><li><b>3</b>Tenet</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/26wEWZYt6yJkwRVkjcbwJEFh9IS.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/tHpc1118dYWLnHZleGhwZxRbpae.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/aCIFMriQh8rvhxpN1IWGgvH0Tlg.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="laughs weird" data-text="the jim fucking carrey category jim carrey eternal sunshine the mask grinch">
+        <span class="idx" aria-hidden="true">09</span>
+        <div>
+          <h2 class="display"><a href="category.html">The Jim FUCKING Carrey Category</a></h2>
+          <p class="pitch">Elastic-face chaos, emotional whiplash, and jokes that should not work but do. He is a genre. Deal with it.</p>
+          <ol class="order"><li><b>1</b>Eternal Sunshine of the Spotless Mind</li><li><b>2</b>The Mask</li><li><b>3</b>How the Grinch Stole Christmas</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/jPC2eYub74zwf2tPGVtzSlBW6Oy.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/1WZbbPApEivA421gCOluuzMMKCk.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+      <li class="row" data-shelf="weird laughs" data-text="movies with a fuck ton of songs but is not a musical footloose 8 mile school of rock music">
+        <span class="idx" aria-hidden="true">10</span>
+        <div>
+          <h2 class="display"><a href="category.html">Movies with a fuck ton of songs but is NOT a musical</a></h2>
+          <p class="pitch">Music everywhere because the world is loud. You'll leave with songs stuck in your head without a single "musical number".</p>
+          <ol class="order"><li><b>1</b>Footloose</li><li><b>2</b>8 Mile</li><li><b>3</b>School of Rock</li></ol>
+        </div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/9JEDjBCXCx3eKTSkXwispf0UN3O.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral rank-1">1</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/7BmQj8qE1FLuLTf7Xjf9sdIHzoa.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">2</span></div></div>
+          <div class="mini"><div class="poster"><img src="https://image.tmdb.org/t/p/w500/zXLXaepIBvFVLU25DH3wv4IPSbe.jpg" alt="" loading="lazy" width="76" height="114"><span class="t rank-numeral">3</span></div></div>
+        </div>
+      </li>
+    </ul>
+
+    <p class="empty" id="empty" role="status"><span class="display h3">Nothing in the programme matches that.</span><br><span class="aside">Try a film title or a feeling: "friendship", "Christmas", "time".</span></p>
+
+    <div class="notes">
+      <aside class="note"><b>UX #10.</b> Titles are shown in full, with no <code>line-clamp</code>, so "Movies with a fuck ton of songs but is NOT a musical" keeps its punchline. Each row shows a 1-2 line pitch, the three picks by name (readable at a glance) and 3 mini posters. #1 is the only gold one. The mini posters are decorative (<code>alt=""</code>) because the same information is in the ordered text list.</aside>
+      <aside class="note"><b>Diagnostic #9, "exactly 3".</b> Categories with fewer than 3 ranked picks are hidden from this public list (data rule, not a visual one). Nothing in the product shows a gap.</aside>
+    </div>
+
+    <div class="hidden-demo" role="note">
+      <b>Not rendered above:</b> "Dad Movies" (2 ranked picks) and "Untitled draft" (0 picks). In the proposed build they are filtered out by <code>picks.length === 3</code> and stay available in the admin. This box is an annotation, not part of the product. <span class="aside">Hence "29 moods": 31 categories minus the 2 incomplete ones, for this mock-up.</span>
+    </div>
+
+    <div class="more">
+      <button class="btn btn-ghost" type="button">Show the next 10 moods</button>
+      <p class="muted" style="margin:0;font-size:14px">10 of 29 shown &middot; 19 more</p>
+    </div>
+    <div class="notes">
+      <aside class="note"><b>UX #10.</b> A "show next 10" button replaces an endless 31-item scroll. Focus stays on the button, and new rows are announced through the status line.</aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="credits">Three films. One mood. Zero algorithm.</span>
+    <span><a class="link" href="home.html">Home</a> &middot; <a class="link" href="movies.html">Movies</a> &middot; <a class="link" href="contact.html">Contact</a></span>
+  </div>
+</footer>
+
+<button class="btn btn-ghost notes-toggle" style="background: var(--booth)" onclick="document.body.classList.toggle('hide-notes')">Toggle notes</button>
+
+<script>
+(function () {
+  var btn = document.getElementById('menu-btn');
+  var nav = document.getElementById('mnav');
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav.hidden = open;
+  });
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#list .row'));
+  var q = document.getElementById('q');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var status = document.getElementById('status');
+  var empty = document.getElementById('empty');
+  var shelf = 'all';
+
+  function apply() {
+    var term = q.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var inShelf = shelf === 'all' || row.dataset.shelf.split(' ').indexOf(shelf) !== -1;
+      var inText = !term || row.dataset.text.indexOf(term) !== -1;
+      row.hidden = !(inShelf && inText);
+      if (!row.hidden) shown += 1;
+    });
+    var filtered = shelf !== 'all' || term;
+    status.textContent = filtered
+      ? shown + ' of 29 moods match'
+      : 'Showing 10 of 29 moods';
+    empty.classList.toggle('show', shown === 0);
+  }
+
+  q.addEventListener('input', apply);
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      shelf = chip.dataset.shelf;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>

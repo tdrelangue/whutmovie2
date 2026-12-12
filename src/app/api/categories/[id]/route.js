@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 
@@ -64,6 +65,11 @@ export async function GET(request, { params }) {
  * Body: { title?, description?, picks?, honorableMentions? }
  */
 export async function PATCH(request, { params }) {
+  // Writes are admin-only: this route is outside the /admin middleware.
+  if (!(await getCurrentUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -147,6 +153,11 @@ export async function PATCH(request, { params }) {
  * Delete a category
  */
 export async function DELETE(request, { params }) {
+  // Writes are admin-only: this route is outside the /admin middleware.
+  if (!(await getCurrentUser())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const { id } = await params;
 

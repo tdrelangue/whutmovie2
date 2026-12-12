@@ -18,6 +18,7 @@ model Movie {
   year        Int?
   tmdbId      Int?     // TMDB movie ID — cached by sync script, can be set manually in admin
   posterUrl   String?  // TMDB poster image URL (w500), populated by sync script
+  runtime     Int?     // Length in minutes, from TMDB (sync script or admin "Fetch from TMDB")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

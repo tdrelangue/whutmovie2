@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · WhutMovie admin mock-up</title>
+<link rel="stylesheet" href="admin.css">
+<style>
+  .login { min-height: calc(100vh - 34px); display: grid; place-items: center; padding: 24px; }
+  .login .panel { width: min(380px, 100%); }
+  .login .brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .login .brand span { color: var(--bordeaux-text); }
+  .login .btn-primary { width: 100%; justify-content: center; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="mockbar"><strong>Admin mock-up</strong> <a href="index.html">All admin screens</a> <button type="button" id="err" aria-pressed="false">Show wrong password</button></div>
+<main class="login" id="main">
+  <form class="panel" onsubmit="event.preventDefault(); location.href='dashboard.html'">
+    <p class="brand">Whut<span>Movie</span> admin</p>
+    <p class="sub" style="margin:0 0 18px">Sign in to edit the site.</p>
+    <div class="banner error" role="alert" id="errBanner" hidden><span>⚠</span><div><strong>Wrong username or password.</strong><span>After 5 wrong tries, wait 15 minutes.</span></div></div>
+    <div class="field"><label for="u">Username</label><input type="text" id="u" autocomplete="username" required></div>
+    <div class="field"><label for="p">Password</label><input type="password" id="p" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+    <p class="small muted" style="margin:14px 0 0"><a href="../category-v2.html">← Back to the site</a></p>
+  </form>
+  <aside class="notes" style="position:fixed;right:16px;bottom:16px;max-width:340px;margin:0" aria-label="Mock-up notes">
+    <h2>What changed (mock-up notes)</h2>
+    <ol>
+      <li>The login stands alone. Today it shows the whole admin menu (Movies, Categories, Data…) to people who aren't signed in.</li>
+      <li>The fields tell password managers what they are (username / current password).</li>
+      <li>A wrong password gets a clear message. Proposed: lock sign-in for 15 minutes after 5 wrong tries. Today the admin login has no limit, so a password can be guessed endlessly.</li>
+    </ol>
+  </aside>
+</main>
+<script>
+  document.getElementById("err").addEventListener("click", function () {
+    var b = document.getElementById("errBanner");
+    b.hidden = !b.hidden;
+    this.setAttribute("aria-pressed", String(!b.hidden));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhutMovie — UX/UI overhaul mock-ups</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  main { padding: var(--s8) 0; }
+  .intro { max-width: 68ch; }
+  .intro p { color: #d8d2c9; }
+  .screens { list-style: none; padding: 0; margin: var(--s7) 0 0; display: grid; gap: var(--s3); }
+  .screens a { display: grid; grid-template-columns: 64px 1fr auto; gap: var(--s5); align-items: baseline; padding: var(--s5) 0; border-top: 1px solid var(--rule); text-decoration: none; }
+  .screens li:last-child a { border-bottom: 1px solid var(--rule); }
+  .screens a:hover .display { color: var(--bordeaux-lit); }
+  .screens .num { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 2.5rem; color: var(--muted); line-height: 1; }
+  .screens li:first-child .num { color: var(--marquee); }
+  .screens p { margin: var(--s2) 0 0; color: var(--muted); }
+  .screens .tag { font-size: 13px; color: var(--muted); }
+  .palette { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s7); }
+  .sw { width: 120px; font-size: 12px; color: var(--muted); }
+  .sw div { height: 56px; border-radius: var(--r-poster); border: 1px solid var(--rule); margin-bottom: var(--s2); }
+  @media (max-width: 600px) { .screens a { grid-template-columns: 40px 1fr; } .screens .tag { display: none; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap"><a class="logo" href="index.html">Whut<span>Movie</span></a><span class="eyebrow">Overhaul mock-ups · Dec 2026</span></div></header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <p class="eyebrow">Late Show Programme</p>
+    <h1 class="display h1">The same friend, a better programme.</h1>
+    <p class="lead">These mock-ups use real WhutMovie data: titles, posters, angle labels and streaming links. The yellow notes explain each change and the diagnostic issue it fixes. Use the <b>Toggle notes</b> button on each page to see the clean design. Runtime values are illustrative, because the field doesn't exist yet.</p>
+    <p><a class="link" href="../README.md">Read the diagnostic</a> · <a class="link" href="../shots/">Current-site screenshots</a></p>
+  </div>
+  <ol class="screens">
+    <li><a href="admin/index.html"><span class="num">A</span><span><span class="display h3">Admin, redesigned (13 screens)</span><p>One menu, searchable lists, a search picker for picks, locked addresses, confirmations before every delete, one save bar per page. Real data.</p></span><span class="tag">New</span></a></li>
+    <li><a href="category-v2.html"><span class="num">1b</span><span><span class="display h3">Category v2 (your palette)</span><p>Your full intro before the picks, small posters beside the text on phones, honorable mentions always visible. Real data for 3 categories.</p></span><span class="tag">Latest</span></a></li>
+    <li><a href="category.html"><span class="num">1</span><span><span class="display h3">Category: A Full War in Three Movies</span><p>The 3 picks come first. #1 spotlight, #2 and #3 ticket stubs, a compare strip, and "where to watch" that always shows.</p></span><span class="tag">Core screen</span></a></li>
+    <li><a href="home.html"><span class="num">2</span><span><span class="display h3">Home</span><p>Approved copy unchanged. Editorial hero, moods shown as programme rows, a slim "fresh in" strip.</p></span><span class="tag">Entry</span></a></li>
+    <li><a href="movie.html"><span class="num">3</span><span><span class="display h3">Movie: A Man Called Otto</span><p>"My Take" leads as a pull quote. Where to watch, then Featured in with rank and angle. Honest back link.</p></span><span class="tag">Decision</span></a></li>
+    <li><a href="categories.html"><span class="num">4</span><span><span class="display h3">All moods</span><p>A programme you can search by mood, film or line, with full titles and mini posters.</p></span><span class="tag">Browse</span></a></li>
+    <li><a href="movies.html"><span class="num">5</span><span><span class="display h3">Movies</span><p>Catalogue cards that say where each film ranks. One scrollable filter row. Typographic fallback poster.</p></span><span class="tag">Browse</span></a></li>
+    <li><a href="contact.html"><span class="num">6</span><span><span class="display h3">Contact</span><p>A form that actually sends, with accessible errors and an in-voice success state.</p></span><span class="tag">Fix</span></a></li>
+  </ol>
+  <div class="palette" aria-label="Palette">
+    <div class="sw"><div style="background:#232c33"></div>Slate #232C33</div>
+    <div class="sw"><div style="background:#1a1e22"></div>Booth #1A1E22</div>
+    <div class="sw"><div style="background:#6d071a"></div>Bordeaux #6D071A</div>
+    <div class="sw"><div style="background:#e8788a"></div>Bordeaux Lit #E8788A</div>
+    <div class="sw"><div style="background:#e3b04b"></div>Marquee #E3B04B (#1 only)</div>
+    <div class="sw"><div style="background:#efe6d8"></div>Paper #EFE6D8</div>
+  </div>
+</main>
+<footer class="site-footer"><div class="wrap"><span class="credits">Fraunces + Geist · tokens.css</span><span>Mock-ups only, not app code</span></div></footer>
+</body>
+</html>
