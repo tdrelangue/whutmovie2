@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +26,8 @@ async function getGenres() {
 
 async function createGenre(formData) {
   "use server";
+
+  await requireAdmin();
 
   const name = formData.get("name")?.toString().trim();
 
@@ -52,6 +54,8 @@ async function createGenre(formData) {
 
 async function deleteGenre(formData) {
   "use server";
+
+  await requireAdmin();
 
   const id = formData.get("id")?.toString();
   if (!id) return;

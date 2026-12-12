@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { prisma } from "./prisma";
 
 const SALT_ROUNDS = 12;
@@ -164,4 +165,16 @@ export async function isAuthenticated() {
 export async function getCurrentUser() {
   const session = await getSession();
   return session?.user ?? null;
+}
+
+/**
+ * Guard for admin server actions. Server actions are public POST endpoints and
+ * the middleware only checks that a session cookie exists, so every action that
+ * writes data must verify the session itself. Sends anyone not signed in to the
+ * login page.
+ */
+export async function requireAdmin() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/admin/login");
+  return user;
 }

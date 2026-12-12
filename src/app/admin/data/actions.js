@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 
 function slugify(text) {
   return text
@@ -16,6 +17,11 @@ function slugify(text) {
 }
 
 export async function importData(prevState, formData) {
+  // Server actions are public endpoints: check the admin session here too.
+  if (!(await getCurrentUser())) {
+    return { error: "You're not signed in anymore. Sign in again." };
+  }
+
   const file = formData.get("file");
 
   if (!file || !file.size) {

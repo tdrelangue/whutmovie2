@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +33,8 @@ async function getMovies() {
 
 async function saveGroup(formData) {
   "use server";
+
+  await requireAdmin();
   const id = formData.get("id")?.toString();
   const title = formData.get("title")?.toString().trim();
   const description = formData.get("description")?.toString().trim() || null;
@@ -67,6 +69,8 @@ async function saveGroup(formData) {
 
 async function addMember(formData) {
   "use server";
+
+  await requireAdmin();
   const groupId = formData.get("groupId")?.toString();
   const movieId = formData.get("movieId")?.toString();
   if (!groupId || !movieId) return;

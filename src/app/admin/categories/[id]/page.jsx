@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +63,8 @@ async function getGroups() {
 async function saveCategory(formData) {
   "use server";
 
+  await requireAdmin();
+
   const id = formData.get("id")?.toString();
   const title = formData.get("title")?.toString().trim();
   const description = formData.get("description")?.toString().trim();
@@ -113,6 +115,8 @@ async function saveCategory(formData) {
 async function assignPick(formData) {
   "use server";
 
+  await requireAdmin();
+
   const categoryId = formData.get("categoryId")?.toString();
   const movieId = formData.get("movieId")?.toString();
   const isHonorable = formData.get("isHonorable") === "true";
@@ -143,6 +147,8 @@ async function assignPick(formData) {
 async function removePick(formData) {
   "use server";
 
+  await requireAdmin();
+
   const categoryId = formData.get("categoryId")?.toString();
   const movieId = formData.get("movieId")?.toString();
   if (!categoryId || !movieId) return;
@@ -159,6 +165,8 @@ async function removePick(formData) {
 
 async function assignGroup(formData) {
   "use server";
+
+  await requireAdmin();
   const categoryId = formData.get("categoryId")?.toString();
   const groupId = formData.get("groupId")?.toString();
   const isHonorable = formData.get("isHonorable") === "true";
@@ -185,6 +193,8 @@ async function assignGroup(formData) {
 
 async function removeGroup(formData) {
   "use server";
+
+  await requireAdmin();
   const id = formData.get("id")?.toString();
   const categoryId = formData.get("categoryId")?.toString();
   if (!id) return;
