@@ -11,10 +11,12 @@ export function TmdbFetchPanel({
   initialTmdbId,
   initialDescription,
   initialPosterUrl,
+  initialRuntime,
 }) {
   const [description, setDescription] = useState(initialDescription || "");
   const [posterUrl, setPosterUrl] = useState(initialPosterUrl || "");
   const [tmdbId, setTmdbId] = useState(initialTmdbId || "");
+  const [runtime, setRuntime] = useState(initialRuntime || "");
   const [preview, setPreview] = useState(null); // { tmdbId, posterUrl, description, tmdbTitle }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -52,6 +54,7 @@ export function TmdbFetchPanel({
     if (preview.description) setDescription(preview.description);
     if (preview.posterUrl) setPosterUrl(preview.posterUrl);
     if (preview.tmdbId) setTmdbId(String(preview.tmdbId));
+    if (preview.runtime) setRuntime(String(preview.runtime));
     setPreview(null);
   }
 
@@ -78,6 +81,25 @@ export function TmdbFetchPanel({
           value={tmdbId}
           onChange={(e) => setTmdbId(e.target.value)}
           placeholder="e.g. 496243"
+          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        />
+      </div>
+
+      {/* Runtime — filled by "Fetch from TMDB", can be typed by hand */}
+      <div className="space-y-2">
+        <label htmlFor="runtime" className="block text-sm font-medium">
+          Runtime{" "}
+          <span className="text-muted-foreground font-normal">(minutes)</span>
+        </label>
+        <input
+          id="runtime"
+          name="runtime"
+          type="number"
+          min="1"
+          max="1000"
+          value={runtime}
+          onChange={(e) => setRuntime(e.target.value)}
+          placeholder="e.g. 108"
           className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
@@ -119,6 +141,9 @@ export function TmdbFetchPanel({
           <p className="text-sm font-medium">
             TMDB found: <span className="text-foreground">{preview.tmdbTitle}</span>
             <span className="text-muted-foreground ml-2">#{preview.tmdbId}</span>
+            {preview.runtime && (
+              <span className="text-muted-foreground ml-2">· {preview.runtime} min</span>
+            )}
           </p>
 
           <div className="flex gap-4 flex-wrap">

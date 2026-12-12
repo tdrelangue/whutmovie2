@@ -38,6 +38,7 @@ export async function GET(request) {
       ? `https://image.tmdb.org/t/p/w500${data.poster_path}`
       : null,
     description: data.overview || null,
+    runtime: data.runtime > 0 ? data.runtime : null,
     tmdbTitle: data.title,
   });
 }

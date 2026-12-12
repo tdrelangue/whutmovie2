@@ -12,6 +12,7 @@ const EMPTY_FIELDS = {
   whutSummary: "",
   description: "",
   posterUrl: "",
+  runtime: "",
   tmdbId: "",
 };
 
@@ -68,6 +69,7 @@ export function NewMovieForm({ createAction, genres }) {
       description: preview.description || f.description,
       posterUrl: preview.posterUrl || f.posterUrl,
       tmdbId: preview.tmdbId ? String(preview.tmdbId) : f.tmdbId,
+      runtime: preview.runtime ? String(preview.runtime) : f.runtime,
     }));
     setPreview(null);
   }
@@ -86,6 +88,7 @@ export function NewMovieForm({ createAction, genres }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <input type="hidden" name="posterUrl" value={fields.posterUrl} />
+      <input type="hidden" name="runtime" value={fields.runtime} />
 
       {success && (
         <div className="rounded-md bg-green-500/10 border border-green-500/30 px-4 py-3 text-sm text-green-400">

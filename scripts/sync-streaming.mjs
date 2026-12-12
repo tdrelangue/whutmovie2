@@ -6,6 +6,7 @@
  *
  * What it syncs per movie:
  *   - posterUrl  — stored directly on Movie (https://image.tmdb.org/t/p/w500/...)
+ *   - runtime    — length in minutes, stored on Movie
  *   - StreamingLink rows (source = "TMDB") for FR and BE flatrate providers
  *
  * Manually-added streaming links (source = "MANUAL") are never touched.
@@ -119,8 +120,15 @@ async function main() {
       ? `https://image.tmdb.org/t/p/w500${posterPath}`
       : null;
 
-    if (posterUrl) {
-      await prisma.movie.update({ where: { id: movie.id }, data: { posterUrl } });
+    // 3b. Store runtime (minutes). TMDB sends 0 or null when it doesn't know.
+    const runtime = movieData.runtime > 0 ? movieData.runtime : null;
+
+    const movieUpdate = {
+      ...(posterUrl && { posterUrl }),
+      ...(runtime && { runtime }),
+    };
+    if (Object.keys(movieUpdate).length > 0) {
+      await prisma.movie.update({ where: { id: movie.id }, data: movieUpdate });
     }
 
     // 4. Build new TMDB-sourced streaming links
@@ -156,7 +164,8 @@ async function main() {
       ? newLinks.map((l) => `${l.platform} (${l.region})`).join(", ")
       : "no subscription providers found";
 
-    console.log(`${posterMark} ✓  ${movie.title} — ${streamingSummary}`);
+    const runtimeMark = runtime ? `${runtime} min` : "no runtime";
+    console.log(`${posterMark} ✓  ${movie.title} — ${runtimeMark} — ${streamingSummary}`);
     synced++;
   }
 

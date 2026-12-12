@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { parseRuntime } from "@/lib/runtime";
 import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,8 @@ async function getGenres() {
 async function updateMovie(formData) {
   "use server";
 
+  await requireAdmin();
+
   const id = formData.get("id")?.toString();
   const title = formData.get("title")?.toString().trim();
   const whutSummary = formData.get("whutSummary")?.toString().trim();
@@ -49,6 +52,7 @@ async function updateMovie(formData) {
   const tmdbIdStr = formData.get("tmdbId")?.toString().trim();
   const tmdbId = tmdbIdStr ? parseInt(tmdbIdStr) : null;
   const posterUrl = formData.get("posterUrl")?.toString().trim() || null;
+  const runtime = parseRuntime(formData.get("runtime"));
   const genreIds = formData.getAll("genres").map((g) => g.toString());
 
   if (!id || !title || !whutSummary) {
@@ -67,6 +71,7 @@ async function updateMovie(formData) {
         description,
         year,
         tmdbId,
+        runtime,
         ...(posterUrl !== null && { posterUrl }),
         genres: {
           set: genreIds.map((gid) => ({ id: gid })),
@@ -90,6 +95,8 @@ async function updateMovie(formData) {
 async function deleteMovie(formData) {
   "use server";
 
+  await requireAdmin();
+
   const id = formData.get("id")?.toString();
   if (!id) return;
 
@@ -103,6 +110,8 @@ async function deleteMovie(formData) {
 
 async function addStreamingLink(formData) {
   "use server";
+
+  await requireAdmin();
 
   const movieId = formData.get("movieId")?.toString();
   const platform = formData.get("platform")?.toString();
@@ -214,6 +223,7 @@ export default async function EditMoviePage({ params }) {
               initialTmdbId={movie.tmdbId ? String(movie.tmdbId) : ""}
               initialDescription={movie.description || ""}
               initialPosterUrl={movie.posterUrl || ""}
+              initialRuntime={movie.runtime ? String(movie.runtime) : ""}
             />
 
             <div className="space-y-2">

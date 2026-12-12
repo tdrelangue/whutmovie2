@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { parseRuntime } from "@/lib/runtime";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +37,8 @@ async function getGenres() {
 async function createMovie(formData) {
   "use server";
 
+  await requireAdmin();
+
   const title = formData.get("title")?.toString().trim();
   const whutSummary = formData.get("whutSummary")?.toString().trim();
   const description = formData.get("description")?.toString().trim() || null;
@@ -44,6 +47,7 @@ async function createMovie(formData) {
   const tmdbIdStr = formData.get("tmdbId")?.toString().trim();
   const tmdbId = tmdbIdStr ? parseInt(tmdbIdStr) : null;
   const posterUrl = formData.get("posterUrl")?.toString().trim() || null;
+  const runtime = parseRuntime(formData.get("runtime"));
   const genreIds = formData.getAll("genres").map((g) => g.toString());
 
   if (!title || !whutSummary) return;
@@ -59,6 +63,7 @@ async function createMovie(formData) {
         description,
         year,
         tmdbId,
+        runtime,
         posterUrl,
         genres: { connect: genreIds.map((id) => ({ id })) },
       },
@@ -73,6 +78,8 @@ async function createMovie(formData) {
 
 async function deleteMovie(formData) {
   "use server";
+
+  await requireAdmin();
 
   const id = formData.get("id")?.toString();
   if (!id) return;
