@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { movieFacts } from "@/components/category-pick";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -129,8 +130,8 @@ export default async function MovieDetailPage({ params, searchParams }) {
           <h1 className="text-4xl font-bold tracking-tight leading-tight">
             {movie.title}
           </h1>
-          {movie.year && (
-            <p className="text-xl text-muted-foreground">{movie.year}</p>
+          {movieFacts(movie) && (
+            <p className="text-xl text-muted-foreground">{movieFacts(movie)}</p>
           )}
           {movie.genres.length > 0 && (
             <div className="flex flex-wrap gap-2">
