@@ -12,6 +12,7 @@ const NAV = [
     { href: "/admin/groups", label: "Groups", count: "groups" },
     { href: "/admin/genres", label: "Genres", count: "genres" },
   ] },
+  { group: "Visitors", items: [{ href: "/admin/messages", label: "Messages", count: "unreadMessages" }] },
   { group: "Easter egg", items: [{ href: "/admin/riddles", label: "Riddles", count: "riddles" }] },
   { group: "Settings", items: [
     { href: "/admin/data", label: "Backup & import" },

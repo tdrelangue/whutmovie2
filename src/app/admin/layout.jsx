@@ -4,14 +4,16 @@ import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin/kit/admin-shell";
 
 async function getCounts() {
-  const [movies, categories, groups, genres, riddles] = await Promise.all([
+  const [movies, categories, groups, genres, riddles, unreadMessages] = await Promise.all([
     prisma.movie.count(),
     prisma.category.count(),
     prisma.movieGroup.count(),
     prisma.genre.count(),
     prisma.qpubRiddle.count(),
+    prisma.contactMessage.count({ where: { readAt: null } }),
   ]);
-  return { movies, categories, groups, genres, riddles };
+  // The menu shows the unread count only when there is one.
+  return { movies, categories, groups, genres, riddles, unreadMessages: unreadMessages || null };
 }
 
 // Signed out (the login page) gets no menu; every other admin page

@@ -8,13 +8,16 @@ import { Textarea } from "@/components/ui/textarea";
 export default function ContactForm() {
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
     setErrors({});
+    setServerError("");
     setStatus("submitting");
 
-    const formData = new FormData(event.target);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const data = {
       name: formData.get("name")?.toString().trim() || "",
       email: formData.get("email")?.toString().trim() || "",
@@ -43,21 +46,33 @@ export default function ContactForm() {
       return;
     }
 
-    // Simulate form submission (no actual email sending)
-    // In production, you would send this to an API endpoint
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    console.log("Contact form submission:", data);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, website: formData.get("website")?.toString() || "" }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (result.errors) setErrors(result.errors);
+        setServerError(result.errors ? "" : result.error || "Something went wrong. Please try again.");
+        setStatus(result.errors ? "idle" : "error");
+        return;
+      }
+    } catch {
+      setServerError("Couldn't reach the site. Check your connection and try again.");
+      setStatus("error");
+      return;
+    }
     setStatus("success");
-    event.target.reset();
+    form.reset();
   }
 
   if (status === "success") {
     return (
       <div
         className="text-center py-8 space-y-4"
-        role="alert"
-        aria-live="polite"
+        role="status"
       >
         <div className="text-4xl">✓</div>
         <h3 className="text-lg font-semibold">Message Sent</h3>
@@ -72,7 +87,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-6 relative" noValidate>
       <div className="space-y-2">
         <label htmlFor="name" className="block text-sm font-medium">
           Name <span className="text-destructive">*</span>
@@ -135,13 +150,19 @@ export default function ContactForm() {
         )}
       </div>
 
+      {/* Hidden from people; bots that fill it in are ignored. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
       <Button type="submit" className="w-full" disabled={status === "submitting"}>
         {status === "submitting" ? "Sending..." : "Send Message"}
       </Button>
 
       {status === "error" && (
         <p className="text-sm text-destructive text-center" role="alert" aria-live="assertive">
-          Something went wrong. Please try again.
+          {serverError}
         </p>
       )}
     </form>
