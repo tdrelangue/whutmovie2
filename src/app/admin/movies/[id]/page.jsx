@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { formatRuntime } from "@/lib/runtime";
 import { STREAMING_PLATFORMS } from "@/lib/streaming-platforms";
-import { AddLinkForm } from "@/components/admin/add-link-form";
+import { ManualLinks } from "@/components/admin/manual-links";
 import { MovieForm } from "@/components/admin/movie-form";
 import { PlaceInCategory } from "@/components/admin/place-in-category";
 import { ConfirmForm } from "@/components/admin/kit/confirm-form";
@@ -25,7 +25,6 @@ const MESSAGES = {
   placed: "Added to the category.",
   "placed-demoted": "Added. The film that held that rank is now an honorable mention.",
   removed: "Removed from the category. The film is still in your library.",
-  "link-removed": "Streaming link removed.",
   "error:slug-taken": "Another film already uses that address. Nothing changed.",
   "error:slug-empty": "The new address was empty. Nothing changed.",
   "error:no-category": "Choose a category first.",
@@ -75,7 +74,8 @@ function CategoryList({ movie }) {
 
 function StreamingPanel({ movie }) {
   const fromTmdb = movie.streamingLinks.filter((l) => l.source === "TMDB");
-  const manual = movie.streamingLinks.filter((l) => l.source !== "TMDB");
+  const manual = movie.streamingLinks.filter((l) => l.source !== "TMDB").reverse()
+    .map((l) => ({ id: l.id, url: l.url, region: l.region, label: label(STREAMING_PLATFORMS, l.platform) }));
   return (
     <section className="panel" aria-labelledby="watch-h">
       <h2 id="watch-h">Where to watch</h2>
@@ -84,20 +84,9 @@ function StreamingPanel({ movie }) {
         {fromTmdb.length ? fromTmdb.map((l) => <span key={l.id} className="tag">{label(STREAMING_PLATFORMS, l.platform)} · {l.region}</span>) : <span className="small muted">None. The public page points to JustWatch.</span>}
       </div>
       <div className="small muted">Added by you (kept by the sync):</div>
-      <ul className="todo">
-        {manual.map((l) => (
-          <li key={l.id}>
-            <a className="small" href={l.url} target="_blank" rel="noopener noreferrer">{label(STREAMING_PLATFORMS, l.platform)} · {l.region}</a>
-            <ConfirmForm action={deleteStreamingLink} fields={{ id: l.id, movieId: movie.id }} trigger="Remove" triggerClassName="btn btn-sm btn-ghost"
-              title="Remove this link?" body={l.url} confirmLabel="Remove link" />
-          </li>
-        ))}
-        {manual.length === 0 && <li className="small muted">None</li>}
-      </ul>
-      <details style={{ marginTop: 8 }}>
-        <summary className="btn btn-sm">+ Add a link</summary>
-        <AddLinkForm action={addStreamingLink} movieId={movie.id} />
-      </details>
+      <div style={{ marginTop: 6 }}>
+        <ManualLinks addAction={addStreamingLink} removeAction={deleteStreamingLink} movieId={movie.id} links={manual} />
+      </div>
     </section>
   );
 }

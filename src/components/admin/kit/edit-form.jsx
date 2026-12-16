@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { SubmitButton } from "./submit-button";
 
 const DirtyContext = createContext(() => {});
 
@@ -9,15 +9,6 @@ const DirtyContext = createContext(() => {});
 // returned function when they change so the save bar knows.
 export function useMarkDirty() {
   return useContext(DirtyContext);
-}
-
-function SaveButton({ label, isDirty }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn btn-primary" disabled={pending || !isDirty}>
-      {pending ? "Saving…" : label}
-    </button>
-  );
 }
 
 function stateText(isDirty, isNew) {
@@ -71,7 +62,7 @@ export function EditForm({ action, saveLabel = "Save changes", isNew = false, ch
         <span className={`state${isDirty && !isNew ? " dirty" : ""}`} aria-live="polite">{stateText(isDirty, isNew)}</span>
         <div style={{ display: "flex", gap: 8 }}>
           {!isNew && isDirty && <button type="button" className="btn btn-ghost" onClick={handleDiscard}>Discard</button>}
-          <SaveButton label={saveLabel} isDirty={isDirty} />
+          <SubmitButton className="btn btn-primary" disabled={!isDirty}>{saveLabel}</SubmitButton>
         </div>
       </div>
     </form>

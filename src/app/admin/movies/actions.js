@@ -158,16 +158,19 @@ export async function addStreamingLink(formData) {
   } catch {
     return { error: "Not added: the database refused it. Try again in a moment." };
   }
-  if (!saved) return { error: "Not added: this film already has that link." };
+  if (!saved) return { isDuplicate: true, error: "Not added: this film already has that link." };
   refreshMovie(null);
   return { added: getPlatformById(saved.platform)?.label ?? saved.platform, linkId: saved.id };
 }
 
+/** Answers instead of redirecting, so the page stays where the admin is. */
 export async function deleteStreamingLink(formData) {
   await requireAdmin();
-  const id = text(formData, "id");
-  const movieId = text(formData, "movieId");
-  await prisma.streamingLink.delete({ where: { id } }).catch(() => null);
+  try {
+    await prisma.streamingLink.deleteMany({ where: { id: text(formData, "id") } });
+  } catch {
+    return { error: "Not removed: the database refused it. Try again in a moment." };
+  }
   refreshMovie(null);
-  redirect(`/admin/movies/${movieId}?saved=link-removed`);
+  return { removed: true };
 }
