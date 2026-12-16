@@ -14,7 +14,7 @@ export function isConfigured() {
   return Boolean(process.env.TMDB_API_KEY)
 }
 
-async function tmdbGet(path, params = {}) {
+export async function tmdbGet(path, params = {}) {
   const url = new URL(BASE_URL + path)
   url.searchParams.set('api_key', apiKey())
   for (const [key, value] of Object.entries(params)) {

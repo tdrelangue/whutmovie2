@@ -480,26 +480,6 @@
 .qpub-root .answer-badge.a { color: var(--green); border: 1px solid var(--green); background: rgba(0,255,136,.08); }
 .qpub-root .answer-badge.b { color: var(--pink);  border: 1px solid var(--pink);  background: rgba(255,0,102,.08); }
 
-.qpub-root .trailer-block {
-  border-top: 1px solid var(--border);
-  padding-top: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.qpub-root .trailer-label {
-  font-family: var(--font-d);
-  font-size: 1.1rem;
-  letter-spacing: .08em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.qpub-root .trailer-video-box {
-  width: 100%;
-  max-width: 720px;
-}
-
 .qpub-root .drink-block { border-top: 1px solid var(--border); padding-top: 14px; }
 .qpub-root .drink-title {
   font-family: var(--font-d);

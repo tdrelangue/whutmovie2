@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { makeStyle, getYouTubeId, VIDEO_FIELDS, QUESTION_TYPES, DEFAULT_LAYOUT, DRINK_TYPES, DEFAULT_DRINK_RATIO } from '../utils'
 import PreviewStage, { samplePlaceholder } from '../game/PreviewStage'
 import { PosterField, VideoFieldEditor } from './MediaFields'
+import FilmPicker from './FilmPicker'
 import { useCountdownDuration } from './use-countdown-duration'
 import VideoSettingsModal from './VideoSettingsModal'
 import AccountSaves from './AccountSaves'
@@ -533,6 +534,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
             </div>
           </div>
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patch} />
           <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
             question={q} field={VF.trailer} onPatch={patch} />
         </>}
@@ -550,6 +552,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
             </div>
           </div>
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patch} />
           <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
             question={q} field={VF.trailer} onPatch={patch} />
         </>}
@@ -579,6 +582,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
             <input type="text" className="qi-input" placeholder={t('Titre ou indice à révéler…')}
               value={q.hint} onChange={e => onUpdate(round.id, q.id, { hint: e.target.value })} />
           </div>
+          <FilmPicker question={q} onPatch={patch} />
           <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
             question={q} field={VF.trailer} onPatch={patch} />
         </>}
@@ -592,6 +596,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
           </div>
           <MCOptionsEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patch} />
           <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
             question={q} field={VF.trailer} onPatch={patch} />
         </>}
@@ -601,6 +606,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
             question={q} field={VF.main} onPatch={patch} />
           <MCOptionsEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patch} />
           <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
             question={q} field={VF.trailer} onPatch={patch} />
         </>}
@@ -620,6 +626,7 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
             </div>
           </div>
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patch} hasTrailer={false} />
         </>}
       </div>}
     </div>
