@@ -176,3 +176,16 @@ model QpubRiddle {
 
   @@index([door])
 }
+
+// A message sent from the public contact form, read at /admin/messages.
+// readAt is null until the admin marks it read.
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}

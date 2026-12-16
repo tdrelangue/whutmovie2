@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export const metadata = { title: "Dashboard · WhutMovie admin" };
 
 async function getOverview() {
-  const [movies, categories, groupCount, riddles] = await Promise.all([
+  const [movies, categories, groupCount, riddles, unreadMessages] = await Promise.all([
     prisma.movie.findMany({ select: { _count: { select: { categories: true, groupMemberships: true } }, streamingLinks: { where: { region: "FR" }, select: { id: true }, take: 1 } } }),
     prisma.category.findMany({
       orderBy: { updatedAt: "desc" },
@@ -16,6 +16,7 @@ async function getOverview() {
     }),
     prisma.movieGroup.count(),
     prisma.qpubRiddle.groupBy({ by: ["door"], _count: true }),
+    prisma.contactMessage.count({ where: { readAt: null } }),
   ]);
   const rankedCount = (c) => (c.categoryType === "GROUPS" ? c._count.groupAssignments : c._count.assignments);
   return {
@@ -27,6 +28,7 @@ async function getOverview() {
     groupCount,
     groupCategories: categories.filter((c) => c.categoryType === "GROUPS").length,
     riddles: Object.fromEntries(riddles.map((r) => [r.door, r._count])),
+    unreadMessages,
   };
 }
 
@@ -73,12 +75,13 @@ export default async function AdminDashboardPage() {
         <section className="panel" aria-labelledby="todo-h">
           <div className="panel-head"><div><h2 id="todo-h">Needs attention</h2><p>Things visitors would notice.</p></div></div>
           <ul className="todo">
+            {o.unreadMessages > 0 && <Todo text={`${o.unreadMessages} unread message${o.unreadMessages > 1 ? "s" : ""}`} detail="Sent through the contact form." href="/admin/messages" action="Read" />}
             {o.incomplete.map((c) => (
               <Todo key={c.id} text={c.title} detail={`Only ${c.ranked} of 3 picks. The public page shows a gap.`} href={`/admin/categories/${c.id}`} action="Add picks" />
             ))}
             {o.orphans > 0 && <Todo text={`${o.orphans} films aren't in any category or group`} detail="They only appear in the Movies list." href="/admin/movies?filter=orphans" action="Review" />}
             {o.noFrance > 0 && <Todo text={`${o.noFrance} films aren't streaming in France`} detail="Normal for older films; their pages point to JustWatch." href="/admin/movies?filter=nofr" action="See them" />}
-            {o.incomplete.length + o.orphans + o.noFrance === 0 && <li className="muted">Nothing. Go watch a film.</li>}
+            {o.unreadMessages + o.incomplete.length + o.orphans + o.noFrance === 0 && <li className="muted">Nothing. Go watch a film.</li>}
           </ul>
         </section>
         <section className="panel" aria-labelledby="recent-h">
