@@ -170,7 +170,7 @@
 }
 .qpub-root .buzz-btn:active:not(:disabled) { transform: scale(.97); }
 
-.qpub-root .skip-link {
+.qpub-root .reveal-link {
   align-self: flex-start;
   background: transparent;
   border: none;
@@ -182,7 +182,7 @@
   padding: 0;
   transition: color .13s;
 }
-.qpub-root .skip-link:hover { color: var(--dim); }
+.qpub-root .reveal-link:hover { color: var(--dim); }
 
 /* Judge */
 .qpub-root .cdq-judge {

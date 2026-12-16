@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CountdownQ from './CountdownQ'
 import VideoBox from './VideoBox'
+import AnswerMedia from './AnswerMedia'
 import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
 import { makeStyle, DEFAULT_LAYOUT, DEFAULT_DRINK_RATIO, pointsToDrinks, awardedPoints } from '../utils'
@@ -184,7 +185,7 @@ function BuzzPanel({ teams, buzzedTeamId, questionPhase, onBuzz, onSkip }) {
           )
         })}
       </div>
-      <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
+      <button className="reveal-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
     </div>
   )
 }
@@ -267,13 +268,6 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
         />
       )}
 
-      {(question?.trailerUrl || question?.trailerLink) && (
-        <div className="trailer-block">
-          <div className="trailer-label">🎞 {t('Bande-annonce')}</div>
-          <VideoBox className="trailer-video-box" link={question.trailerLink} fileUrl={question.trailerUrl} remoteRole="trailer" />
-        </div>
-      )}
-
       {drinkingMode && isDistributing && (
         <div className="drink-block">
           <div className="drink-title">🍺 {t('À répartir !')}</div>
@@ -332,7 +326,11 @@ export function SynopsisQ({ question, round, questionPhase, questionResult, buzz
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
-        media={questionPhase !== 'idle' && <SynopsisCard question={question} showPoster={questionPhase === 'revealing'} />}
+        media={questionPhase !== 'idle' && (
+          <AnswerMedia question={question} isRevealed={questionPhase === 'revealing'}>
+            <SynopsisCard question={question} showPoster={questionPhase === 'revealing'} />
+          </AnswerMedia>
+        )}
         controls={<>
           {questionPhase === 'idle' && (
             <button className="q-start-btn synopsis" onClick={onStart}>{t('▶ Lancer la question')}</button>
@@ -365,7 +363,11 @@ export function ClipQ({ question, round, questionPhase, questionResult, buzzedTe
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
-        media={questionPhase !== 'idle' && <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />}
+        media={questionPhase !== 'idle' && (
+          <AnswerMedia question={question} isRevealed={questionPhase === 'revealing'}>
+            <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />
+          </AnswerMedia>
+        )}
         controls={<>
           {questionPhase === 'idle' && (
             <button className="q-start-btn clip" onClick={onStart}>{t('▶ Lancer la question')}</button>
@@ -431,11 +433,13 @@ export function DuelQ({ duelShown, onShowDuel, question, round, questionPhase, q
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
         media={questionPhase !== 'idle' && (
-          <DuelPlayer
-            a={{ link: question.linkA, fileUrl: question.fileUrlA }}
-            b={{ link: question.linkB, fileUrl: question.fileUrlB }}
-            shown={duelShown} onShow={onShowDuel}
-          />
+          <AnswerMedia question={question} isRevealed={questionPhase === 'revealing'}>
+            <DuelPlayer
+              a={{ link: question.linkA, fileUrl: question.fileUrlA }}
+              b={{ link: question.linkB, fileUrl: question.fileUrlB }}
+              shown={duelShown} onShow={onShowDuel}
+            />
+          </AnswerMedia>
         )}
         controls={<>
           {questionPhase === 'idle' && (
@@ -470,14 +474,14 @@ export function SynopsisMCQ({ question, round, questionPhase, questionResult, bu
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
-        media={questionPhase !== 'idle' && <>
+        media={questionPhase !== 'idle' && <AnswerMedia question={question} isRevealed={revealing}>
           <SynopsisCard question={question} showPoster={revealing} />
           <OptionsGrid
             options={question.options}
             correctIdx={revealing ? question.correctIdx : null}
             selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
           />
-        </>}
+        </AnswerMedia>}
         controls={<>
           {questionPhase === 'idle' && (
             <button className="q-start-btn synopsis" onClick={onStart}>{t('▶ Lancer la question')}</button>
@@ -511,14 +515,14 @@ export function ClipMCQ({ question, round, questionPhase, questionResult, buzzed
       <SplitPane
         orientation={layout.orientation} splitPct={layout.splitPct}
         editable={layout.editable} onResize={layout.onResize}
-        media={questionPhase !== 'idle' && <>
+        media={questionPhase !== 'idle' && <AnswerMedia question={question} isRevealed={revealing}>
           <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />
           <OptionsGrid
             options={question.options}
             correctIdx={revealing ? question.correctIdx : null}
             selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
           />
-        </>}
+        </AnswerMedia>}
         controls={<>
           {questionPhase === 'idle' && (
             <button className="q-start-btn clip" onClick={onStart}>{t('▶ Lancer la question')}</button>
