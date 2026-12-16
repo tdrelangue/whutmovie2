@@ -184,7 +184,7 @@ function BuzzPanel({ teams, buzzedTeamId, questionPhase, onBuzz, onSkip }) {
           )
         })}
       </div>
-      <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
+      <button className="reveal-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
     </div>
   )
 }

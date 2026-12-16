@@ -248,7 +248,7 @@ export default function CountdownQ({
                   >{team.name}</button>
                 ))}
               </div>
-              <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
+              <button className="reveal-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
             </div>
           )}
 
