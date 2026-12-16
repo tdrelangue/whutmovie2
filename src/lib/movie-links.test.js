@@ -26,23 +26,28 @@ describe("justWatchSearchUrl", () => {
 describe("pickWatchLinks", () => {
   test("shows only France when France has links", () => {
     const result = pickWatchLinks([link("NETFLIX", "BE"), link("NETFLIX", "FR"), link("MAX", "FR")]);
-    expect(result.links.map((l) => l.platform)).toEqual(["NETFLIX", "MAX"]);
-    expect(result.isPrimaryRegion).toBe(true);
+    expect(result.map((l) => l.platform)).toEqual(["NETFLIX", "MAX"]);
+    expect(result.map((l) => l.regionNote)).toEqual(["", ""]);
   });
 
   test("falls back to other regions when France has none", () => {
     const result = pickWatchLinks([link("MUBI", "BE")]);
-    expect(result.links).toHaveLength(1);
-    expect(result.isPrimaryRegion).toBe(false);
+    expect(result.map((l) => l.regionNote)).toEqual(["BE"]);
+  });
+
+  test("always shows a website open everywhere, without a region", () => {
+    const youtube = link("YouTube", "INTL");
+    expect(pickWatchLinks([youtube, link("ARTE", "FR")]).map((l) => l.platform)).toEqual(["ARTE", "YouTube"]);
+    expect(pickWatchLinks([youtube])[0].regionNote).toBe("");
   });
 
   test("drops duplicate platform links in the same region", () => {
     const result = pickWatchLinks([link("NETFLIX", "FR", "a"), link("NETFLIX", "FR", "b")]);
-    expect(result.links.map((l) => l.id)).toEqual(["a"]);
+    expect(result.map((l) => l.id)).toEqual(["a"]);
   });
 
   test("returns nothing for a film without links", () => {
-    expect(pickWatchLinks([]).links).toEqual([]);
-    expect(pickWatchLinks(undefined).links).toEqual([]);
+    expect(pickWatchLinks([])).toEqual([]);
+    expect(pickWatchLinks(undefined)).toEqual([]);
   });
 });

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * @param {{ title: string, streamingLinks?: Array<{ id: string, platform: string, region: string, url: string }>, compact?: boolean, className?: string }} props
  */
 export function WatchLinks({ title, streamingLinks, compact = false, className }) {
-  const { links, isPrimaryRegion } = pickWatchLinks(streamingLinks);
+  const links = pickWatchLinks(streamingLinks);
 
   if (links.length === 0) {
     return (
@@ -31,7 +31,7 @@ export function WatchLinks({ title, streamingLinks, compact = false, className }
       <span className="text-muted-foreground">Watch on</span>
       {links.map((link) => {
         const label = getPlatformById(link.platform)?.label ?? link.platform;
-        const region = isPrimaryRegion ? "" : ` (${link.region})`;
+        const region = link.regionNote && ` (${link.regionNote})`;
         return (
           <a
             key={link.id}

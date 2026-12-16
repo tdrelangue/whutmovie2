@@ -8,7 +8,7 @@ import { slugify } from "@/lib/slugify";
 import { parseRuntime } from "@/lib/runtime";
 import { optionalInt, optionalText, pickRank, text } from "@/lib/admin-form";
 import { planPlacement } from "@/lib/picks";
-import { STREAMING_PLATFORMS, STREAMING_REGIONS } from "@/lib/streaming-platforms";
+import { readStreamingLink } from "@/lib/streaming-link";
 
 function refreshMovie(movie) {
   revalidatePath("/admin", "layout");
@@ -134,12 +134,12 @@ export async function removeFromCategory(formData) {
 export async function addStreamingLink(formData) {
   await requireAdmin();
   const movieId = text(formData, "movieId");
-  const platform = text(formData, "platform");
-  const region = text(formData, "region");
-  const url = text(formData, "url");
-  const isValid = STREAMING_PLATFORMS.some((p) => p.id === platform) && STREAMING_REGIONS.some((r) => r.id === region) && url.startsWith("https://");
-  if (!movieId || !isValid) redirect(`/admin/movies/${movieId}?error=link`);
-  await prisma.streamingLink.create({ data: { movieId, platform, region, url } });
+  const link = readStreamingLink({
+    platform: text(formData, "platform"), siteName: text(formData, "siteName"),
+    region: text(formData, "region"), url: text(formData, "url"),
+  });
+  if (!movieId || !link) redirect(`/admin/movies/${movieId}?error=link`);
+  await prisma.streamingLink.create({ data: { movieId, ...link } });
   refreshMovie(null);
   redirect(`/admin/movies/${movieId}?saved=link`);
 }

@@ -4,7 +4,8 @@ import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { formatRuntime } from "@/lib/runtime";
-import { STREAMING_PLATFORMS, STREAMING_REGIONS } from "@/lib/streaming-platforms";
+import { STREAMING_PLATFORMS } from "@/lib/streaming-platforms";
+import { AddLinkForm } from "@/components/admin/add-link-form";
 import { MovieForm } from "@/components/admin/movie-form";
 import { PlaceInCategory } from "@/components/admin/place-in-category";
 import { ConfirmForm } from "@/components/admin/kit/confirm-form";
@@ -28,7 +29,7 @@ const MESSAGES = {
   "link-removed": "Streaming link removed.",
   "error:slug-taken": "Another film already uses that address. Nothing changed.",
   "error:slug-empty": "The new address was empty. Nothing changed.",
-  "error:link": "That link wasn't added: pick a platform and region, and use an https:// address.",
+  "error:link": "That link wasn't added: choose where it is, and use a full https:// address.",
   "error:no-category": "Choose a category first.",
 };
 
@@ -97,13 +98,7 @@ function StreamingPanel({ movie }) {
       </ul>
       <details style={{ marginTop: 8 }}>
         <summary className="btn btn-sm">+ Add a link</summary>
-        <form action={addStreamingLink} style={{ display: "grid", gap: 8, marginTop: 10 }}>
-          <input type="hidden" name="movieId" value={movie.id} />
-          <select name="platform" aria-label="Platform" required>{STREAMING_PLATFORMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
-          <select name="region" aria-label="Region" required>{STREAMING_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select>
-          <input type="url" name="url" aria-label="Link (https://)" placeholder="https://…" required pattern="https://.*" />
-          <button type="submit" className="btn btn-sm btn-primary">Add link</button>
-        </form>
+        <AddLinkForm action={addStreamingLink} movieId={movie.id} />
       </details>
     </section>
   );

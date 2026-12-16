@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { WATCHABLE_IN_FRANCE } from "@/lib/streaming-link";
 
 export const metadata = { title: "Dashboard · WhutMovie admin" };
 
 async function getOverview() {
   const [movies, categories, groupCount, riddles, unreadMessages] = await Promise.all([
-    prisma.movie.findMany({ select: { _count: { select: { categories: true, groupMemberships: true } }, streamingLinks: { where: { region: "FR" }, select: { id: true }, take: 1 } } }),
+    prisma.movie.findMany({ select: { _count: { select: { categories: true, groupMemberships: true } }, streamingLinks: { where: WATCHABLE_IN_FRANCE, select: { id: true }, take: 1 } } }),
     prisma.category.findMany({
       orderBy: { updatedAt: "desc" },
       select: {
