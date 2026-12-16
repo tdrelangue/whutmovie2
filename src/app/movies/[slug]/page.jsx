@@ -3,6 +3,7 @@ import { movieFacts } from "@/components/category-pick";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { WatchlistButton } from "@/components/account/watchlist-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StreamingAvailability } from "@/components/streaming-availability";
@@ -58,6 +59,9 @@ function getBackLabel(fromUrl) {
 
   if (fromUrl.startsWith("/categories/")) {
     return "Back to category";
+  }
+  if (fromUrl.startsWith("/watchlist")) {
+    return "Back to your watchlist";
   }
   if (fromUrl.startsWith("/categories")) {
     return "Back to categories";
@@ -147,6 +151,7 @@ export default async function MovieDetailPage({ params, searchParams }) {
               ))}
             </div>
           )}
+          <WatchlistButton movieId={movie.id} title={movie.title} className="self-start" />
         </div>
       </header>
 

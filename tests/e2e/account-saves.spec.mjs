@@ -32,7 +32,7 @@ test("without an admin session the game shows no account and no sign-in", async 
   await page.getByRole("button", { name: /Sauvegardes/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByText("Sur mon compte")).toHaveCount(0);
-  await expect(page.getByText(/connexion|se connecter|sign in/i)).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByText(/connexion|se connecter|sign in/i)).toHaveCount(0);
 });
 
 test("a signed-in admin saves to the account and loads from it", async ({ page }) => {

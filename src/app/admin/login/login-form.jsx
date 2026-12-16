@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAccount } from "@/components/account/account-provider";
 
 export default function LoginForm({ redirectTo }) {
   const router = useRouter();
+  const { refresh } = useAccount();
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -25,6 +27,7 @@ export default function LoginForm({ redirectTo }) {
         setIsLoading(false);
         return;
       }
+      await refresh();
       router.push(redirectTo);
       router.refresh();
     } catch {

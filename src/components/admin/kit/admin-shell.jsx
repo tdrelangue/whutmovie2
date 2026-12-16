@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useAccount } from "@/components/account/account-provider";
 
 const NAV = [
   { group: "Content", items: [
@@ -63,12 +64,14 @@ function SideNav({ pathname, counts, username, isOpen, onNavigate, onSignOut }) 
 export function AdminShell({ counts, username, children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { refresh } = useAccount();
   const [isOpen, setIsOpen] = useState(false);
 
   async function handleSignOut() {
     try {
       await fetch("/api/admin/logout", { method: "POST" });
     } finally {
+      await refresh();
       router.push("/admin/login");
       router.refresh();
     }
