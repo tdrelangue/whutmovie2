@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { SubmitButton } from "./submit-button";
 
 /**
  * A page address stays fixed when the title changes, so shared links keep
@@ -25,7 +26,7 @@ export function ChangeAddress({ action, id, basePath, slug, suggestion }) {
           </label>
           <div className="actions">
             <button type="button" className="btn" onClick={() => dialogRef.current?.close()} autoFocus>Cancel</button>
-            <button type="submit" className="btn btn-danger-solid">Change address</button>
+            <SubmitButton className="btn btn-danger-solid" busyLabel="Changing…">Change address</SubmitButton>
           </div>
         </form>
       </dialog>

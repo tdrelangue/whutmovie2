@@ -9,6 +9,7 @@ import { parseRuntime } from "@/lib/runtime";
 import { optionalInt, optionalText, pickRank, text } from "@/lib/admin-form";
 import { planPlacement } from "@/lib/picks";
 import { readStreamingLink } from "@/lib/streaming-link";
+import { getPlatformById } from "@/lib/streaming-platforms";
 
 function refreshMovie(movie) {
   revalidatePath("/admin", "layout");
@@ -131,6 +132,18 @@ export async function removeFromCategory(formData) {
   redirect(`/admin/movies/${movieId}?saved=removed`);
 }
 
+// Looks and adds in one step, so pressing twice can't save the link twice.
+// Returns null when the film already has this address for this region.
+function createLinkOnce(movieId, link) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.streamingLink.findFirst({
+      where: { movieId, url: link.url, region: link.region, source: "MANUAL" }, select: { id: true },
+    });
+    return existing ? null : tx.streamingLink.create({ data: { movieId, ...link } });
+  }, { isolationLevel: "Serializable" });
+}
+
+/** Answers `{ added, linkId }` or `{ error }`, shown next to the button. */
 export async function addStreamingLink(formData) {
   await requireAdmin();
   const movieId = text(formData, "movieId");
@@ -138,10 +151,16 @@ export async function addStreamingLink(formData) {
     platform: text(formData, "platform"), siteName: text(formData, "siteName"),
     region: text(formData, "region"), url: text(formData, "url"),
   });
-  if (!movieId || !link) redirect(`/admin/movies/${movieId}?error=link`);
-  await prisma.streamingLink.create({ data: { movieId, ...link } });
+  if (!movieId || !link) return { error: "Not added: choose where it is, and use a full https:// address." };
+  let saved;
+  try {
+    saved = await createLinkOnce(movieId, link);
+  } catch {
+    return { error: "Not added: the database refused it. Try again in a moment." };
+  }
+  if (!saved) return { error: "Not added: this film already has that link." };
   refreshMovie(null);
-  redirect(`/admin/movies/${movieId}?saved=link`);
+  return { added: getPlatformById(saved.platform)?.label ?? saved.platform, linkId: saved.id };
 }
 
 export async function deleteStreamingLink(formData) {

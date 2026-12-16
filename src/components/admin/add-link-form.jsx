@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 import { OTHER_SITE, SITE_NAME_MAX, siteNameFromUrl } from "@/lib/streaming-link";
 import { STREAMING_PLATFORMS, STREAMING_REGIONS } from "@/lib/streaming-platforms";
 
-/**
- * Adds a watch link: a platform from the list, or any other website under
- * its own name. Other websites start as "International", since a free film
- * on YouTube usually plays everywhere.
- */
-export function AddLinkForm({ action, movieId }) {
+// Other websites start as "International", since a free film on YouTube
+// usually plays everywhere.
+function LinkFields({ movieId }) {
   const [platform, setPlatform] = useState("");
   const [region, setRegion] = useState("FR");
   const [url, setUrl] = useState("");
@@ -21,7 +20,7 @@ export function AddLinkForm({ action, movieId }) {
   }
 
   return (
-    <form action={action} style={{ display: "grid", gap: 8, marginTop: 10 }}>
+    <>
       <input type="hidden" name="movieId" value={movieId} />
       <select name="platform" aria-label="Platform" required value={platform} onChange={choosePlatform}>
         <option value="">Choose where…</option>
@@ -36,7 +35,43 @@ export function AddLinkForm({ action, movieId }) {
         {STREAMING_REGIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
       </select>
       {isOther && <p className="small muted" style={{ margin: 0 }}>Leave the name empty to use the one from the address. Only link to copies that are there legally.</p>}
-      <button type="submit" className="btn btn-sm btn-primary">Add link</button>
+    </>
+  );
+}
+
+/**
+ * Adds a watch link: a platform from the list, or any other website under its
+ * own name. The answer shows right under the button; the fields empty only
+ * once the link is saved.
+ */
+export function AddLinkForm({ action, movieId }) {
+  const [result, send, isSaving] = useActionState(async (prev, formData) => {
+    const lastId = prev?.linkId; // kept on a refusal, so the fields keep what was typed
+    try {
+      return { linkId: lastId, ...(await action(formData)) };
+    } catch (error) {
+      unstable_rethrow(error);
+      return { linkId: lastId, error: "Couldn't reach the site, so the link may not be saved. Reload the page to check." };
+    }
+  }, null);
+
+  // Not `action={send}`: React would empty the fields even when it's refused.
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (isSaving) return;
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => send(formData));
+  }
+
+  return (
+    <form onSubmit={handleSubmit} aria-busy={isSaving} style={{ marginTop: 10 }}>
+      <fieldset key={result?.linkId ?? "new"} disabled={isSaving} className="plain-fieldset">
+        <LinkFields movieId={movieId} />
+      </fieldset>
+      <SubmitButton className="btn btn-sm btn-primary" busyLabel="Adding…" isBusy={isSaving}>Add link</SubmitButton>
+      <p role="status" className={`form-result${result?.error ? " error" : ""}`}>
+        {!isSaving && (result?.error ?? (result?.added && `✓ ${result.added} link added.`))}
+      </p>
     </form>
   );
 }
