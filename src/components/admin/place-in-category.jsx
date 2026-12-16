@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 
 /**
  * Adds the film to a category. When the chosen rank is taken, it says who
@@ -27,7 +28,7 @@ export function PlaceInCategory({ action, movieId, categories }) {
         <option value="3">#3</option>
       </select>
       {holder && <p className="small" style={{ color: "var(--a-warn)", margin: 0 }} aria-live="polite">#{rank} is {holder} today. {holder} moves to the honorable mentions.</p>}
-      <button type="submit" className="btn btn-sm" disabled={!categoryId}>Add to category</button>
+      <SubmitButton busyLabel="Adding…" disabled={!categoryId}>Add to category</SubmitButton>
     </form>
   );
 }

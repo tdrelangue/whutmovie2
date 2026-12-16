@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 import { useState } from "react";
 import { ConfirmForm } from "@/components/admin/kit/confirm-form";
 import { deleteMessage, setMessageRead } from "@/app/admin/messages/actions";
@@ -29,7 +30,7 @@ function Message({ m }) {
           <form action={setMessageRead}>
             <input type="hidden" name="id" value={m.id} />
             <input type="hidden" name="read" value={isUnread ? "1" : "0"} />
-            <button type="submit" className="btn btn-sm">{isUnread ? "Mark read" : "Mark unread"}</button>
+            <SubmitButton>{isUnread ? "Mark read" : "Mark unread"}</SubmitButton>
           </form>
           <ConfirmForm action={deleteMessage} fields={{ id: m.id }} trigger="Delete…" triggerClassName="btn btn-sm btn-ghost"
             title={`Delete the message from ${m.name}?`} body="There's no undo. Export first if you want to keep a copy." confirmLabel="Delete message" />

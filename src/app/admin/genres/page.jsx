@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { GenreRow } from "@/components/admin/genre-row";
@@ -26,7 +27,7 @@ export default async function GenresPage({ searchParams }) {
       {error && <div className="banner error" role="alert"><span aria-hidden="true">⚠</span><div><strong>Not saved. {error}</strong></div></div>}
       <form action={createGenre} className="toolbar">
         <input type="text" name="name" placeholder="New genre name" aria-label="New genre name" required style={{ maxWidth: 260 }} />
-        <button type="submit" className="btn btn-primary btn-sm">Add genre</button>
+        <SubmitButton className="btn btn-primary btn-sm" busyLabel="Adding…">Add genre</SubmitButton>
       </form>
       <div className="table-wrap">
         <table className="list">

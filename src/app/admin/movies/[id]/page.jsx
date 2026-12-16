@@ -25,11 +25,9 @@ const MESSAGES = {
   placed: "Added to the category.",
   "placed-demoted": "Added. The film that held that rank is now an honorable mention.",
   removed: "Removed from the category. The film is still in your library.",
-  link: "Streaming link added.",
   "link-removed": "Streaming link removed.",
   "error:slug-taken": "Another film already uses that address. Nothing changed.",
   "error:slug-empty": "The new address was empty. Nothing changed.",
-  "error:link": "That link wasn't added: choose where it is, and use a full https:// address.",
   "error:no-category": "Choose a category first.",
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ConfirmForm } from "@/components/admin/kit/confirm-form";
@@ -19,7 +20,7 @@ function MergeButton({ genre, others, action }) {
           <select name="into" aria-label="Merge into" required>{others.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
           <div className="actions">
             <button type="button" className="btn" onClick={() => ref.current?.close()} autoFocus>Cancel</button>
-            <button type="submit" className="btn btn-primary">Merge</button>
+            <SubmitButton className="btn btn-primary" busyLabel="Merging…">Merge</SubmitButton>
           </div>
         </form>
       </dialog>
@@ -37,7 +38,7 @@ export function GenreRow({ genre, others, actions }) {
         <form action={actions.rename} style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input type="hidden" name="id" value={genre.id} />
           <input type="text" name="name" value={name} onChange={(e) => setName(e.target.value)} aria-label={`Rename ${genre.name}`} style={{ maxWidth: 240 }} />
-          <button type="submit" className="btn btn-sm" disabled={!isChanged}>Rename</button>
+          <SubmitButton busyLabel="Renaming…" disabled={!isChanged}>Rename</SubmitButton>
         </form>
       </td>
       <td className="small"><Link href={`/movies?genre=${genre.slug}`}>{genre.count} film{genre.count === 1 ? "" : "s"}</Link></td>
