@@ -1,16 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
-
-function ConfirmSubmit({ label, isBlocked }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className="btn btn-danger-solid" disabled={isBlocked || pending}>
-      {pending ? "Working…" : label}
-    </button>
-  );
-}
+import { SubmitButton } from "./submit-button";
 
 /**
  * A button that asks before running a destructive server action.
@@ -49,7 +40,7 @@ export function ConfirmForm({
           )}
           <div className="actions">
             <button type="button" className="btn" onClick={() => dialogRef.current?.close()} autoFocus>Cancel</button>
-            <ConfirmSubmit label={confirmLabel} isBlocked={isBlocked} />
+            <SubmitButton className="btn btn-danger-solid" busyLabel="Working…" disabled={isBlocked}>{confirmLabel}</SubmitButton>
           </div>
         </form>
       </dialog>
