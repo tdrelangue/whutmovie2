@@ -33,6 +33,9 @@ model Movie {
 
   // movie group memberships
   groupMemberships MovieGroupMember[]
+
+  // on whose watchlists
+  watchlistItems WatchlistItem[]
 }
 
 model Genre {
@@ -72,11 +75,10 @@ model CategoryAssignment {
   @@unique([categoryId, rank])
 }
 
-
 model StreamingLink {
   id        String   @id @default(cuid())
   movieId   String
-  platform  String   // e.g. "NETFLIX", "CANAL_PLUS" — validated by app layer
+  platform  String   // "NETFLIX", "CANAL_PLUS"… or another website's own name, "YouTube"
   region    String   // "FR", "INTL", "BE"
   url       String   // full https:// URL to the watch page
   source    String   @default("MANUAL") // "MANUAL" | "TMDB" — sync script only touches "TMDB" rows
@@ -137,6 +139,7 @@ model AdminUser {
   updatedAt    DateTime  @updatedAt
   sessions     Session[]
   qpubSaves    QpubSave[]
+  watchlist    WatchlistItem[]
 }
 
 model Session {
@@ -188,4 +191,46 @@ model ContactMessage {
   createdAt DateTime  @default(now())
 
   @@index([createdAt])
+}
+
+// A visitor's account. Kept apart from AdminUser on purpose: every admin check
+// (including in older deployments that share this database) trusts any
+// AdminUser row, so visitors must never be stored there.
+model Member {
+  id           String          @id @default(cuid())
+  username     String          @unique // always lowercase
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  sessions     MemberSession[]
+  watchlist    WatchlistItem[]
+}
+
+model MemberSession {
+  id        String   @id @default(cuid())
+  memberId  String
+  tokenHash String   @unique // SHA-256 of the cookie, never the cookie itself
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+}
+
+// A film someone wants to watch. Belongs to a visitor or to an admin: exactly
+// one of memberId and adminId is set.
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  memberId  String?
+  adminId   String?
+  movieId   String
+  createdAt DateTime @default(now())
+
+  member Member?    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  admin  AdminUser? @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  movie  Movie      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, movieId])
+  @@unique([adminId, movieId])
+  @@index([movieId])
 }

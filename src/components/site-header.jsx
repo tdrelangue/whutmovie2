@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { HeaderAccount } from "@/components/account/header-account";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -29,8 +30,8 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-        {/* Logo - fixed width to balance with spacer */}
-        <div className="w-[100px]">
+        {/* Logo and account take equal room, which keeps the nav centered */}
+        <div className="flex-1">
           <Link
             href="/"
             className="text-lg font-bold tracking-tight text-foreground hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
@@ -39,8 +40,8 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        {/* Desktop nav - centered with flex-1 and justify-center */}
-        <nav className="hidden flex-1 justify-center gap-2 md:flex" aria-label="Main navigation">
+        {/* Desktop nav */}
+        <nav className="hidden justify-center gap-1 md:flex lg:gap-2" aria-label="Main navigation">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -58,8 +59,9 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        {/* Spacer to balance the logo - hidden on mobile */}
-        <div className="hidden md:block w-[100px]" aria-hidden="true" />
+        <div className="flex flex-1 justify-end">
+          <HeaderAccount />
+        </div>
 
         {/* Mobile nav */}
         <Sheet>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { WATCHABLE_IN_FRANCE } from "@/lib/streaming-link";
 import { MoviesTable } from "@/components/admin/movies-table";
 
 export const metadata = { title: "Movies · WhutMovie admin" };
@@ -12,7 +13,7 @@ async function getMovies() {
     select: {
       id: true, title: true, year: true, runtime: true, tmdbId: true, posterUrl: true,
       categories: { select: { rank: true, category: { select: { id: true, title: true } } }, orderBy: { rank: "asc" } },
-      streamingLinks: { where: { region: "FR" }, select: { platform: true } },
+      streamingLinks: { where: WATCHABLE_IN_FRANCE, select: { platform: true } },
       groupMemberships: { select: { group: { select: { id: true, title: true } } } },
     },
   });

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WatchlistButton } from "@/components/account/watchlist-button";
 import { WatchLinks } from "@/components/watch-links";
 import { formatRuntime } from "@/lib/runtime";
 import { movieHref } from "@/lib/movie-links";
@@ -76,10 +77,11 @@ export function CategoryPick({ movie, rank, angleLabel, fromUrl }) {
           <span className="sr-only">Rank </span>#{rank}
         </span>
         {angleLabel && (
-          <span className="text-xs font-semibold uppercase tracking-wider text-accent-text sm:text-sm">
+          <span className="order-last w-full text-xs font-semibold uppercase tracking-wider text-accent-text sm:order-none sm:w-auto sm:text-sm">
             {angleLabel}
           </span>
         )}
+        <WatchlistButton movieId={movie.id} title={movie.title} isIconOnlyOnPhone className="ml-auto sm:order-last" />
       </div>
 
       <h3 className={cn("mt-2 font-bold leading-tight tracking-tight", isFirst ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl")}>
@@ -110,12 +112,15 @@ export function HonorableMention({ movie, angleLabel, fromUrl }) {
   return (
     <li className="grid grid-cols-[64px_1fr] items-start gap-x-4 rounded-xl border border-border bg-card/60 p-3.5 sm:grid-cols-[72px_1fr]">
       <PosterThumb movie={movie} href={href} sizes="72px" className="row-span-4" />
-      <h3 className="font-semibold leading-snug">
-        <Link href={href} className="hover:underline hover:underline-offset-4">
-          {movie.title}
-        </Link>
-        {facts && <span className="ml-2 text-xs font-normal text-muted-foreground">{facts}</span>}
-      </h3>
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-semibold leading-snug">
+          <Link href={href} className="hover:underline hover:underline-offset-4">
+            {movie.title}
+          </Link>
+          {facts && <span className="ml-2 text-xs font-normal text-muted-foreground">{facts}</span>}
+        </h3>
+        <WatchlistButton movieId={movie.id} title={movie.title} isIconOnly />
+      </div>
       {angleLabel && (
         <p className="text-xs font-semibold uppercase tracking-wider text-accent-text">{angleLabel}</p>
       )}

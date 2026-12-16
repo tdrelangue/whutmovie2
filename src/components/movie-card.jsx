@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { WatchlistButton } from "@/components/account/watchlist-button";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -57,6 +58,8 @@ export function MovieCard({
           </div>
         </div>
       )}
+
+      <WatchlistButton movieId={movie.id} title={movie.title} isIconOnly className="absolute top-8 left-2 z-10 shadow-lg" />
 
       {/* Poster */}
       <Link href={movieUrl} className="block relative aspect-[2/3] bg-muted shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
