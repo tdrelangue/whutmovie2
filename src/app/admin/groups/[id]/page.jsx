@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,8 +17,6 @@ const MESSAGES = {
   "1": "Saved.",
   new: "Group created. Use it as a pick in a category whose picks are movie groups.",
   slug: "Address changed.",
-  "error:slug-taken": "Another group already uses that address. Nothing changed.",
-  "error:slug-empty": "The new address was empty. Nothing changed.",
 };
 
 async function getGroup(id) {
@@ -47,7 +46,7 @@ export default async function EditGroupPage({ params, searchParams }) {
       <Link className="crumb" href="/admin/groups">← Groups</Link>
       <div className="page-head">
         <div><h1>{group.title}</h1><p className="sub">Used in: {usedIn.join(", ") || "no category yet"}</p></div>
-        <Link className="btn btn-ghost" href={`/groups/${group.slug}`} target="_blank">View on site ↗</Link>
+        <Link className="btn btn-ghost" href={`/groups/${group.slug}`} target="_blank">View on site <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>
       <Notice searchParams={query} messages={MESSAGES} />
       <div className="grid-2">

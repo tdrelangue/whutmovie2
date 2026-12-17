@@ -12,14 +12,19 @@ import { cn } from "@/lib/utils";
  */
 export function WatchlistButton({ movieId, title, isIconOnly = false, isIconOnlyOnPhone = false, className }) {
   const router = useRouter();
-  const { status, viewer, savedIds, setSaved } = useAccount();
+  const { status, viewer, savedIds, setSaved, retry } = useAccount();
   const isSaved = savedIds.has(movieId);
   const Icon = isSaved ? BookmarkCheck : Bookmark;
 
-  function handleClick() {
+  async function handleClick() {
     if (viewer) return setSaved(movieId, !isSaved);
+    if (status === "unknown") {
+      const account = await retry();
+      if (account.status === "unknown") return undefined;
+      if (account.viewer) return account.savedIds.has(movieId) ? undefined : setSaved(movieId, true);
+    }
     const next = window.location.pathname + window.location.search;
-    router.push(`/signin?${new URLSearchParams({ next, add: movieId })}`);
+    return router.push(`/signin?${new URLSearchParams({ next, add: movieId })}`);
   }
 
   return (
@@ -28,10 +33,10 @@ export function WatchlistButton({ movieId, title, isIconOnly = false, isIconOnly
       onClick={handleClick}
       disabled={status === "loading"}
       aria-pressed={isSaved}
-      aria-label={`Watchlist: ${title}`}
+      aria-label={`${isSaved ? "On your watchlist" : "Watchlist"}: ${title}`}
       title={isSaved ? "On your watchlist" : "Add to watchlist"}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-sm font-medium outline-none transition after:absolute after:-inset-1 after:content-[''] active:scale-90 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-ring",
         isIconOnly ? "size-9" : "h-9 px-3.5",
         isIconOnlyOnPhone && "max-sm:size-9 max-sm:px-0",
         isSaved

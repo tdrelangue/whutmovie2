@@ -72,7 +72,7 @@ export function MoviesTable({ movies }) {
             {rows.map((m) => <MovieRow key={m.id} movie={m} />)}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="empty-note">No film matches{q ? ` “${query}”` : " this filter"}.</p>}
+        {rows.length === 0 && <p className="empty-note">{movies.length === 0 ? "No films yet. Add the first one with the button above." : `No film matches${q ? ` “${query}”` : " this filter"}.`}</p>}
       </div>
       <p className="count-line" aria-live="polite">{rows.length} of {movies.length} films</p>
     </>

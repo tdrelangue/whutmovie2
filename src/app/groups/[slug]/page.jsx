@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { sanitizeFromUrl } from "@/lib/from-url";
 import { prisma } from "@/lib/prisma";
 import { MovieCard } from "@/components/movie-card";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }) {
 export default async function GroupDetailPage({ params, searchParams }) {
   const { slug } = await params;
   const resolvedSearchParams = await searchParams;
-  const fromUrl = resolvedSearchParams?.from ?? null;
+  const fromUrl = sanitizeFromUrl(resolvedSearchParams?.from);
 
   const group = await getGroup(slug);
   if (!group) notFound();
@@ -42,7 +43,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
 
   return (
     <article className="max-w-4xl mx-auto space-y-8">
-      <nav>
+      <nav aria-label="Back">
         <Button asChild variant="ghost" size="sm">
           <Link href={backHref}>&larr; Back</Link>
         </Button>

@@ -1,7 +1,9 @@
 "use client";
 
-import { createContext, useActionState, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Result } from "./result";
 import { SubmitButton } from "./submit-button";
+import { useAnswer } from "./use-answer";
 
 const DirtyContext = createContext(() => {});
 
@@ -18,15 +20,17 @@ function stateText(isDirty, isNew) {
 
 /**
  * The editing form used on every admin page: one save bar at the bottom,
- * an error banner that says why a save failed (the typed values stay), and
- * a warning before leaving the page with unsaved changes.
+ * why a save failed next to the button (the typed values stay), and a
+ * warning before leaving the page with unsaved changes.
  * `action(prevState, formData)` returns `{ error }` or redirects on success.
  */
 export function EditForm({ action, saveLabel = "Save changes", isNew = false, children, className }) {
-  const [state, formAction] = useActionState(action, null);
   const [isDirty, setIsDirty] = useState(isNew);
-  const formRef = useRef(null);
   const isLeavingRef = useRef(false);
+
+  const { answer, form } = useAnswer((formData) => action(null, formData), {
+    onAnswer: () => { isLeavingRef.current = false; }, // still here: the save was refused
+  });
 
   useEffect(() => {
     if (!isDirty) return undefined;
@@ -43,22 +47,21 @@ export function EditForm({ action, saveLabel = "Save changes", isNew = false, ch
     window.location.reload();
   }
 
+  function handleSubmit(event) {
+    isLeavingRef.current = true;
+    form.onSubmit(event);
+  }
+
   function markDirty() {
     setIsDirty(true);
   }
 
   return (
     <DirtyContext.Provider value={markDirty}>
-    <form ref={formRef} action={formAction} className={className}
-      onInput={markDirty} onChange={markDirty} onSubmit={() => { isLeavingRef.current = true; }}>
-      {state?.error && (
-        <div className="banner error" role="alert">
-          <span aria-hidden="true">⚠</span>
-          <div><strong>Not saved.</strong><span>{state.error}</span></div>
-        </div>
-      )}
+    <form action={form.action} onSubmit={handleSubmit} className={className} onInput={markDirty} onChange={markDirty}>
       {children}
       <div className="savebar">
+        <Result answer={answer?.error ? { error: `Not saved. ${answer.error}` } : null} />
         <span className={`state${isDirty && !isNew ? " dirty" : ""}`} aria-live="polite">{stateText(isDirty, isNew)}</span>
         <div style={{ display: "flex", gap: 8 }}>
           {!isNew && isDirty && <button type="button" className="btn btn-ghost" onClick={handleDiscard}>Discard</button>}

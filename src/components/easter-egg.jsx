@@ -55,7 +55,7 @@ export function ContactDoor() {
         <span
           aria-hidden="true"
           className="block h-8 w-11 bg-current"
-          style={{ mask: "url(/icon.svg) center / contain no-repeat", WebkitMask: "url(/icon.svg) center / contain no-repeat" }}
+          style={{ mask: "url(/logo.svg) center / contain no-repeat", WebkitMask: "url(/logo.svg) center / contain no-repeat" }}
         />
       </Link>
     </div>

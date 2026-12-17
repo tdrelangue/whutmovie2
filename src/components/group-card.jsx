@@ -54,7 +54,7 @@ export function GroupCard({ group, rank, angleLabel, fromUrl, variant = "default
       </Link>
 
       <CardHeader className="pb-2">
-        <CardTitle className="line-clamp-1 text-base leading-tight">
+        <CardTitle as="h3" className="line-clamp-1 text-base leading-tight">
           <Link
             href={groupUrl}
             className="hover:underline hover:decoration-primary hover:decoration-2 hover:underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"

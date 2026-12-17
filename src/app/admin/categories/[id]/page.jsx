@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,8 +17,6 @@ const MESSAGES = {
   "1": "Saved.",
   new: "Category created.",
   slug: "Address changed.",
-  "error:slug-taken": "Another category already uses that address. Nothing changed.",
-  "error:slug-empty": "The new address was empty. Nothing changed.",
 };
 
 const byRank = [{ isHonorableMention: "asc" }, { rank: "asc" }];
@@ -54,7 +53,7 @@ export default async function EditCategoryPage({ params, searchParams }) {
       <Link className="crumb" href="/admin/categories">← Categories</Link>
       <div className="page-head">
         <div><h1>{category.title}</h1><p className="sub">Everything here saves together.</p></div>
-        <Link className="btn btn-ghost" href={`/categories/${category.slug}`} target="_blank">View on site ↗</Link>
+        <Link className="btn btn-ghost" href={`/categories/${category.slug}`} target="_blank">View on site <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>
       <Notice searchParams={query} messages={MESSAGES} />
       <div className="grid-2">

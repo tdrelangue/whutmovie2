@@ -20,7 +20,7 @@ async function fakeAccount(page, { viewer = null, isRefusing = false } = {}) {
 }
 
 const header = (page) => page.getByRole("banner");
-const firstFilm = (page) => page.getByRole("button", { name: /^Watchlist: / }).first();
+const firstFilm = (page) => page.getByRole("button", { name: /watchlist: /i }).first();
 
 test("signed out: a film's bookmark leads to the sign-in, then adds the film and comes back", async ({ page }) => {
   const site = await fakeAccount(page);

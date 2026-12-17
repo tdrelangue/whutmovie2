@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Film } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -11,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { WatchlistButton } from "@/components/account/watchlist-button";
+import { SpoilerSummary } from "@/components/spoiler-summary";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -72,14 +74,14 @@ export function MovieCard({
             className="object-cover"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-5xl">
-            🎬
+          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
+            <Film className="size-12" aria-hidden="true" />
           </div>
         )}
       </Link>
 
       <CardHeader className="pb-2">
-        <CardTitle className="line-clamp-1 text-base leading-tight">
+        <CardTitle as="h3" className="line-clamp-1 text-base leading-tight">
           <Link
             href={movieUrl}
             className="hover:underline hover:decoration-primary hover:decoration-2 hover:underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
@@ -98,26 +100,7 @@ export function MovieCard({
       </CardHeader>
 
       <CardContent className="pt-0 flex-1 flex flex-col justify-between">
-        {/* WhutSummary — blurred until revealed when spoilerHidden */}
-        {movie.whutSummary && (
-          revealed ? (
-            <p className="text-sm text-muted-foreground line-clamp-3 mb-3">
-              {movie.whutSummary}
-            </p>
-          ) : (
-            <div className="relative mb-3">
-              <p className="text-sm text-muted-foreground line-clamp-3 blur-sm select-none" aria-hidden="true">
-                {movie.whutSummary}
-              </p>
-              <button
-                onClick={() => setRevealed(true)}
-                className="absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-medium bg-background/80 rounded-md hover:bg-background/95 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span>🔒</span> Reveal summary (spoiler)
-              </button>
-            </div>
-          )
-        )}
+        <SpoilerSummary text={movie.whutSummary} hidden={spoilerHidden} onReveal={() => setRevealed(true)} />
 
         {/* Official synopsis — hidden until revealed when spoilerHidden */}
         {revealed && showOfficialSynopsis && movie.description && (

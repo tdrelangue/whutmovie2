@@ -1,12 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { sendJson } from "@/lib/send-json";
 
 // Who is signed in, and their watchlist. Read once after the page loads, so the
 // pages themselves stay the same for everyone.
 const AccountContext = createContext(null);
 
-const SIGNED_OUT = { status: "ready", viewer: null, savedIds: new Set() };
+// "unknown": the site didn't say whether someone is signed in.
+const UNKNOWN = { status: "unknown", viewer: null, savedIds: new Set() };
+const LOADING = { status: "loading", viewer: null, savedIds: new Set() };
 
 function withFilm(savedIds, movieId, isSaved) {
   const next = new Set(savedIds);
@@ -16,21 +19,30 @@ function withFilm(savedIds, movieId, isSaved) {
 }
 
 async function loadAccount() {
-  try {
-    const res = await fetch("/api/account", { cache: "no-store" });
-    if (!res.ok) return SIGNED_OUT;
-    const { viewer, watchlist } = await res.json();
-    return { status: "ready", viewer, savedIds: new Set(watchlist) };
-  } catch {
-    return SIGNED_OUT;
-  }
+  const { isOk, data } = await sendJson("/api/account", { method: "GET" });
+  if (!isOk || !Array.isArray(data.watchlist)) return UNKNOWN;
+  return { status: "ready", viewer: data.viewer, savedIds: new Set(data.watchlist) };
 }
 
 export function AccountProvider({ children }) {
-  const [account, setAccount] = useState({ ...SIGNED_OUT, status: "loading" });
+  const [account, setAccount] = useState(LOADING);
   const [error, setError] = useState("");
 
-  const refresh = useCallback(async () => setAccount(await loadAccount()), []);
+  const changing = useRef(new Set()); // films whose last change has no answer yet
+
+  const refresh = useCallback(async () => {
+    const loaded = await loadAccount();
+    setAccount(loaded);
+    return loaded;
+  }, []);
+
+  // For a press made while the account couldn't be read: asks again first.
+  const retry = useCallback(async () => {
+    setError("");
+    const loaded = await refresh();
+    if (loaded.status === "unknown") setError("Couldn't check your account: the site didn't answer. Try again in a moment.");
+    return loaded;
+  }, [refresh]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -40,22 +52,20 @@ export function AccountProvider({ children }) {
 
   // Shows the change at once; puts it back and says so if the site refuses it.
   const setSaved = useCallback(async (movieId, isSaved) => {
+    if (changing.current.has(movieId)) return;
+    changing.current.add(movieId);
     const show = (saved) => setAccount((a) => ({ ...a, savedIds: withFilm(a.savedIds, movieId, saved) }));
     setError("");
     show(isSaved);
-    try {
-      const res = await fetch(`/api/watchlist/${movieId}`, { method: isSaved ? "PUT" : "DELETE" });
-      if (res.ok) return;
-      if (res.status === 401) await refresh();
-      const { error: reason } = await res.json().catch(() => ({}));
-      setError(reason || "Couldn't change your watchlist. Try again.");
-    } catch {
-      setError("Couldn't reach the site. Your watchlist hasn't changed.");
-    }
+    const { isOk, isLost, status, data } = await sendJson(`/api/watchlist/${movieId}`, { method: isSaved ? "PUT" : "DELETE" });
+    changing.current.delete(movieId);
+    if (isOk) return;
+    if (status === 401) await refresh();
+    setError(isLost ? "Couldn't reach the site, so your watchlist may not have changed. Try again." : data.error || "Couldn't change your watchlist. Try again.");
     show(!isSaved);
   }, [refresh]);
 
-  const value = useMemo(() => ({ ...account, refresh, setSaved }), [account, refresh, setSaved]);
+  const value = useMemo(() => ({ ...account, refresh, retry, setSaved }), [account, refresh, retry, setSaved]);
 
   return (
     <AccountContext.Provider value={value}>

@@ -12,7 +12,7 @@ export default function ContactPage() {
     <div className="max-w-xl mx-auto">
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Contact Me</CardTitle>
+          <CardTitle as="h1" className="text-2xl">Contact Me</CardTitle>
           <CardDescription>
             Have a question, suggestion, or feedback? I&apos;d love to hear from you.
           </CardDescription>

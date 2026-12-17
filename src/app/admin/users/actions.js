@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession, hashPassword, verifyPassword } from "@/lib/auth";
+import { deleteOrExplain } from "@/lib/admin-delete";
 import { prisma } from "@/lib/prisma";
 import { text } from "@/lib/admin-form";
 
@@ -33,7 +34,7 @@ export async function changeOwnPassword(_prev, formData) {
 
 export async function signOutOtherDevices() {
   const me = await signedIn();
-  if (!me) return;
+  if (!me) return notSignedIn;
   await prisma.session.deleteMany({ where: { userId: me.user.id, NOT: { id: me.session.id } } });
   revalidatePath("/admin/users");
 }
@@ -53,9 +54,10 @@ export async function inviteAdmin(_prev, formData) {
 
 export async function removeAdmin(formData) {
   const me = await signedIn();
-  if (!me) return;
+  if (!me) return notSignedIn;
   const id = text(formData, "id");
   if (!id || id === me.user.id) return;
-  await prisma.adminUser.delete({ where: { id } }).catch(() => null);
+  const { error } = await deleteOrExplain(prisma.adminUser.delete({ where: { id } }));
+  if (error) return { error };
   revalidatePath("/admin/users");
 }
