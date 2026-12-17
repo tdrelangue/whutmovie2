@@ -1,8 +1,8 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { SubmitButton } from "@/components/admin/kit/submit-button";
+import { ask } from "@/components/admin/kit/use-answer";
 import { OTHER_SITE, SITE_NAME_MAX, siteNameFromUrl } from "@/lib/streaming-link";
 import { STREAMING_PLATFORMS, STREAMING_REGIONS } from "@/lib/streaming-platforms";
 
@@ -45,27 +45,17 @@ function toFormData(fields) {
   return data;
 }
 
-// Runs a server action; a lost connection becomes an answer like any other.
-async function ask(action, formData, lostMessage) {
-  try {
-    return await action(formData);
-  } catch (error) {
-    unstable_rethrow(error);
-    return { error: lostMessage };
-  }
+function ignoreHeldKey(event) {
+  if (event.repeat) event.preventDefault();
 }
 
-function LinkRow({ link, onRemove, isNew }) {
+function LinkRow({ link, onRemove, isNew, isRestored }) {
   return (
     <li className={isNew ? "arrived" : undefined}>
       <a className="small" href={link.url} target="_blank" rel="noopener noreferrer">{link.label} · {link.region}</a>
-      <button type="button" className="btn btn-sm btn-ghost" onClick={() => onRemove(link)}>Remove<span className="sr-only"> {link.label} · {link.region}</span></button>
+      <button type="button" className="btn btn-sm btn-ghost" autoFocus={isRestored} onKeyDown={ignoreHeldKey} onClick={() => onRemove(link)}>Remove<span className="sr-only"> {link.label} · {link.region}</span></button>
     </li>
   );
-}
-
-function ignoreHeldKey(event) {
-  if (event.repeat) event.preventDefault();
 }
 
 // Takes a removed link's place. Undo is on the left, not where Remove was, so
@@ -89,6 +79,7 @@ function GhostRow() {
 function useRemovals({ addAction, removeAction, movieId }) {
   const [removed, setRemoved] = useState([]); // { link, index }
   const [problem, setProblem] = useState("");
+  const [restoredUrl, setRestoredUrl] = useState(null); // takes the focus back from Undo
 
   function forget(link) {
     setRemoved((all) => all.filter((r) => r.link.id !== link.id));
@@ -105,13 +96,14 @@ function useRemovals({ addAction, removeAction, movieId }) {
 
   async function undo(link) {
     setProblem("");
+    setRestoredUrl(link.url);
     const again = toFormData({ movieId, platform: OTHER_SITE, siteName: link.label, region: link.region, url: link.url });
     const answer = await ask(addAction, again, "Couldn't reach the site, so the link isn't back yet. Try again.");
     if (answer.error && !answer.isDuplicate) setProblem(answer.error);
     else forget(link);
   }
 
-  return { removed, problem, remove, undo };
+  return { removed, problem, restoredUrl, remove, undo };
 }
 
 /**
@@ -122,9 +114,11 @@ function useRemovals({ addAction, removeAction, movieId }) {
  * `links`: `{ id, label, region, url }`, newest first.
  */
 export function ManualLinks({ addAction, removeAction, movieId, links }) {
-  const { removed, problem, remove, undo } = useRemovals({ addAction, removeAction, movieId });
+  const { removed, problem, restoredUrl, remove, undo } = useRemovals({ addAction, removeAction, movieId });
+  const isLocked = useRef(false); // `isSaving` comes a moment too late for a double press
   const [result, send, isSaving] = useActionState(async (prev, formData) => {
     const answer = await ask(addAction, formData, "Couldn't reach the site, so the link may not be saved. Reload the page to check.");
+    isLocked.current = false;
     return { linkId: prev?.linkId, ...answer }; // the last id stays on a refusal, so the fields keep what was typed
   }, null);
 
@@ -140,7 +134,8 @@ export function ManualLinks({ addAction, removeAction, movieId, links }) {
   // Not `action={send}`: React would empty the fields even when it's refused.
   function handleSubmit(event) {
     event.preventDefault();
-    if (isSaving) return;
+    if (isLocked.current) return;
+    isLocked.current = true;
     const formData = new FormData(event.currentTarget);
     startTransition(() => send(formData));
   }
@@ -153,7 +148,7 @@ export function ManualLinks({ addAction, removeAction, movieId, links }) {
       <details className="grow-form">
         <summary className="btn btn-sm">+ Add a link</summary>
         <form onSubmit={handleSubmit} aria-busy={isSaving}>
-          <fieldset key={result?.linkId ?? "new"} disabled={isSaving} className="plain-fieldset">
+          <fieldset key={result?.linkId ?? "new"} className="plain-fieldset">
             <LinkFields movieId={movieId} />
           </fieldset>
           <div className="submit-row">
@@ -168,7 +163,7 @@ export function ManualLinks({ addAction, removeAction, movieId, links }) {
         {isSaving && <GhostRow />}
         {rows.map(({ link, isRemoved }, index) => isRemoved
           ? <RemovedRow key={`removed-${link.id}`} link={link} onUndo={undo} />
-          : <LinkRow key={link.id} link={link} onRemove={(l) => handleRemove(l, index)} isNew={!isSaving && Boolean(result?.added) && link.id === result.linkId} />)}
+          : <LinkRow key={link.id} link={link} onRemove={(l) => handleRemove(l, index)} isRestored={link.url === restoredUrl} isNew={!isSaving && Boolean(result?.added) && link.id === result.linkId} />)}
         {rows.length === 0 && !isSaving && <li className="small muted">None</li>}
       </ul>
       {problem && <p role="alert" className="form-result error">{problem}</p>}

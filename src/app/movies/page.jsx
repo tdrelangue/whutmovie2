@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { MovieCard } from "@/components/movie-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LinkPending } from "@/components/link-pending";
+import { FilterLink } from "@/components/filter-link";
+import { oneParam, pageParam } from "@/lib/search-params";
 
 const PAGE_SIZE = 12;
 
@@ -57,10 +61,10 @@ export const metadata = {
 
 export default async function MoviesPage({ searchParams }) {
   const params = await searchParams;
-  const page = parseInt(params.page) || 1;
-  const genre = params.genre || null;
-  const sort = params.sort || "year";
-  const q = params.q || "";
+  const page = pageParam(params.page);
+  const genre = oneParam(params.genre) || null;
+  const sort = oneParam(params.sort) === "title" ? "title" : "year";
+  const q = oneParam(params.q);
 
   const [{ movies, total, totalPages }, genres] = await Promise.all([
     getMovies({ page, genre, sort, q }),
@@ -80,6 +84,9 @@ export default async function MoviesPage({ searchParams }) {
     const qs = newParams.toString();
     return qs ? `/movies?${qs}` : "/movies";
   };
+
+  // Past the end (an old link, or fewer films than before): the last page instead.
+  if (page > totalPages && totalPages > 0) redirect(buildUrl({ page: totalPages }));
 
   // Current page URL for "from" context
   const currentPageUrl = buildUrl();
@@ -131,16 +138,16 @@ export default async function MoviesPage({ searchParams }) {
 
           {/* Genre Filter */}
           <div>
-            <label className="block text-sm font-medium mb-2" id="genre-filter-label">
+            <span className="block text-sm font-medium mb-2" id="genre-filter-label">
               Filter by Genre
-            </label>
+            </span>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="genre-filter-label">
               <Button
                 asChild
                 variant={!genre ? "default" : "outline"}
                 size="sm"
               >
-                <Link href={buildUrl({ genre: null, page: 1 })}>All</Link>
+                <FilterLink href={buildUrl({ genre: null, page: 1 })} isActive={!genre}>All</FilterLink>
               </Button>
               {genres.map((g) => (
                 <Button
@@ -149,7 +156,7 @@ export default async function MoviesPage({ searchParams }) {
                   variant={genre === g.slug ? "default" : "outline"}
                   size="sm"
                 >
-                  <Link href={buildUrl({ genre: g.slug, page: 1 })}>{g.name}</Link>
+                  <FilterLink href={buildUrl({ genre: g.slug, page: 1 })} isActive={genre === g.slug}>{g.name}</FilterLink>
                 </Button>
               ))}
             </div>
@@ -157,23 +164,23 @@ export default async function MoviesPage({ searchParams }) {
 
           {/* Sort Control */}
           <div>
-            <label className="block text-sm font-medium mb-2" id="sort-label">
+            <span className="block text-sm font-medium mb-2" id="sort-label">
               Sort by
-            </label>
+            </span>
             <div className="flex gap-2" role="group" aria-labelledby="sort-label">
               <Button
                 asChild
                 variant={sort === "year" ? "default" : "ghost"}
                 size="sm"
               >
-                <Link href={buildUrl({ sort: "year", page: 1 })}>Year (newest)</Link>
+                <FilterLink href={buildUrl({ sort: "year", page: 1 })} isActive={sort === "year"}>Year (newest)</FilterLink>
               </Button>
               <Button
                 asChild
                 variant={sort === "title" ? "default" : "ghost"}
                 size="sm"
               >
-                <Link href={buildUrl({ sort: "title", page: 1 })}>Title (A-Z)</Link>
+                <FilterLink href={buildUrl({ sort: "title", page: 1 })} isActive={sort === "title"}>Title (A-Z)</FilterLink>
               </Button>
             </div>
           </div>
@@ -208,7 +215,7 @@ export default async function MoviesPage({ searchParams }) {
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground">
-                No movies found matching your filters.
+                {hasActiveFilters ? "No film matches all of that. Try a shorter title, or drop the genre." : "No films here yet."}
               </p>
               {hasActiveFilters && (
                 <Button asChild variant="link" className="mt-2">
@@ -232,9 +239,10 @@ export default async function MoviesPage({ searchParams }) {
               href={buildUrl({ page: page - 1 })}
               aria-disabled={page <= 1}
               tabIndex={page <= 1 ? -1 : undefined}
-              className={page <= 1 ? "pointer-events-none opacity-50" : ""}
+              className={page <= 1 ? "pointer-events-none opacity-50" : "relative"}
             >
               Previous
+              <LinkPending />
             </Link>
           </Button>
           <span className="flex items-center px-4 text-sm text-muted-foreground">
@@ -249,9 +257,10 @@ export default async function MoviesPage({ searchParams }) {
               href={buildUrl({ page: page + 1 })}
               aria-disabled={page >= totalPages}
               tabIndex={page >= totalPages ? -1 : undefined}
-              className={page >= totalPages ? "pointer-events-none opacity-50" : ""}
+              className={page >= totalPages ? "pointer-events-none opacity-50" : "relative"}
             >
               Next
+              <LinkPending />
             </Link>
           </Button>
         </nav>

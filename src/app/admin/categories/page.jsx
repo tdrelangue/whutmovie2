@@ -37,7 +37,7 @@ export default async function CategoriesPage({ searchParams }) {
         <div><h1>Categories</h1><p className="sub">Each mood and its three picks. Newest edits first.</p></div>
         <Link className="btn btn-primary" href="/admin/categories/new">+ New category</Link>
       </div>
-      {params?.deleted && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>“{params.deleted}” was deleted. Its films are still in your library.</strong></div></div>}
+      {params?.deleted != null && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>{params.deleted ? `“${params.deleted}” was deleted. Its films are still in your library.` : "It was already deleted."}</strong></div></div>}
       <CategoriesTable categories={categories} />
     </>
   );

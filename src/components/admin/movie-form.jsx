@@ -18,6 +18,8 @@ function Field({ id, label, isRequired, hint, children }) {
   );
 }
 
+const TMDB_WAIT_MS = 15_000;
+
 async function fetchTmdb({ tmdbId, title, year }) {
   const params = new URLSearchParams();
   if (tmdbId) params.set("tmdbId", tmdbId);
@@ -25,9 +27,14 @@ async function fetchTmdb({ tmdbId, title, year }) {
     params.set("title", title);
     if (year) params.set("year", year);
   }
-  const res = await fetch(`/api/admin/tmdb-fetch?${params}`);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "TMDB didn't answer.");
+  let res;
+  try {
+    res = await fetch(`/api/admin/tmdb-fetch?${params}`, { signal: AbortSignal.timeout(TMDB_WAIT_MS) });
+  } catch {
+    throw new Error("Couldn't reach the site. Check your connection and try again.");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error || "TMDB didn't answer. Try again in a moment.");
   return data;
 }
 
@@ -67,6 +74,7 @@ function FilmFields({ movie, genres }) {
   const checked = new Set(movie.genreIds ?? []);
 
   async function handleFetch() {
+    if (isFetching) return;
     if (!tmdbId && !title.trim()) {
       setTmdbError("Type the title first.");
       return;
@@ -98,7 +106,7 @@ function FilmFields({ movie, genres }) {
       <section className="panel" aria-labelledby="film-h">
         <div className="panel-head">
           <h2 id="film-h">The film</h2>
-          <button type="button" className="btn btn-sm" onClick={handleFetch} disabled={isFetching}>
+          <button type="button" className="btn btn-sm" style={{ minWidth: 132, justifyContent: "center" }} onClick={handleFetch} aria-disabled={isFetching || undefined}>
             {isFetching ? "Fetching…" : "Fetch from TMDB"}
           </button>
         </div>

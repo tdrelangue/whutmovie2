@@ -1,27 +1,21 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Result } from "@/components/admin/kit/result";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
+import { useAnswer } from "@/components/admin/kit/use-answer";
 import { addRiddle, removeRiddle, saveRiddle } from "./actions";
 
-function Feedback({ state }) {
-  if (!state) return null;
-  if (state.error) return <p role="alert" className="small" style={{ color: "var(--a-danger)", margin: 0 }}>{state.error}</p>;
-  return <p role="status" className="small muted" style={{ margin: 0 }}>{state.ok}</p>;
-}
-
-// values: what was typed, when the server refused it; otherwise the riddle.
-function RiddleFields({ idPrefix, riddle, values, onEdit }) {
-  const text = values?.text ?? riddle?.text;
-  const answers = values?.answers ?? riddle?.answers.join("\n");
+function RiddleFields({ idPrefix, riddle, onEdit }) {
   return (
     <>
       <div className="field">
         <label htmlFor={`${idPrefix}-text`}>Riddle</label>
-        <textarea id={`${idPrefix}-text`} name="text" required maxLength={1000} rows={3} defaultValue={text} onInput={onEdit} />
+        <textarea id={`${idPrefix}-text`} name="text" required maxLength={1000} rows={3} defaultValue={riddle?.text} onInput={onEdit} />
       </div>
       <div className="field">
         <label htmlFor={`${idPrefix}-answers`}>Accepted answers</label>
-        <textarea id={`${idPrefix}-answers`} name="answers" required rows={3} defaultValue={answers} onInput={onEdit} aria-describedby={`${idPrefix}-answers-help`} />
+        <textarea id={`${idPrefix}-answers`} name="answers" required rows={3} defaultValue={riddle?.answers.join("\n")} onInput={onEdit} aria-describedby={`${idPrefix}-answers-help`} />
         <div id={`${idPrefix}-answers-help`} className="hint">
           One title per line, e.g. the English and the French title. Case, accents, a leading &quot;the&quot; and small typos don&apos;t matter.
         </div>
@@ -31,20 +25,26 @@ function RiddleFields({ idPrefix, riddle, values, onEdit }) {
 }
 
 function DeleteRiddle({ riddle, number }) {
-  const [removed, remove, isRemoving] = useActionState(removeRiddle, null);
   const ref = useRef(null);
+  const { answer, dismiss, form } = useAnswer((formData) => removeRiddle(null, formData));
+
+  function open() {
+    dismiss();
+    ref.current?.showModal();
+  }
+
   return (
     <>
-      <button type="button" className="btn btn-sm btn-ghost" onClick={() => ref.current?.showModal()}>Delete…</button>
-      <Feedback state={removed} />
+      <button type="button" className="btn btn-sm btn-ghost" onClick={open}>Delete…<span className="sr-only"> riddle {number}</span></button>
       <dialog ref={ref} aria-labelledby={`del-${riddle.id}`}>
-        <form action={remove} onSubmit={() => ref.current?.close()}>
+        <form {...form}>
           <input type="hidden" name="id" value={riddle.id} />
           <h2 id={`del-${riddle.id}`}>Delete riddle {number}?</h2>
           <p>Players can no longer get it. There&apos;s no undo.</p>
+          <Result answer={answer} />
           <div className="actions">
             <button type="button" className="btn" onClick={() => ref.current?.close()} autoFocus>Cancel</button>
-            <button type="submit" className="btn btn-danger-solid" disabled={isRemoving}>Delete riddle</button>
+            <SubmitButton className="btn btn-danger-solid" busyLabel="Deleting…">Delete riddle</SubmitButton>
           </div>
         </form>
       </dialog>
@@ -54,21 +54,21 @@ function DeleteRiddle({ riddle, number }) {
 
 // One existing riddle: edit it in place, or delete it.
 export function RiddleEditForm({ riddle, number }) {
-  const [saved, save, isSaving] = useActionState(saveRiddle, null);
   const [isChanged, setIsChanged] = useState(false);
+  const { answer, form } = useAnswer((formData) => saveRiddle(null, formData), { onAnswer: (a) => !a.error && setIsChanged(false) });
   return (
     <div className="panel">
-      <form action={save} key={saved?.stamp ?? "edit"} onSubmit={() => setIsChanged(false)}>
+      <form {...form}>
         <input type="hidden" name="id" value={riddle.id} />
         <input type="hidden" name="door" value={riddle.door} />
         <div className="panel-head">
           <h3>Riddle {number}</h3>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <button type="submit" className="btn btn-sm btn-primary" disabled={isSaving || !isChanged}>{isSaving ? "Saving…" : "Save"}</button>
+            <SubmitButton className="btn btn-sm btn-primary" doneLabel="Saved" isDone={Boolean(answer?.ok)} disabled={!isChanged}>Save</SubmitButton>
           </div>
         </div>
-        <RiddleFields idPrefix={`r-${riddle.id}`} riddle={riddle} values={saved?.values} onEdit={() => setIsChanged(true)} />
-        <Feedback state={saved} />
+        <RiddleFields idPrefix={`r-${riddle.id}`} riddle={riddle} onEdit={() => setIsChanged(true)} />
+        <Result answer={answer} />
       </form>
       <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "flex-end" }}>
         <DeleteRiddle riddle={riddle} number={number} />
@@ -79,15 +79,16 @@ export function RiddleEditForm({ riddle, number }) {
 
 // A new riddle for one door. Empty again after a successful add.
 export function RiddleAddForm({ door }) {
-  const [added, add, isAdding] = useActionState(addRiddle, null);
+  const formRef = useRef(null);
+  const { answer, form } = useAnswer((formData) => addRiddle(null, formData), { onAnswer: (a) => !a.error && formRef.current?.reset() });
   return (
-    <form action={add} key={added?.stamp ?? "add"} className="panel" style={{ borderStyle: "dashed" }}>
+    <form ref={formRef} {...form} className="panel" style={{ borderStyle: "dashed" }}>
       <h3 style={{ marginBottom: 10 }}>Add a riddle to this door</h3>
       <input type="hidden" name="door" value={door} />
-      <RiddleFields idPrefix={`new-${door}`} values={added?.values} />
+      <RiddleFields idPrefix={`new-${door}`} />
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <button type="submit" className="btn btn-primary btn-sm" disabled={isAdding}>{isAdding ? "Adding…" : "Add riddle"}</button>
-        <Feedback state={added} />
+        <SubmitButton className="btn btn-primary btn-sm" busyLabel="Adding…" doneLabel="Added" isDone={Boolean(answer?.ok)}>Add riddle</SubmitButton>
+        <Result answer={answer} />
       </div>
     </form>
   );
@@ -109,8 +110,8 @@ export function RiddleTabs({ doors }) {
       <div role="tabpanel" id="door-panel" aria-labelledby={`tab-${current}`}>
         <p className="small muted" style={{ margin: "0 0 12px" }}>{door.hint}</p>
         <div className="stack">
-          {door.riddles.map((r, i) => <RiddleEditForm key={`${r.id}-${r.updatedAt}`} riddle={r} number={i + 1} />)}
-          <RiddleAddForm door={door.id} />
+          {door.riddles.map((r, i) => <RiddleEditForm key={r.id} riddle={r} number={i + 1} />)}
+          <RiddleAddForm key={door.id} door={door.id} />
         </div>
       </div>
     </>

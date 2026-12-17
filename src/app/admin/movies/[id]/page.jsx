@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -22,12 +23,6 @@ const MESSAGES = {
   "1": "Saved.",
   new: "Movie added. Now put it in a category →",
   slug: "Address changed.",
-  placed: "Added to the category.",
-  "placed-demoted": "Added. The film that held that rank is now an honorable mention.",
-  removed: "Removed from the category. The film is still in your library.",
-  "error:slug-taken": "Another film already uses that address. Nothing changed.",
-  "error:slug-empty": "The new address was empty. Nothing changed.",
-  "error:no-category": "Choose a category first.",
 };
 
 async function getData(id) {
@@ -91,8 +86,11 @@ function StreamingPanel({ movie }) {
   );
 }
 
+function deleteWarning(movie) {
+  return movie.categories.length > 0 ? "There's no undo. It also disappears from:" : "There's no undo. No category uses it.";
+}
+
 function deleteList(movie) {
-  if (movie.categories.length === 0) return ["No category uses it."];
   return movie.categories.map((a) => `${a.rank ? `#${a.rank}` : "Honorable mention"} in ${a.category.title}`);
 }
 
@@ -112,7 +110,7 @@ export default async function EditMoviePage({ params, searchParams }) {
       <Link className="crumb" href="/admin/movies">← Movies</Link>
       <div className="page-head">
         <div><h1>{movie.title}</h1><p className="sub">{facts}</p></div>
-        <Link className="btn btn-ghost" href={`/movies/${movie.slug}`} target="_blank">View on site ↗</Link>
+        <Link className="btn btn-ghost" href={`/movies/${movie.slug}`} target="_blank">View on site <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>
       <Notice searchParams={query} messages={MESSAGES} />
       <div className="grid-2">
@@ -131,10 +129,11 @@ export default async function EditMoviePage({ params, searchParams }) {
           <StreamingPanel movie={movie} />
           <section className="panel danger-zone" aria-labelledby="del-h">
             <h2 id="del-h">Delete this film</h2>
-            <p className="small muted">Removes it from the site and from every category. There's no undo.</p>
-            <ConfirmForm action={deleteMovie} fields={{ id: movie.id }} trigger="Delete film…"
-              title={`Delete “${movie.title}”?`} body="This can't be undone. It also disappears from:" list={deleteList(movie)}
-              typeToConfirm="DELETE" confirmLabel="Delete for good" />
+            <p className="small muted">{deleteWarning(movie)}</p>
+            {movie.categories.length > 0 && <ul className="small lost">{deleteList(movie).map((item) => <li key={item}>{item}</li>)}</ul>}
+            <ConfirmForm action={deleteMovie} fields={{ id: movie.id }} holdLabel="Hold to delete" triggerClassName="btn btn-danger"
+              title={`Delete “${movie.title}”?`} body={deleteWarning(movie)} list={deleteList(movie)}
+              confirmLabel="Delete for good" />
           </section>
         </div>
       </div>

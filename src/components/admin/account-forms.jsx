@@ -1,55 +1,56 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState } from "react";
 import { changeOwnPassword, inviteAdmin } from "@/app/admin/users/actions";
-
-function Submit({ label, busy, className = "btn btn-primary" }) {
-  const { pending } = useFormStatus();
-  return <button type="submit" className={className} disabled={pending}>{pending ? busy : label}</button>;
-}
-
-function Result({ state }) {
-  if (!state) return null;
-  return state.error
-    ? <p role="alert" className="small" style={{ color: "var(--a-danger)" }}>{state.error}</p>
-    : <p role="status" className="small" style={{ color: "var(--a-ok)" }}>{state.ok}</p>;
-}
+import { Result } from "@/components/admin/kit/result";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
+import { useAnswer } from "@/components/admin/kit/use-answer";
 
 function PasswordField({ id, name, label, autoComplete, hint }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} name={name} type="password" autoComplete={autoComplete} required />
-      {hint && <div className="hint">{hint}</div>}
+      <input id={id} name={name} type="password" autoComplete={autoComplete} required aria-describedby={hint && `${id}-hint`} />
+      {hint && <div id={`${id}-hint`} className="hint">{hint}</div>}
     </div>
   );
 }
 
+// Fields keep what was typed after a refusal and empty once it's done.
+function useEmptyingForm(action) {
+  const [doneCount, setDoneCount] = useState(0);
+  const saved = useAnswer((formData) => action(null, formData), { onAnswer: (a) => !a.error && setDoneCount((n) => n + 1) });
+  return { ...saved, fieldsKey: doneCount };
+}
+
 export function ChangePasswordForm({ username }) {
-  const [state, action] = useActionState(changeOwnPassword, null);
+  const { answer, form, fieldsKey } = useEmptyingForm(changeOwnPassword);
   return (
-    <form action={action} key={state?.ok ? "done" : "form"}>
+    <form {...form}>
       <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />
-      <PasswordField id="p-cur" name="current" label="Current password" autoComplete="current-password" />
-      <PasswordField id="p-new" name="next" label="New password" autoComplete="new-password" hint="At least 12 characters." />
-      <PasswordField id="p-again" name="again" label="New password again" autoComplete="new-password" />
-      <Result state={state} />
-      <Submit label="Change password" busy="Changing…" />
+      <div key={fieldsKey}>
+        <PasswordField id="p-cur" name="current" label="Current password" autoComplete="current-password" />
+        <PasswordField id="p-new" name="next" label="New password" autoComplete="new-password" hint="At least 12 characters." />
+        <PasswordField id="p-again" name="again" label="New password again" autoComplete="new-password" />
+      </div>
+      <SubmitButton className="btn btn-primary" busyLabel="Changing…" doneLabel="Changed" isDone={Boolean(answer?.ok)}>Change password</SubmitButton>
+      <Result answer={answer} className="below" />
     </form>
   );
 }
 
 export function InviteAdminForm() {
-  const [state, action] = useActionState(inviteAdmin, null);
+  const { answer, form, fieldsKey } = useEmptyingForm(inviteAdmin);
   return (
-    <details>
+    <details className="grow-form">
       <summary className="btn btn-sm">+ Invite an admin</summary>
-      <form action={action} style={{ marginTop: 10 }} key={state?.ok ? "done" : "form"}>
-        <div className="field"><label htmlFor="inv-user">Username</label><input id="inv-user" name="username" type="text" autoComplete="off" required /></div>
-        <PasswordField id="inv-pass" name="password" label="Temporary password" autoComplete="new-password" hint="At least 12 characters. They change it on their Account page." />
-        <Result state={state} />
-        <Submit label="Create admin" busy="Creating…" className="btn btn-sm btn-primary" />
+      <form {...form}>
+        <div key={fieldsKey}>
+          <div className="field"><label htmlFor="inv-user">Username</label><input id="inv-user" name="username" type="text" autoComplete="off" autoCapitalize="none" maxLength={40} required /></div>
+          <PasswordField id="inv-pass" name="password" label="Temporary password" autoComplete="new-password" hint="At least 12 characters. They change it on their Account page." />
+        </div>
+        <SubmitButton className="btn btn-sm btn-primary" busyLabel="Creating…" doneLabel="Created" isDone={Boolean(answer?.ok)}>Create admin</SubmitButton>
+        <Result answer={answer} className="below" />
       </form>
     </details>
   );

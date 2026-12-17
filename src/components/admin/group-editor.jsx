@@ -20,7 +20,7 @@ function MemberRow({ member, index, total, onMove, onSpoiler, onRemove }) {
       <div className="slot-actions" style={{ display: "flex", gap: 4 }}>
         <button type="button" className="btn btn-sm btn-ghost" aria-label={`Move ${member.title} up`} disabled={index === 0} onClick={() => onMove(-1)}>↑</button>
         <button type="button" className="btn btn-sm btn-ghost" aria-label={`Move ${member.title} down`} disabled={index === total - 1} onClick={() => onMove(1)}>↓</button>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>Remove</button>
+        <button type="button" className="btn btn-sm btn-ghost" style={{ marginLeft: 16 }} onClick={onRemove}>Remove<span className="sr-only"> {member.title}</span></button>
       </div>
     </li>
   );

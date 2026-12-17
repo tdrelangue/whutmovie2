@@ -79,13 +79,13 @@
   --accent-foreground: oklch(1 0 0);
 
   /* Destructive - error red */
-  --destructive: oklch(0.55 0.22 25);
+  --destructive: oklch(0.55 0.21 25);
 
   /* Border - subtle */
   --border: oklch(1 0 0 / 12%);
 
-  /* Input - slightly brighter border */
-  --input: oklch(1 0 0 / 18%);
+  /* Input - the edge of a field, visible enough to find it (3:1) */
+  --input: oklch(1 0 0 / 35%);
 
   /* Ring - light, so keyboard focus is visible on slate (Bordeaux was invisible) */
   --ring: oklch(0.92 0 0);
@@ -143,6 +143,73 @@
   top: 1rem;
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Waiting: a button squeezes into a loading bar, a link gets a moving line under it. */
+[data-slot="button"][data-busy] {
+  position: relative;
+  color: transparent; /* the words stay for screen readers */
+  cursor: progress;
+  clip-path: inset(calc(50% - 4px) 0 round 4px);
+  animation: squeeze-to-bar 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes squeeze-to-bar {
+  from { clip-path: inset(0 round 8px); color: currentColor; }
+}
+[data-slot="button"][data-busy]::after,
+.link-pending::after {
+  content: "";
+  position: absolute;
+  inset: auto 60% 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+[data-slot="button"][data-busy]::after {
+  top: calc(50% - 4px);
+  bottom: auto;
+  height: 8px;
+  background: var(--foreground);
+}
+.link-pending {
+  position: absolute;
+  inset: auto 6px 1px;
+  height: 3px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.link-pending[data-pending] {
+  opacity: 1;
+  transition: opacity 120ms 120ms;
+}
+[data-slot="button"][data-busy]::after,
+.link-pending[data-pending]::after {
+  animation: working-line 1.1s ease-in-out infinite;
+}
+@keyframes working-line {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes working-pulse {
+  to { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"][data-busy]::after,
+  .link-pending[data-pending]::after {
+    right: 0;
+    animation: working-pulse 1.4s ease-in-out infinite alternate;
+  }
+  [data-slot="button"][data-busy] { animation: none; }
+  [data-slot^="sheet-"] { animation-duration: 1ms !important; }
+  .skip-link, .filters-details summary::after { transition: none !important; }
+}
+
+/* Fingers need bigger targets than a mouse does. */
+@media (pointer: coarse) {
+  [data-slot="button"], [data-slot="input"], .filters-details summary { min-height: 44px; }
+  [data-slot="button"] { min-width: 44px; }
 }
 
 /* Filters details styling */

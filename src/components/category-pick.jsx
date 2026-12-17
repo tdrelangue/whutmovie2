@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Film } from "lucide-react";
 import { WatchlistButton } from "@/components/account/watchlist-button";
 import { WatchLinks } from "@/components/watch-links";
 import { formatRuntime } from "@/lib/runtime";
@@ -21,7 +22,7 @@ export function PosterThumb({ movie, href, sizes, className }) {
       {movie.posterUrl ? (
         <Image src={movie.posterUrl} alt="" fill sizes={sizes} className="object-cover" />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-3xl">🎬</span>
+        <span className="absolute inset-0 flex items-center justify-center text-muted-foreground"><Film className="size-8" aria-hidden="true" /></span>
       )}
     </Link>
   );

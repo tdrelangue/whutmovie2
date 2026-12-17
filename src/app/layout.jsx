@@ -15,10 +15,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
+        <a href="#main" className="skip-link">Skip to the content</a>
         <AccountProvider>
           <div className="min-h-screen flex flex-col">
             <SiteHeader />
-            <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
+            <main id="main" tabIndex={-1} className="flex-1 outline-none mx-auto w-full max-w-6xl px-4 py-8">
               {children}
             </main>
             <footer className="border-t border-border py-6 mt-auto">

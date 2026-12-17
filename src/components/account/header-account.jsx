@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark } from "lucide-react";
+import { Bookmark, RotateCw } from "lucide-react";
 import { useAccount } from "@/components/account/account-provider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,9 +10,17 @@ import { cn } from "@/lib/utils";
 // Right side of the header: "Sign in", or the watchlist, plus an Admin tag for admins.
 export function HeaderAccount() {
   const pathname = usePathname();
-  const { status, viewer, savedIds } = useAccount();
+  const { status, viewer, savedIds, retry } = useAccount();
 
   if (status === "loading") return <div className="h-8 w-20" aria-hidden="true" />;
+
+  if (status === "unknown") {
+    return (
+      <Button variant="outline" size="sm" onClick={retry} title="Couldn't check your account. Press to try again.">
+        <RotateCw aria-hidden="true" /> Account<span className="sr-only">: couldn&apos;t be checked, try again</span>
+      </Button>
+    );
+  }
 
   if (!viewer) {
     const isSignPage = pathname === "/signin" || pathname === "/signup";

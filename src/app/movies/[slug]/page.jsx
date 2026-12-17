@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { movieFacts } from "@/components/category-pick";
 import Link from "next/link";
+import { Film } from "lucide-react";
 import { notFound } from "next/navigation";
+import { sanitizeFromUrl } from "@/lib/from-url";
 import { prisma } from "@/lib/prisma";
 import { WatchlistButton } from "@/components/account/watchlist-button";
 import { Badge } from "@/components/ui/badge";
@@ -23,32 +25,6 @@ async function getMovie(slug) {
       },
     },
   });
-}
-
-/**
- * Sanitize and validate the "from" URL to prevent open redirect attacks.
- * Only allows relative paths starting with "/" and no protocol/domain.
- */
-function sanitizeFromUrl(from) {
-  if (!from || typeof from !== "string") return null;
-
-  // Decode if needed
-  let decoded;
-  try {
-    decoded = decodeURIComponent(from);
-  } catch {
-    return null;
-  }
-
-  // Must start with "/" and not contain protocol or domain
-  if (!decoded.startsWith("/")) return null;
-  if (decoded.startsWith("//")) return null;
-  if (/^\/[a-zA-Z]:/.test(decoded)) return null; // Windows path check
-
-  // Basic check for protocol injection
-  if (/[a-zA-Z][a-zA-Z0-9+.-]*:/.test(decoded)) return null;
-
-  return decoded;
 }
 
 /**
@@ -101,7 +77,7 @@ export default async function MovieDetailPage({ params, searchParams }) {
   return (
     <article className="max-w-3xl mx-auto space-y-8">
       {/* Back Navigation */}
-      <nav>
+      <nav aria-label="Back">
         <Button asChild variant="ghost" size="sm">
           <Link href={backUrl}>&larr; {backLabel}</Link>
         </Button>
@@ -122,8 +98,8 @@ export default async function MovieDetailPage({ params, searchParams }) {
                 priority
               />
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-muted-foreground text-5xl">
-                🎬
+              <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
+                <Film className="size-12" aria-hidden="true" />
               </div>
             )}
           </div>
@@ -143,7 +119,7 @@ export default async function MovieDetailPage({ params, searchParams }) {
                 <Badge key={genre.id} variant="outline" className="text-sm py-1 px-3">
                   <Link
                     href={`/movies?genre=${genre.slug}`}
-                    className="hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                    className="hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                   >
                     {genre.name}
                   </Link>

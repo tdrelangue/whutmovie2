@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { deleteOrExplain } from "@/lib/admin-delete";
 import { slugify } from "@/lib/slugify";
 import { text } from "@/lib/admin-form";
 import { parsePicks } from "@/lib/picks";
@@ -95,19 +96,19 @@ export async function saveCategory(_prev, formData) {
 
 export async function deleteCategory(formData) {
   await requireAdmin();
-  const id = text(formData, "id");
-  const category = await prisma.category.delete({ where: { id } }).catch(() => null);
-  refreshCategories(category?.slug);
-  redirect(`/admin/categories?deleted=${encodeURIComponent(category?.title ?? "")}`);
+  const { row, error } = await deleteOrExplain(prisma.category.delete({ where: { id: text(formData, "id") } }));
+  if (error) return { error };
+  refreshCategories(row?.slug);
+  redirect(`/admin/categories?deleted=${encodeURIComponent(row?.title ?? "")}`);
 }
 
 export async function changeCategorySlug(formData) {
   await requireAdmin();
   const id = text(formData, "id");
   const slug = slugify(text(formData, "slug"));
-  if (!slug) redirect(`/admin/categories/${id}?error=slug-empty`);
+  if (!slug) return { error: "The address needs at least one letter or number." };
   const taken = await prisma.category.findUnique({ where: { slug }, select: { id: true } });
-  if (taken && taken.id !== id) redirect(`/admin/categories/${id}?error=slug-taken`);
+  if (taken && taken.id !== id) return { error: "Another category already uses that address." };
   const before = await prisma.category.findUnique({ where: { id }, select: { slug: true } });
   await prisma.category.update({ where: { id }, data: { slug } });
   refreshCategories(before?.slug);

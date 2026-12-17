@@ -35,7 +35,7 @@ export function CategoryCard({ category }) {
     >
       <Card className="hover:border-primary/50 transition-colors h-full">
         <CardHeader>
-          <CardTitle className="line-clamp-1 text-lg">
+          <CardTitle as="h3" className="line-clamp-1 text-lg">
             {category.title}
           </CardTitle>
           <CardDescription className="line-clamp-2">

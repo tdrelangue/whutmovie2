@@ -112,12 +112,7 @@ export default async function HomePage() {
         ) : (
           <Card>
             <CardContent className="py-12 text-center">
-              <p className="text-muted-foreground mb-4">
-                No categories found. Time to seed the database.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Run: <code className="bg-muted px-2 py-1 rounded">npx prisma db seed</code>
-              </p>
+              <p className="text-muted-foreground">No categories yet. Come back soon.</p>
             </CardContent>
           </Card>
         )}
