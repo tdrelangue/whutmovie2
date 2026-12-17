@@ -59,3 +59,56 @@ test("when TMDB fails, the error shows by the search and the list stays", async 
   await expect(page.getByRole("alert").filter({ hasText: "TMDB est indisponible" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Là-haut.*2009/ })).toBeEnabled();
 });
+
+// A fresh game whose first question is of the given type, with the film picked.
+async function startType(page, type) {
+  await page.route("**/api/qpub/films/14160?*", (route) => route.fulfill({ json: { film: FILM } }));
+  await page.reload();
+  await page.getByRole("button", { name: "+ Round" }).click();
+  await page.locator(`.tb-${type}`).click();
+  await page.getByRole("button", { name: "+ Question" }).click();
+}
+
+async function openPreview(page) {
+  await page.getByRole("button", { name: "Aperçu" }).first().click();
+  const stage = page.locator(".preview-overlay-stage");
+  await stage.getByRole("button", { name: /Lancer la question/ }).click();
+  return stage;
+}
+
+for (const type of ["synopsis-mc", "clip-mc"]) {
+  for (const hasTrailer of [true, false]) {
+    test(`${type} ${hasTrailer ? "with" : "without"} a trailer: one answer, the card and the next button all show`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await startType(page, type);
+      for (const [i, title] of ["Cars", "Là-haut", "Wall-E", "Coco"].entries()) await page.locator(".mc-opt-input").nth(i).fill(title);
+      await page.locator(".mc-letter-btn").nth(1).click();
+      await searchFilm(page);
+      if (!hasTrailer) await page.getByLabel("Bande-annonce montrée").selectOption("");
+
+      const stage = await openPreview(page);
+      await expect(stage.locator(".opt-card")).toHaveCount(4);
+      await stage.getByRole("button", { name: "Révéler sans buzz" }).click();
+      await expect(stage.locator(".answer-badge")).toHaveText("B · Là-haut");
+      await expect(stage.locator(".opt-card")).toHaveCount(0);
+      await expect(stage.locator(".film-card")).toBeInViewport({ ratio: 1 });
+      await expect(stage.locator(".next-btn")).toBeInViewport({ ratio: 1 });
+    });
+  }
+}
+
+test("the duel's preview plays either trailer and shows the card with the answer", async ({ page }) => {
+  await startType(page, "trailer-duel");
+  const links = page.getByPlaceholder("Lien YouTube…");
+  await links.nth(0).fill(FILM.trailers[0].link);
+  await links.nth(1).fill(FILM.trailers[1].link);
+  await searchFilm(page);
+  await expect(page.getByLabel("Bande-annonce montrée")).toHaveCount(0);
+
+  const stage = await openPreview(page);
+  await stage.getByRole("button", { name: /Bande-annonce #2/ }).click();
+  await expect(stage.locator(".duel-pick-btn.active")).toHaveText(/#2/);
+  await expect(stage.locator(".yt-slot")).toBeVisible();
+  await stage.getByRole("button", { name: "Révéler sans buzz" }).click();
+  await expect(stage.locator(".film-card")).toContainText("Là-haut");
+});
