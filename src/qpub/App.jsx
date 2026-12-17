@@ -14,7 +14,8 @@ import GameView from './game/GameView'
 import SixDegreesView from './sixdegrees/SixDegreesView'
 import RoomPanel from './room/RoomPanel'
 import { useHostRoom } from './room/use-host-room'
-import { buildPhoneState, MAX_PLAYERS, MAX_TEAMS } from './room/protocol'
+import { buildPhoneState, MAX_PLAYERS } from './room/protocol'
+import { planJoin } from './room/join-team'
 import { buildPresenterState } from './room/presenter-protocol'
 import { runPresenterCommand } from './room/run-presenter-command'
 import './styles/global.css'
@@ -248,12 +249,19 @@ function QpubGame({ fontClasses = '' }) {
     if (isKnown && gameActive) return
     if (!isKnown && Object.keys(livePlayersRef.current).length >= MAX_PLAYERS) return
     const known = liveTeamsRef.current
-    const existing = known.find(t => t.name.toLocaleLowerCase('fr') === teamName.toLocaleLowerCase('fr'))
-    if (existing) {
-      assignPlayer(playerId, existing.id)
+    const plan = planJoin({ teams: known, players: livePlayersRef.current, scores, teamName })
+    if (!plan) return
+    if (plan.type === 'join') {
+      assignPlayer(playerId, plan.team.id)
       return
     }
-    if (known.length >= MAX_TEAMS) return
+    if (plan.type === 'replace') {
+      // Same id and colour: a game already started keeps working.
+      liveTeamsRef.current = known.map(team => (team.id === plan.team.id ? { ...team, name: teamName } : team))
+      updateTeam(plan.team.id, { name: teamName })
+      assignPlayer(playerId, plan.team.id)
+      return
+    }
     const team = { id: uid(), name: teamName, color: TEAM_COLORS[known.length % TEAM_COLORS.length] }
     liveTeamsRef.current = [...known, team]
     setTeams(ts => [...ts, team])
