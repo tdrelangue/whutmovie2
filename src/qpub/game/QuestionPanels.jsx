@@ -110,11 +110,9 @@ export function ResultReveal({ teams, round, question, questionResult, buzzedTea
       )}
 
       {isMC && (
-        <OptionsGrid
-          options={question.options}
-          correctIdx={question.correctIdx}
-          selectedIdx={questionResult?.selectedOptionIdx ?? null}
-        />
+        <div className="answer-reveal">
+          {t('Réponse :')} <span className="answer-badge a">{OPT_LETTERS[question.correctIdx]} · {question.options[question.correctIdx] || '…'}</span>
+        </div>
       )}
 
       {drinkingMode && isDistributing && (

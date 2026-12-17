@@ -31,6 +31,13 @@
 }
 .qpub-root .openq-hint strong { color: var(--yellow); }
 
+/* With the answer, the film's card takes half the height: the question shrinks. */
+.qpub-root .openq-stage:has(+ .film-card) .openq-card { gap: 8px; padding: 10px 18px; }
+.qpub-root .openq-stage:has(+ .film-card) .openq-prompt { display: none; }
+.qpub-root .openq-stage:has(+ .film-card) .openq-text { font-size: clamp(1.2rem, 2.4vw, 2.2rem); }
+.qpub-root .openq-stage:has(+ .film-card) .openq-text--longest { font-size: 1rem; }
+.qpub-root .openq-stage:has(+ .film-card) .openq-hint { padding: 2px 12px; font-size: 1.1rem; }
+
 .qpub-root .openq-hint-btn {
   align-self: flex-start; min-height: 44px; padding: 10px 20px; border-radius: var(--r);
   background: rgba(255,230,0,.08); border: 1px solid var(--yellow); color: var(--yellow);

@@ -124,3 +124,34 @@ test("the preview plays an open question on its own", async ({ page }) => {
   await stage.getByRole("button", { name: /C'est bon/ }).click();
   await expect(stage.locator(".answer-badge")).toHaveText("La Guerre des étoiles");
 });
+
+test("with the film's card, the question and its hints still show whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 680 });
+  await page.addInitScript(() => window.localStorage.setItem("qpub_lang", "fr"));
+  const film = { tmdbId: 11, title: "La Guerre des étoiles", originalTitle: "Star Wars", year: "1977", thumbUrl: null };
+  await page.route("**/api/qpub/films?*", (route) => route.fulfill({ json: { results: [film] } }));
+  await page.route("**/api/qpub/films/11?*", (route) => route.fulfill({ json: { film: {
+    ...film, runtime: 121, director: "George Lucas", posterUrl: "https://image.tmdb.org/t/p/w500/sw.jpg", sceneUrl: null, trailers: [],
+  } } }));
+  await page.route(/image\.tmdb\.org/, (route) => route.abort());
+  await page.goto("/post-credits");
+  await addOpenRound(page);
+  await page.getByLabel("Question, affichée en grand").fill("Bellum Stellaris");
+  await page.getByRole("button", { name: "Un indice par mot de la question" }).click();
+  await page.getByLabel("Indice 1 : texte").fill("guerre");
+  await page.getByLabel("Indice 2 : texte").fill("des étoiles");
+  await page.getByRole("button", { name: /Trouver le film sur TMDB/ }).click();
+  await page.getByRole("textbox", { name: "Titre du film" }).fill("star wars");
+  await page.getByRole("button", { name: "Chercher" }).click();
+  await page.getByRole("button", { name: /La Guerre.*1977/ }).click();
+  await expect(page.getByLabel("Réponse attendue")).toHaveValue("La Guerre des étoiles");
+
+  await page.getByRole("button", { name: "Aperçu" }).first().click();
+  const stage = page.locator(".preview-overlay-stage");
+  await stage.getByRole("button", { name: /Lancer la question/ }).click();
+  await stage.getByRole("button", { name: "Révéler sans buzz" }).click();
+  await expect(stage.locator(".film-card")).toBeVisible();
+  await shot(page, "m-film");
+  const card = stage.locator(".openq-card");
+  expect(await card.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+});
