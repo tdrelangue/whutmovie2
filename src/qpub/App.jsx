@@ -29,6 +29,7 @@ export const DEFAULT_POINTS = {
   'synopsis-mc': 100,
   'clip-mc': 100,
   'trailer-duel': 100,
+  'open': 100,
 }
 
 export default function App(props) {
@@ -63,6 +64,7 @@ function QpubGame({ fontClasses = '' }) {
   const {
     gameActive, scores, roundIdx, questionIdx, gamePhase, questionPhase,
     buzzedTeamId, questionResult, cdRunning, cdFrozen, cdCurrentPoints, duelShown,
+    hintsShown, misses,
   } = game
 
   // ── Phones ───────────────────────────────────────────────────────
@@ -126,6 +128,7 @@ function QpubGame({ fontClasses = '' }) {
     if (type === 'synopsis-mc')  return { id: uid(), text: '', posterUrl: null, posterFileName: '', options: ['', '', '', ''], correctIdx: 0, points: pts, ...drink, trailerUrl: null, trailerFileName: '', trailerLink: '' }
     if (type === 'clip-mc')      return { id: uid(), fileUrl: null, fileName: '', link: '', options: ['', '', '', ''], correctIdx: 0, points: pts, ...drink, trailerUrl: null, trailerFileName: '', trailerLink: '' }
     if (type === 'trailer-duel') return { id: uid(), fileUrlA: null, fileNameA: '', linkA: '', fileUrlB: null, fileNameB: '', linkB: '', answer: 'a', points: pts, ...drink }
+    if (type === 'open') return { id: uid(), text: '', prompt: '', posterUrl: null, posterFileName: '', fileUrl: null, fileName: '', link: '', hints: [], expected: '', alsoAccepted: '', points: pts, ...drink, trailerUrl: null, trailerFileName: '', trailerLink: '' }
     return { id: uid(), fileUrl: null, fileName: '', link: '', maxPoints: pts, duration: 30, hint: '', trailerUrl: null, trailerFileName: '', trailerLink: '' }
   }
   const addQuestion = (roundId) => {
@@ -187,6 +190,9 @@ function QpubGame({ fontClasses = '' }) {
   const startCountdown = () => setCdRunning(true)
   const setCdCurrentPoints = (points) => dispatch({ type: 'setCdPoints', points })
   const setDuelShown = (which) => dispatch({ type: 'showDuel', which })
+  const showHint = (n) => dispatch({ type: 'showHint', n, ...content })
+  const typedAnswer = (text) => dispatch({ type: 'typedAnswer', text, ...content })
+  const acceptMiss = (id) => dispatch({ type: 'acceptMiss', id, ...content })
   const advanceGame = () => dispatch({ type: 'advance', ...content })
   // The countdown timer lives on the game screen: leaving it pauses the clock.
   const showView = (next) => {
@@ -221,8 +227,8 @@ function QpubGame({ fontClasses = '' }) {
 
   const phoneState = useMemo(() => buildPhoneState({
     teams, scores, players, rounds, gameActive, gamePhase,
-    roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
-  }), [teams, scores, players, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult])
+    roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult, hintsShown, misses,
+  }), [teams, scores, players, rounds, gameActive, gamePhase, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult, hintsShown, misses])
 
   // Phone messages arrive between renders: these refs hold what the last
   // join changed, so two phones joining at once both count.
@@ -255,9 +261,9 @@ function QpubGame({ fontClasses = '' }) {
   }
 
   // The reducer takes only the first answer that fits the open question.
-  const answerFromPhone = ({ playerId, key, choice }) => {
+  const answerFromPhone = ({ playerId, key, choice, text }) => {
     const teamId = players[playerId]
-    if (teamId) dispatch({ type: 'phoneAnswer', teamId, key, choice, ...content })
+    if (teamId) dispatch({ type: 'phoneAnswer', teamId, key, choice, text, ...content })
   }
 
   const handlePhoneMessage = (message) => {
@@ -276,8 +282,8 @@ function QpubGame({ fontClasses = '' }) {
     teams, scores, players, rounds, gameActive, gamePhase, drinkingMode,
     roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult,
     canLaunch, isLastQuestion, isLastRound,
-    cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown,
-  }), [teams, scores, players, rounds, gameActive, gamePhase, drinkingMode, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult, canLaunch, isLastQuestion, isLastRound, cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown])
+    cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown, hintsShown, misses,
+  }), [teams, scores, players, rounds, gameActive, gamePhase, drinkingMode, roundIdx, questionIdx, questionPhase, buzzedTeamId, questionResult, canLaunch, isLastQuestion, isLastRound, cdRunning, cdFrozen, cdPoints, mediaStatus, duelShown, hintsShown, misses])
 
   const handlePresenterCommand = (command) => {
     const game = {
@@ -292,7 +298,7 @@ function QpubGame({ fontClasses = '' }) {
     runPresenterCommand(command, game, {
       addTeam, updateTeam, removeTeam, launchGame, startFromDrinkIntro, startRoundFromIntro,
       startQuestion, startCountdown, buzz, judgeAnswer, rejectBuzz, skipToReveal, advanceGame, resetGame,
-      setCdRunning, setDuelShown, media,
+      setCdRunning, setDuelShown, showHint, media,
     })
   }
 
@@ -452,6 +458,8 @@ function QpubGame({ fontClasses = '' }) {
             cdRunning={cdRunning} cdFrozen={cdFrozen} cdCurrentPoints={cdCurrentPoints}
             onSetCdCurrentPoints={setCdCurrentPoints}
             duelShown={duelShown} onShowDuel={setDuelShown}
+            hintsShown={hintsShown} misses={misses}
+            onShowHint={showHint} onTypedAnswer={typedAnswer} onAcceptMiss={acceptMiss}
             onStartFromDrinkIntro={startFromDrinkIntro}
             onStartRoundFromIntro={startRoundFromIntro}
             onStartQuestion={startQuestion}

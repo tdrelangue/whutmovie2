@@ -106,3 +106,10 @@
 .qpub-presenter .pr-ranking { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .qpub-presenter .pr-ranking li { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: var(--r-lg); background: var(--c-10); border: 1px solid var(--c-25); font-family: var(--font-h); font-size: 18px; }
 .qpub-presenter .pr-ranking strong { font-family: var(--font-d); font-size: 22px; }
+
+/* Open question: its hints, shown or still to give */
+.qpub-presenter .pr-hints { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.qpub-presenter .pr-hints li { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; color: var(--dim); }
+.qpub-presenter .pr-hints li span { min-width: 0; overflow-wrap: anywhere; }
+.qpub-presenter .pr-hints li.is-shown { color: var(--text); }
+.qpub-presenter .pr-hints em { flex-shrink: 0; font-style: normal; color: var(--green); }

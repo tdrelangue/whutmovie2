@@ -113,3 +113,12 @@
 .qpub-phone .ph-prompt { font-family: var(--font-h); font-size: 20px; font-weight: 700; text-align: center; color: var(--text); }
 
 .qpub-root .ph-rank-you { font-weight: 400; opacity: .8; }
+
+/* Open question */
+.qpub-phone .ph-open { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.qpub-phone .ph-open-text { font-family: var(--font-d); font-size: clamp(26px, 8.5vw, 42px); line-height: 1.1; letter-spacing: .03em; color: var(--yellow); overflow-wrap: anywhere; }
+.qpub-phone .ph-open-hint { font-family: var(--font-h); font-size: 18px; color: var(--text); overflow-wrap: anywhere; }
+.qpub-phone .ph-open-hint strong { color: var(--yellow); }
+.qpub-phone .ph-form--answer { margin-top: 12px; }
+.qpub-phone .ph-primary:disabled { opacity: .55; box-shadow: none; }
+.qpub-phone .ph-miss { color: var(--red); font-size: 19px; text-align: center; animation: qpub-shake .3s ease-out; }

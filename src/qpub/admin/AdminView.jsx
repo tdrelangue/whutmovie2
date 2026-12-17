@@ -3,6 +3,7 @@ import { makeStyle, getYouTubeId, VIDEO_FIELDS, QUESTION_TYPES, DEFAULT_LAYOUT, 
 import PreviewStage, { samplePlaceholder } from '../game/PreviewStage'
 import { PosterField, VideoFieldEditor } from './MediaFields'
 import FilmPicker from './FilmPicker'
+import { AnswerModeEditor, OpenQuestionFields } from './OpenQuestionFields'
 import { useCountdownDuration } from './use-countdown-duration'
 import VideoSettingsModal from './VideoSettingsModal'
 import AccountSaves from './AccountSaves'
@@ -134,7 +135,7 @@ function SavePrompt({ isSignedIn, onConfirm, onCancel }) {
 }
 
 // ── Points settings modal ─────────────────────────────────────────────
-const POINT_TYPE_ORDER = ['synopsis', 'clip', 'countdown', 'synopsis-mc', 'clip-mc', 'trailer-duel']
+const POINT_TYPE_ORDER = ['synopsis', 'clip', 'countdown', 'synopsis-mc', 'clip-mc', 'trailer-duel', 'open']
 
 function PointsModal({ pointSettings, onApply, onClose }) {
   const { t } = useLang()
@@ -338,6 +339,7 @@ const TYPE_LABELS = {
   'synopsis-mc': 'Synopsis QCM',
   'clip-mc':     'Clip QCM',
   'trailer-duel': 'Duel bandes-annonces',
+  'open': 'Question ouverte',
 }
 
 function RoundListItem({ round, index, total, selected, onSelect, onRemove, onMove }) {
@@ -488,6 +490,8 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
 
   const patch = (fields) => onUpdate(round.id, q.id, fields)
   useCountdownDuration(round, q, patch)
+  // Picking the film also fills in the answer, unless one is already typed.
+  const patchFilm = (fields) => patch(fields.film && !q.expected ? { ...fields, expected: fields.film.title } : fields)
   const { a: la, b: lb } = round.answerLabels || { a: 'A', b: 'B' }
 
   const preview = q.text?.trim().slice(0, 48) || q.fileName || q.posterFileName || ''
@@ -628,6 +632,14 @@ function QuestionItem({ q, index, total, round, onRemove, onUpdate, onMove, team
           {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
           <FilmPicker question={q} onPatch={patch} hasTrailer={false} />
         </>}
+
+        {round.type === 'open' && <>
+          <OpenQuestionFields question={q} round={round} onPatch={patch} />
+          {drinkingMode && <DrinkModeEditor q={q} roundId={round.id} qId={q.id} onUpdate={onUpdate} />}
+          <FilmPicker question={q} onPatch={patchFilm} />
+          <VideoFieldEditor label={t('Bande-annonce (optionnel)')} icon="🎞" noun={t('Bande-annonce')}
+            question={q} field={VF.trailer} onPatch={patch} />
+        </>}
       </div>}
     </div>
   )
@@ -674,6 +686,7 @@ function RoundEditor({ round, onUpdate, onAddQuestion, onRemoveQuestion, onUpdat
             ['synopsis-mc',  '📋'],
             ['clip-mc',      '🎬'],
             ['trailer-duel', '⚔'],
+            ['open', '💬'],
           ].map(([qt, icon]) => (
             <button key={qt} className={`type-btn tb-${qt} ${round.type === qt ? 'active' : ''}`}
               onClick={() => handleTypeChange(qt)}>{icon} {t(TYPE_LABELS[qt])}</button>
@@ -701,6 +714,8 @@ function RoundEditor({ round, onUpdate, onAddQuestion, onRemoveQuestion, onUpdat
           </div>
         </div>
       )}
+
+      {round.type === 'open' && <AnswerModeEditor round={round} onUpdate={onUpdate} />}
 
       <div className="re-section">
         <span className="lbl">{t('Écran d\'intro (optionnel)')}</span>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { makeStyle } from '../utils'
 import { useLang } from '../i18n/lang'
 import { Announce } from '../ui/announce'
+import TypedAnswer from './TypedAnswer'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const OPTION_COLORS = ['#FFE600', '#00FFCC', '#FF0066', '#FF6B00', '#A855F7', '#00BFFF']
@@ -49,8 +50,21 @@ function AnswerButtons({ question, onAnswer }) {
   )
 }
 
+// An open question's text and the hints already on the big screen.
+function OpenText({ open }) {
+  return (
+    <div className="ph-open">
+      {open.text && <div className="ph-open-text">{open.text}</div>}
+      {open.hints.map((hint, i) => (
+        <div key={i} className="ph-open-hint">💡 {hint.word && <><strong>{hint.word}</strong> = </>}{hint.meaning}</div>
+      ))}
+    </div>
+  )
+}
+
 function answerText(question, t) {
   const { answer } = question.result
+  if (question.open) return answer || null
   if (question.kind === 'ab' && (answer === 'a' || answer === 'b')) return choiceLabels(question, t)[answer]
   if (question.kind === 'mc' && Number.isInteger(answer)) {
     return `${LETTERS[answer]} — ${question.options[answer] || '…'}`
@@ -100,15 +114,25 @@ export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
     setSentKey(question.key)
     onAnswer(question.key, choice)
   }
+  const openText = question.open && <OpenText open={question.open} />
 
   if (question.stage === 'idle') {
     return <div className="ph-wait"><Announce text={t('Prochaine question…')} /><div className="ph-big">{t('Prochaine question…')}</div><div className="ph-hint">{t('Regardez l’écran')}</div></div>
+  }
+  if (question.stage === 'playing' && question.kind === 'typed') {
+    return (
+      <>
+        <Announce text={t('La question est ouverte : répondez !')} />
+        {openText}
+        <TypedAnswer misses={question.open.misses.filter(miss => miss.teamId === myTeamId)} onSend={text => onAnswer(question.key, null, text)} />
+      </>
+    )
   }
   if (question.stage === 'playing') {
     if (sentKey === question.key) {
       return <div className="ph-wait"><Announce text={t('Réponse envoyée…')} /><div className="ph-big">{t('Réponse envoyée…')}</div></div>
     }
-    return <><Announce text={t('La question est ouverte : répondez !')} /><AnswerButtons question={question} onAnswer={handleAnswer} /></>
+    return <><Announce text={t('La question est ouverte : répondez !')} />{openText}<AnswerButtons question={question} onAnswer={handleAnswer} /></>
   }
   if (question.stage === 'buzzed') {
     const isMine = buzzedTeam?.id === myTeamId
@@ -117,7 +141,7 @@ export default function PhoneQuestion({ question, teams, myTeamId, onAnswer }) {
       <div className="ph-wait" style={buzzedTeam ? makeStyle(buzzedTeam.color) : undefined}>
         <Announce text={handText} />
         <div className="ph-big ph-tinted">{handText}</div>
-        <div className="ph-hint">{isMine ? t('Donnez votre réponse au présentateur') : t('Regardez l’écran')}</div>
+        <div className="ph-hint">{isMine ? t(question.kind === 'typed' ? 'Tapez votre réponse sur l’écran' : 'Donnez votre réponse au présentateur') : t('Regardez l’écran')}</div>
       </div>
     )
   }

@@ -27,19 +27,20 @@ export const DEFAULT_LAYOUT = { orientation: 'column', splitPct: 70, widthPct: 6
 // at full width per Thomas's explicit request — every other type defaults
 // to stacked and centered.
 export function defaultLayoutForType(type) {
-  return type === 'countdown'
-    ? { orientation: 'row', splitPct: 62, widthPct: 100 }
-    : { ...DEFAULT_LAYOUT }
+  if (type === 'countdown') return { orientation: 'row', splitPct: 62, widthPct: 100 }
+  // Hints, buzzers and wrong tries stack up under an open question.
+  if (type === 'open') return { ...DEFAULT_LAYOUT, splitPct: 52 }
+  return { ...DEFAULT_LAYOUT }
 }
 
-export const QUESTION_TYPES = ['synopsis', 'clip', 'countdown', 'synopsis-mc', 'clip-mc', 'trailer-duel']
+export const QUESTION_TYPES = ['synopsis', 'clip', 'countdown', 'synopsis-mc', 'clip-mc', 'trailer-duel', 'open']
 
 // Drinking mode, non-countdown types only — countdown already ties its own
 // points/duration ring to drinks directly, no ratio needed. These types
 // don't have a real "how many drinks" quantity on their own, so one is
 // derived from the score points already being awarded: every DEFAULT_DRINK_RATIO
 // points = 1 gorgée, rounded, minimum 1. Configurable per type in admin.
-export const DRINK_TYPES = ['synopsis', 'clip', 'synopsis-mc', 'clip-mc', 'trailer-duel']
+export const DRINK_TYPES = ['synopsis', 'clip', 'synopsis-mc', 'clip-mc', 'trailer-duel', 'open']
 export const DEFAULT_DRINK_RATIO = 25
 
 export function pointsToDrinks(points, ratio) {

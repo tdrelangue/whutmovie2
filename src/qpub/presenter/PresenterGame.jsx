@@ -15,6 +15,7 @@ function answerText(question, t) {
     if (question.isDuel) return t('Bande-annonce #{n}', { n: question.answer === 'a' ? 1 : 2 })
     return question.labels[question.answer] ?? null
   }
+  if (question.kind === 'open') return question.answer || null
   return null
 }
 
@@ -65,6 +66,41 @@ function QuestionCard({ state }) {
   )
 }
 
+// Every hint, so the presenter can also give one out loud; the button puts
+// the next one on the big screen.
+function HintControls({ state, send }) {
+  const { t } = useLang()
+  const { hints } = state.question
+  const { hintsShown } = state
+  if (!hints?.length) return null
+  return (
+    <div className="pr-section">
+      <ol className="pr-hints">
+        {hints.map((hint, i) => (
+          <li key={i} className={i < hintsShown ? 'is-shown' : ''}>
+            <span>{hint.word && <><strong>{hint.word}</strong> = </>}{hint.meaning}</span>
+            {i < hintsShown && <em>{t('✓ affiché')}</em>}
+          </li>
+        ))}
+      </ol>
+      {hintsShown < hints.length && state.questionPhase !== 'idle' && (
+        <button className="pr-btn" onClick={() => send({ type: 'hint', n: hintsShown + 1 })}>
+          💡 {t('Donner l\'indice {n}/{total}', { n: hintsShown + 1, total: hints.length })}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function LastMiss({ state }) {
+  const { t } = useLang()
+  const team = state.teams.find(entry => entry.id === state.lastMiss?.teamId)
+  if (!team) return null
+  return (
+    <p className="pr-muted" role="status">✗ {team.name} : {state.lastMiss.text ? `« ${state.lastMiss.text} »` : t('Raté !')}</p>
+  )
+}
+
 function BuzzGrid({ state, send }) {
   const { t } = useLang()
   return (
@@ -106,12 +142,13 @@ function JudgePanel({ state, send }) {
   const { t } = useLang()
   const team = state.teams.find(t => t.id === state.buzzedTeamId)
   const isCountdown = state.question.kind === 'buzz'
+  const isOpen = state.question.kind === 'open'
   return (
     <div className="pr-section" style={team ? makeStyle(team.color) : undefined}>
       <div className="pr-hand" role="status">{t('{team} a la main', { team: team?.name ?? t('Une équipe') })}</div>
-      {isCountdown ? (
+      {isCountdown || isOpen ? (
         <div className="pr-row">
-          <BigButton tone="good" onClick={() => send({ type: 'judge', choice: 'correct' })}>{t('✓ Correct ({n} pts)', { n: state.countdown.points })}</BigButton>
+          <BigButton tone="good" onClick={() => send({ type: 'judge', choice: 'correct' })}>{isOpen ? t('✓ C\'est bon') : t('✓ Correct ({n} pts)', { n: state.countdown.points })}</BigButton>
           <BigButton tone="bad" onClick={() => send({ type: 'reject' })}>{t('✗ Faux, reprendre')}</BigButton>
         </div>
       ) : (
@@ -163,6 +200,8 @@ function QuestionScreen({ state, send }) {
       {questionPhase === 'playing' && state.countdown?.points <= 0 && (
         <BigButton onClick={() => send({ type: 'reveal' })}>{t('Temps écoulé : révéler')}</BigButton>
       )}
+      {questionPhase !== 'revealing' && <HintControls state={state} send={send} />}
+      {questionPhase === 'playing' && <LastMiss state={state} />}
       {questionPhase === 'playing' && !(state.countdown?.points <= 0) && <BuzzGrid state={state} send={send} />}
       {questionPhase === 'buzzed' && <JudgePanel state={state} send={send} />}
       {questionPhase === 'revealing' && <RevealPanel state={state} send={send} />}

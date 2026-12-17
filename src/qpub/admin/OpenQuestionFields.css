@@ -1,0 +1,20 @@
+.qpub-root .answer-mode-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.qpub-root .answer-mode-btns button {
+  padding: 9px 16px; border-radius: var(--r); border: 1px solid var(--border);
+  background: var(--bg-2); color: var(--dim);
+  font-family: var(--font-h); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+  transition: border-color .15s, color .15s, background .15s, transform .1s;
+}
+.qpub-root .answer-mode-btns button:hover { border-color: var(--border-hi); color: var(--text); }
+.qpub-root .answer-mode-btns button:active { transform: scale(.97); }
+.qpub-root .answer-mode-btns button.active { border-color: var(--orange); color: var(--orange); background: rgba(255,107,0,.08); }
+.qpub-root .answer-mode-note { font-size: 14px; line-height: 1.4; color: var(--dim); }
+
+.qpub-root .openq-text-field { min-height: 64px; }
+
+.qpub-root .hint-rows { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.qpub-root .hint-row { display: flex; align-items: center; gap: 8px; }
+.qpub-root .hint-row-n { width: 18px; flex-shrink: 0; text-align: center; font-family: var(--font-d); font-size: 1.2rem; color: var(--orange); }
+.qpub-root .hint-row-word { flex: 1 1 90px; min-width: 0; }
+.qpub-root .hint-row-meaning { flex: 2 1 140px; min-width: 0; }
+.qpub-root .hint-row-equals { color: var(--dim); }

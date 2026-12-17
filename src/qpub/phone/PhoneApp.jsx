@@ -178,7 +178,7 @@ function PhoneGame() {
   return (
     <Shell team={myTeam} score={state.scores[myTeam.id] || 0}>
       {status === 'reconnecting' && <div className="ph-banner" role="status">{t('Reconnexion…')}</div>}
-      <GameScreen state={state} myTeam={myTeam} onAnswer={(key, choice) => send({ type: 'answer', key, choice })} />
+      <GameScreen state={state} myTeam={myTeam} onAnswer={(key, choice, text) => send(text === undefined ? { type: 'answer', key, choice } : { type: 'answer', key, text })} />
     </Shell>
   )
 }

@@ -5,12 +5,15 @@
 // players' state it carries the right answer: the presenter judges.
 
 import { PROTOCOL_VERSION, answerKind, cleanTeamName, questionKey } from './protocol'
+import { HINTS_MAX, expectedAnswer, isOpenRound, readHints } from '../open-question'
 
 const ID = /^[\w-]{1,40}$/
 
 function presenterQuestion(round, question, roundIdx, questionIdx) {
   if (!round || !question) return null
-  const kind = answerKind(round.type)
+  // Both ways of answering an open question can be judged by the presenter.
+  const isOpen = isOpenRound(round)
+  const kind = isOpen ? 'open' : answerKind(round)
   return {
     key: questionKey(roundIdx, questionIdx),
     number: questionIdx + 1,
@@ -21,7 +24,8 @@ function presenterQuestion(round, question, roundIdx, questionIdx) {
     hint: String(question.hint ?? '').slice(0, 200),
     options: kind === 'mc' ? (question.options ?? []).map(o => String(o ?? '').slice(0, 120)) : null,
     labels: kind === 'ab' ? { a: round.answerLabels?.a || 'A', b: round.answerLabels?.b || 'B' } : null,
-    answer: kind === 'mc' ? question.correctIdx : kind === 'ab' ? question.answer : null,
+    answer: kind === 'mc' ? question.correctIdx : kind === 'ab' ? question.answer : isOpen ? expectedAnswer(question) : null,
+    hints: isOpen ? readHints(question) : null,
     hasVideo: Boolean(question.link || question.fileUrl || question.linkA || question.fileUrlA || question.linkB || question.fileUrlB),
     hasTrailer: Boolean(question.trailerLink || question.trailerUrl),
   }
@@ -62,6 +66,8 @@ export function buildPresenterState(game) {
     countdown: isCountdown ? { running: game.cdRunning, frozen: game.cdFrozen, points: game.cdPoints } : null,
     media: game.mediaStatus,
     duelShown: game.duelShown,
+    hintsShown: game.hintsShown ?? 0,
+    lastMiss: game.misses?.at(-1) ?? null,
   }
 }
 
@@ -89,6 +95,10 @@ export function parsePresenterCommand(message) {
     const { choice } = message
     const isChoice = choice === 'a' || choice === 'b' || choice === 'correct' || Number.isInteger(choice)
     return isChoice ? { type, choice } : null
+  }
+  if (type === 'hint') {
+    const { n } = message
+    return Number.isInteger(n) && n >= 1 && n <= HINTS_MAX ? { type, n } : null
   }
   if (type === 'duelShow') {
     return message.which === 'a' || message.which === 'b' ? { type, which: message.which } : null

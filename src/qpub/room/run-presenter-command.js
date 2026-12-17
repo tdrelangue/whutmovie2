@@ -7,6 +7,7 @@
 
 import { answerKind, MAX_TEAMS } from './protocol'
 import { awardedPoints } from '../utils'
+import { isOpenRound } from '../open-question'
 
 const sameName = (a, b) => a.toLocaleLowerCase('fr') === b.toLocaleLowerCase('fr')
 
@@ -28,7 +29,11 @@ function judge(cmd, game, actions) {
   const round = game.rounds[game.roundIdx]
   const question = round?.questions[game.questionIdx]
   if (!question || game.questionPhase !== 'buzzed') return
-  const kind = answerKind(round.type)
+  if (isOpenRound(round)) {
+    if (cmd.choice === 'correct') actions.judgeAnswer(true, awardedPoints(question, game.teams))
+    return
+  }
+  const kind = answerKind(round)
   if (kind === 'buzz') {
     if (cmd.choice === 'correct') actions.judgeAnswer(true, game.cdPoints)
     return
@@ -66,7 +71,10 @@ const FLOW = {
     if (game.rounds[game.roundIdx]?.type === 'countdown') actions.startCountdown()
   },
   reject: (game, actions) => {
-    if (game.questionPhase === 'buzzed' && game.rounds[game.roundIdx]?.type === 'countdown') actions.rejectBuzz()
+    if (game.questionPhase !== 'buzzed') return
+    const round = game.rounds[game.roundIdx]
+    if (round?.type === 'countdown') actions.rejectBuzz()
+    if (isOpenRound(round)) actions.judgeAnswer(false, 0)
   },
   reveal: (game, actions) => { if (game.questionPhase === 'playing') actions.skipToReveal() },
   advance: (game, actions) => { if (game.questionPhase === 'revealing') actions.advanceGame() },
@@ -87,6 +95,7 @@ export function runPresenterCommand(cmd, game, actions) {
     if (canBuzz && !isTimedOut) actions.buzz(cmd.teamId)
     return
   }
+  if (cmd.type === 'hint') { actions.showHint(cmd.n); return }
   if (cmd.type === 'duelShow') {
     const isDuel = game.rounds[game.roundIdx]?.type === 'trailer-duel'
     if (isDuel && game.gamePhase === 'question' && game.questionPhase !== 'idle') actions.setDuelShown(cmd.which)

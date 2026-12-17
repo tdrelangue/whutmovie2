@@ -9,8 +9,10 @@
 
 import { checkAnswer, questionKey } from '../room/protocol'
 import { awardedPoints } from '../utils'
+import { cleanGuess, isOpenRound, isRightAnswer, isTypedRound, readHints } from '../open-question'
 
 export const DEFAULT_COUNTDOWN_POINTS = 5
+const MISSES_KEPT = 50
 
 export const initialGame = {
   gameActive: false,
@@ -25,10 +27,14 @@ export const initialGame = {
   cdFrozen: false,
   cdCurrentPoints: 0,
   duelShown: null,         // 'a' | 'b' | null
+  hintsShown: 0,           // open questions: hints on screen
+  misses: [],              // open questions: [{ id, teamId, text }], wrong tries so far
 }
 
 const CLEAR_QUESTION = {
   duelShown: null,
+  hintsShown: 0,
+  misses: [],
   buzzedTeamId: null,
   questionResult: null,
   cdRunning: false,
@@ -68,12 +74,52 @@ function buzz(state, { teamId, rounds }) {
   return next
 }
 
+const questionNow = (state, rounds) => rounds?.[state.roundIdx]?.questions[state.questionIdx]
+
+// Open questions: a wrong try gives the hand back and the question goes
+// on, so every team can keep guessing.
+function miss(state, teamId, text = '') {
+  const id = (state.misses.at(-1)?.id ?? 0) + 1
+  return {
+    ...state,
+    misses: [...state.misses, { id, teamId, text }].slice(-MISSES_KEPT),
+    buzzedTeamId: null,
+    questionPhase: 'playing',
+  }
+}
+
+// n is the hint asked for: a doubled press asks for the same one twice.
+function showHint(state, { n, rounds }) {
+  if (state.questionPhase !== 'playing' && state.questionPhase !== 'buzzed') return state
+  if (!isOpenRound(rounds[state.roundIdx]) || n !== state.hintsShown + 1) return state
+  return n <= readHints(questionNow(state, rounds)).length ? { ...state, hintsShown: n } : state
+}
+
+// An answer typed on a phone, or on the laptop by the team that has the hand.
+function typedAnswer(state, { text, teamId = state.buzzedTeamId, rounds, teams }) {
+  const question = questionNow(state, rounds)
+  const guess = cleanGuess(text)
+  if (!isTypedRound(rounds[state.roundIdx]) || !question || !guess || !teamId) return state
+  if (state.questionPhase !== 'playing' && state.questionPhase !== 'buzzed') return state
+  if (!isRightAnswer(question, guess)) return miss(state, teamId, guess)
+  return judge(state, { correct: true, points: awardedPoints(question, teams), teamId, teams })
+}
+
+// The game refused an answer the table finds right: the team gets its points.
+function acceptMiss(state, { id, rounds, teams }) {
+  const refused = state.misses.find(entry => entry.id === id)
+  const question = questionNow(state, rounds)
+  if (!refused || !question || !teams.some(team => team.id === refused.teamId)) return state
+  return judge(state, { correct: true, points: awardedPoints(question, teams), teamId: refused.teamId, teams })
+}
+
 // teamId defaults to the team that buzzed; a phone passes its own team,
 // since it buzzes and answers in one message.
-function judge(state, { correct, points, selectedOptionIdx, teamId = state.buzzedTeamId, teams }) {
+function judge(state, { correct, points, selectedOptionIdx, teamId = state.buzzedTeamId, teams, rounds }) {
   if (state.questionPhase !== 'buzzed' && state.questionPhase !== 'playing') return state
   // Judging needs a team: with nobody answering, use "reveal".
   if (!teamId) return state
+  if (!correct && isOpenRound(rounds?.[state.roundIdx])) return miss(state, teamId)
   const pts = points ?? 100
   const drinkers = correct
     ? teams.filter(team => team.id !== teamId).map(team => team.id)
@@ -92,12 +138,13 @@ function judge(state, { correct, points, selectedOptionIdx, teamId = state.buzze
 }
 
 function phoneAnswer(state, action) {
-  const { teamId, key, choice, rounds, teams } = action
+  const { teamId, key, choice, text, rounds, teams } = action
   const round = rounds[state.roundIdx]
   const question = round?.questions[state.questionIdx]
   if (!question || !teams.some(team => team.id === teamId)) return state
   if (state.gamePhase !== 'question' || state.questionPhase !== 'playing') return state
   if (key !== questionKey(state.roundIdx, state.questionIdx)) return state
+  if (isTypedRound(round)) return typedAnswer(state, { text, teamId, rounds, teams })
   const checked = checkAnswer(round, question, choice)
   if (!checked) return state
   if (checked.buzz) return buzz(state, action)
@@ -131,6 +178,9 @@ const HANDLERS = {
   buzz,
   judge,
   phoneAnswer,
+  showHint,
+  typedAnswer,
+  acceptMiss,
   reveal: (state) => (state.questionPhase === 'playing' || state.questionPhase === 'buzzed'
     ? { ...state, questionResult: null, questionPhase: 'revealing', cdRunning: false }
     : state),

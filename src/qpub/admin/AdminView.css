@@ -554,6 +554,8 @@
 .qpub-root .tb-clip.active         { border-color: var(--pink);   color: var(--pink);   background: rgba(255,0,102,.08); }
 .qpub-root .tb-countdown.active    { border-color: var(--orange); color: var(--orange); background: rgba(255,107,0,.08); }
 .qpub-root .tb-trailer-duel.active { border-color: var(--red);    color: var(--red);    background: rgba(255,17,68,.08); }
+.qpub-root .tc-open { color: var(--orange); border-color: var(--orange); background: rgba(255,107,0,.06); }
+.qpub-root .tb-open.active { border-color: var(--orange); color: var(--orange); background: rgba(255,107,0,.08); }
 .qpub-root .type-btn:hover:not(.active) { border-color: var(--border-hi); color: var(--text); }
 
 .qpub-root .re-labels {}

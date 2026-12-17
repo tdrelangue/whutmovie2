@@ -8,7 +8,10 @@
 //   { type: 'hello',  playerId }                  ask for the current state
 //   { type: 'join',   playerId, teamName }        join or create a team
 //   { type: 'answer', playerId, key, choice }     answer the open question
+//   { type: 'answer', playerId, key, text }       the same, typed (open questions)
 // The laptop checks every field before acting on it.
+
+import { cleanGuess, expectedAnswer, isOpenRound, isTypedRound, readHints } from '../open-question'
 
 export const PROTOCOL_VERSION = 1
 export const MAX_TEAMS = 12
@@ -16,6 +19,8 @@ export const TEAM_NAME_MAX = 24
 // Phones remembered by the laptop: far above a real table, low enough that
 // fake joins can't swell the state sent to every phone.
 export const MAX_PLAYERS = 100
+// Wrong answers sent to phones: enough for each to find its own last one.
+const MISSES_SENT = 12
 
 const MC_TYPES = new Set(['synopsis-mc', 'clip-mc'])
 const AB_TYPES = new Set(['synopsis', 'clip', 'trailer-duel'])
@@ -26,15 +31,16 @@ export function questionKey(roundIdx, questionIdx) {
 }
 
 // How a phone answers this kind of question.
-export function answerKind(roundType) {
-  if (MC_TYPES.has(roundType)) return 'mc'
-  if (AB_TYPES.has(roundType)) return 'ab'
-  if (roundType === 'countdown') return 'buzz'
+export function answerKind(round) {
+  if (MC_TYPES.has(round.type)) return 'mc'
+  if (AB_TYPES.has(round.type)) return 'ab'
+  if (isTypedRound(round)) return 'typed'
+  if (round.type === 'countdown' || isOpenRound(round)) return 'buzz'
   return null
 }
 
 function questionChoices(round, question) {
-  const kind = answerKind(round.type)
+  const kind = answerKind(round)
   if (kind === 'mc') return { kind, options: (question.options ?? []).map(o => String(o ?? '').slice(0, 120)) }
   if (kind === 'ab' && round.type === 'trailer-duel') {
     // The duel asks which of the two trailers is the real one.
@@ -48,10 +54,24 @@ function questionChoices(round, question) {
 }
 
 function revealedAnswer(round, question) {
-  const kind = answerKind(round.type)
+  if (isOpenRound(round)) return expectedAnswer(question)
+  const kind = answerKind(round)
   if (kind === 'mc') return question.correctIdx
   if (kind === 'ab') return question.answer
   return null
+}
+
+// Open questions: the text once the question is open, and only the hints
+// already on the laptop's screen.
+function openView(round, question, game) {
+  if (!isOpenRound(round) || game.questionPhase === 'idle') return {}
+  return {
+    open: {
+      text: String(question.text ?? '').slice(0, 300),
+      hints: readHints(question).slice(0, game.hintsShown ?? 0),
+      misses: (game.misses ?? []).slice(-MISSES_SENT),
+    },
+  }
 }
 
 function phonePhase(game) {
@@ -69,6 +89,7 @@ function questionView(game) {
   return {
     key: questionKey(game.roundIdx, game.questionIdx),
     ...questionChoices(round, question),
+    ...openView(round, question, game),
     stage: game.questionPhase,            // idle | playing | buzzed | revealing
     buzzedTeamId: game.buzzedTeamId ?? null,
     result: isRevealing ? {
@@ -131,6 +152,10 @@ export function parseInbound(message) {
     return teamName ? { type, playerId, teamName } : null
   }
   if (type === 'answer' && typeof message.key === 'string') {
+    if (typeof message.text === 'string') {
+      const text = cleanGuess(message.text)
+      return text ? { type, playerId, key: message.key.slice(0, 16), text } : null
+    }
     const { choice } = message
     const isChoice = choice === 'a' || choice === 'b' || choice === 'buzz' || Number.isInteger(choice)
     return isChoice ? { type, playerId, key: message.key.slice(0, 16), choice } : null
@@ -151,7 +176,7 @@ export function isFromSender(playerId, senderId, mode) {
 // choice doesn't fit this question, { buzz: true } for an open question
 // (the presenter judges it), otherwise { correct, selectedOptionIdx }.
 export function checkAnswer(round, question, choice) {
-  const kind = answerKind(round.type)
+  const kind = answerKind(round)
   if (kind === 'buzz') return choice === 'buzz' ? { buzz: true } : null
   if (kind === 'ab') {
     if (choice !== 'a' && choice !== 'b') return null
