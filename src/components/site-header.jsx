@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { HeaderAccount } from "@/components/account/header-account";
+import { LinkPending } from "@/components/link-pending";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -34,7 +35,7 @@ export default function SiteHeader() {
         <div className="flex-1">
           <Link
             href="/"
-            className="text-lg font-bold tracking-tight text-foreground hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            className="text-lg font-bold tracking-tight text-foreground hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
             WhutMovie
           </Link>
@@ -48,13 +49,14 @@ export default function SiteHeader() {
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
               className={
-                "text-sm font-medium transition-all focus:outline-none rounded-md px-3 py-1.5 " +
+                "relative text-sm font-medium transition-all focus:outline-none rounded-md px-3 py-1.5 " +
                 (isActive(l.href)
                   ? "bg-primary text-primary-foreground shadow-sm focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background")
               }
             >
               {l.label}
+              <LinkPending />
             </Link>
           ))}
         </nav>
@@ -70,7 +72,7 @@ export default function SiteHeader() {
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-64 bg-card">
+          <SheetContent side="right" className="w-64 bg-card" aria-describedby={undefined}>
             <SheetTitle className="sr-only">Navigation menu</SheetTitle>
             <div className="mb-6">
               <Link href="/" className="text-lg font-bold text-foreground" aria-label="WhutMovie Home">
@@ -84,7 +86,7 @@ export default function SiteHeader() {
                     href={l.href}
                     aria-current={isActive(l.href) ? "page" : undefined}
                     className={
-                      "text-sm font-medium py-2 px-3 rounded-md transition-all focus:outline-none " +
+                      "text-sm font-medium py-3 px-3 rounded-md transition-all focus:outline-none " +
                       (isActive(l.href)
                         ? "bg-primary text-primary-foreground focus-visible:ring-2 focus-visible:ring-white"
                         : "text-muted-foreground hover:text-foreground hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring")

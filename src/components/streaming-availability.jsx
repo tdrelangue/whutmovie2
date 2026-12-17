@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { getPlatformById, STREAMING_REGIONS } from "@/lib/streaming-platforms";
 
 /**
@@ -27,7 +28,7 @@ export function StreamingAvailability({ streamingLinks }) {
   });
 
   return (
-    <section aria-labelledby="streaming-heading">
+    <section aria-labelledby="streaming-heading" lang="fr">
       <h2 id="streaming-heading" className="text-xl font-semibold mb-4">
         Où regarder
       </h2>
@@ -55,11 +56,11 @@ export function StreamingAvailability({ streamingLinks }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Regarder ${label}${link.url ? "" : " (lien non disponible)"}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-white transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                      style={{ backgroundColor: hex }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      style={{ backgroundColor: hex, color: platform?.textHex ?? "#ffffff" }}
                     >
                       {label}
-                      <span aria-hidden="true" className="text-xs opacity-70">↗</span>
+                      <ArrowUpRight className="size-3.5 opacity-70" aria-hidden="true" />
                     </a>
                   );
                 })}

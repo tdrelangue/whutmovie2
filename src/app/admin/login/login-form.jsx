@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
 import { useAccount } from "@/components/account/account-provider";
 
 export default function LoginForm({ redirectTo }) {
@@ -12,6 +13,7 @@ export default function LoginForm({ redirectTo }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isLoading) return;
     setError("");
     setIsLoading(true);
     const formData = new FormData(e.currentTarget);
@@ -43,15 +45,13 @@ export default function LoginForm({ redirectTo }) {
       )}
       <div className="field">
         <label htmlFor="username">Username</label>
-        <input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" required disabled={isLoading} />
+        <input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" required readOnly={isLoading} />
       </div>
       <div className="field">
         <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required disabled={isLoading} />
+        <input id="password" name="password" type="password" autoComplete="current-password" required readOnly={isLoading} />
       </div>
-      <button type="submit" className="btn btn-primary" style={{ width: "100%", justifyContent: "center" }} disabled={isLoading}>
-        {isLoading ? "Signing in…" : "Sign in"}
-      </button>
+      <SubmitButton className="btn btn-primary btn-wide" busyLabel="Signing in…" isBusy={isLoading}>Sign in</SubmitButton>
     </form>
   );
 }

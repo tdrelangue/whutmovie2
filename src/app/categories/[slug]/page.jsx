@@ -148,7 +148,7 @@ export default async function CategoryDetailPage({ params }) {
 
   return (
     <article className="mx-auto max-w-5xl">
-      <nav>
+      <nav aria-label="Back">
         <Button asChild variant="ghost" size="sm">
           <Link href="/categories">&larr; Back to Categories</Link>
         </Button>
@@ -181,9 +181,9 @@ export default async function CategoryDetailPage({ params }) {
       {isAdmin && pickCount < 3 && (
         <Card className="mt-8 border-destructive">
           <CardContent className="py-4">
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-accent-text">
               Admin notice: This category only has {pickCount}/3 picks assigned.{" "}
-              <Link href={`/admin/categories/${category.id}`} className="underline hover:text-destructive/80">
+              <Link href={`/admin/categories/${category.id}`} className="underline hover:text-foreground">
                 Add more picks
               </Link>
             </p>

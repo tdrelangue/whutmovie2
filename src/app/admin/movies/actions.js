@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { deleteOrExplain } from "@/lib/admin-delete";
 import { slugify } from "@/lib/slugify";
 import { parseRuntime } from "@/lib/runtime";
 import { optionalInt, optionalText, pickRank, text } from "@/lib/admin-form";
@@ -80,10 +81,10 @@ export async function saveMovie(_prev, formData) {
 export async function deleteMovie(formData) {
   await requireAdmin();
   const id = text(formData, "id");
-  if (!id) return;
-  const movie = await prisma.movie.delete({ where: { id } }).catch(() => null);
-  refreshMovie(movie);
-  redirect(`/admin/movies?deleted=${encodeURIComponent(movie?.title ?? "")}`);
+  const { row, error } = await deleteOrExplain(prisma.movie.delete({ where: { id } }));
+  if (error) return { error };
+  refreshMovie(row);
+  redirect(`/admin/movies?deleted=${encodeURIComponent(row?.title ?? "")}`);
 }
 
 /** Deliberate address change, behind its own warning dialog. */
@@ -91,9 +92,9 @@ export async function changeMovieSlug(formData) {
   await requireAdmin();
   const id = text(formData, "id");
   const slug = slugify(text(formData, "slug"));
-  if (!id || !slug) redirect(`/admin/movies/${id}?error=slug-empty`);
+  if (!id || !slug) return { error: "The address needs at least one letter or number." };
   const taken = await prisma.movie.findUnique({ where: { slug }, select: { id: true } });
-  if (taken && taken.id !== id) redirect(`/admin/movies/${id}?error=slug-taken`);
+  if (taken && taken.id !== id) return { error: "Another film already uses that address." };
   const before = await prisma.movie.findUnique({ where: { id }, select: { slug: true } });
   const movie = await prisma.movie.update({ where: { id }, data: { slug } });
   refreshMovie(before);
@@ -107,7 +108,7 @@ export async function placeInCategory(formData) {
   const movieId = text(formData, "movieId");
   const categoryId = text(formData, "categoryId");
   const rank = pickRank(formData);
-  if (!movieId || !categoryId) redirect(`/admin/movies/${movieId}?error=no-category`);
+  if (!movieId || !categoryId) return { error: "Choose a category first." };
 
   const current = await prisma.categoryAssignment.findMany({ where: { categoryId }, select: { movieId: true, rank: true } });
   const { demotedId } = planPlacement(current.map((a) => ({ itemId: a.movieId, rank: a.rank })), movieId, rank);
@@ -120,16 +121,17 @@ export async function placeInCategory(formData) {
     }),
   ]);
   refreshMovie(null);
-  redirect(`/admin/movies/${movieId}?saved=${demotedId ? "placed-demoted" : "placed"}`);
+  return { ok: demotedId ? "Added. The film that held that rank is now an honorable mention." : "Added to the category." };
 }
 
 export async function removeFromCategory(formData) {
   await requireAdmin();
   const movieId = text(formData, "movieId");
   const categoryId = text(formData, "categoryId");
-  await prisma.categoryAssignment.delete({ where: { movieId_categoryId: { movieId, categoryId } } }).catch(() => null);
+  const { error } = await deleteOrExplain(prisma.categoryAssignment.delete({ where: { movieId_categoryId: { movieId, categoryId } } }));
+  if (error) return { error };
   refreshMovie(null);
-  redirect(`/admin/movies/${movieId}?saved=removed`);
+  return { ok: "Removed from the category." };
 }
 
 // Looks and adds in one step, so pressing twice can't save the link twice.

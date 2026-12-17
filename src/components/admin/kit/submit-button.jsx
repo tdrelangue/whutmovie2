@@ -1,22 +1,49 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+const MORPH_MS = 650; // long enough to see the button become a bar when the reply is instant
+
+// Stays true at least `ms` once it turns on.
+function useAtLeast(isOn, ms) {
+  const [isHeld, setIsHeld] = useState(false);
+  const startedAt = useRef(0);
+  if (isOn && !isHeld) setIsHeld(true);
+
+  useEffect(() => {
+    if (isOn) startedAt.current = Date.now();
+    if (isOn || !isHeld) return undefined;
+    const timer = setTimeout(() => setIsHeld(false), Math.max(0, ms - (Date.now() - startedAt.current)));
+    return () => clearTimeout(timer);
+  }, [isOn, isHeld, ms]);
+
+  return isOn || isHeld;
+}
+
 /**
- * The submit button for admin forms. While the server works, the button thins
- * into a moving bar under the words, and can't be pressed again; then it turns
- * back into a button that draws a check by `doneLabel` for a moment when `isDone`.
- * All labels share one grid cell, so the button never changes size.
- * `isBusy` is only needed by forms that don't submit through `action`.
+ * The submit button for admin forms. While the server works, the button itself
+ * squeezes into a loading bar, and can't be pressed again; then the bar grows
+ * back into the button, with a check by `doneLabel` for a moment when `isDone`.
+ * It keeps its box throughout, so nothing around it moves. `busyLabel` is for
+ * screen readers. `isBusy` is only needed outside the form being sent.
  */
 export function SubmitButton({
-  children, busyLabel = "Saving…", doneLabel, isBusy = false, isDone = false, disabled = false, className = "btn btn-sm",
+  children, busyLabel = "Saving…", doneLabel, isBusy = false, isDone = false, disabled = false, className = "btn btn-sm", ...props
 }) {
   const { pending } = useFormStatus();
-  const isWorking = pending || isBusy;
+  const isWorking = useAtLeast(pending || isBusy, MORPH_MS);
   const isCelebrating = isDone && !isWorking;
+
+  // Not `disabled` while busy: the button would lose keyboard focus.
+  function handleClick(event) {
+    if (isWorking) event.preventDefault();
+    else props.onClick?.(event);
+  }
+
   return (
-    <button type="submit" className={`${className} btn-submit`} disabled={disabled || isWorking}
+    <button type="submit" {...props} className={`${className} btn-submit`} disabled={disabled && !isWorking}
+      aria-disabled={isWorking || undefined} onClick={handleClick}
       data-busy={isWorking || undefined} data-done={isCelebrating || undefined}>
       <span className="label-idle">{children}</span>
       <span className="label-busy">{busyLabel}</span>

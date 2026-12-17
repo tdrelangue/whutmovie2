@@ -38,7 +38,7 @@ export default async function GroupsPage({ searchParams }) {
         <div><h1>Groups</h1><p className="sub">Sagas and sets watched together, used as picks in group categories.</p></div>
         <Link className="btn btn-primary" href="/admin/groups/new">+ New group</Link>
       </div>
-      {params?.deleted && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>“{params.deleted}” was deleted. Its films are still in your library.</strong></div></div>}
+      {params?.deleted != null && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>{params.deleted ? `“${params.deleted}” was deleted. Its films are still in your library.` : "It was already deleted."}</strong></div></div>}
       <div className="table-wrap">
         <table className="list">
           <thead><tr><th scope="col">Films</th><th scope="col">Group</th><th scope="col">Used in</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>

@@ -1,13 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState } from "react";
 import { applyImport, previewImport } from "@/app/admin/data/actions";
-
-function Submit({ label, busy, className = "btn btn-primary" }) {
-  const { pending } = useFormStatus();
-  return <button type="submit" className={className} disabled={pending}>{pending ? busy : label}</button>;
-}
+import { Result } from "@/components/admin/kit/result";
+import { SubmitButton } from "@/components/admin/kit/submit-button";
+import { useAnswer } from "@/components/admin/kit/use-answer";
 
 function Row({ label, items, tone }) {
   const n = Array.isArray(items) ? items.length : items;
@@ -41,32 +38,46 @@ function Preview({ result }) {
   );
 }
 
-/** Choose a file, see what it changes, then apply it. */
+/**
+ * Choose a file, see what it changes, then apply it. What gets applied is the
+ * file that was checked: choosing another one hides the old check.
+ */
 export function ImportPanel() {
-  const [preview, previewAction] = useActionState(previewImport, null);
-  const [applied, applyAction] = useActionState(applyImport, null);
-  const [fileChosen, setFileChosen] = useState(false);
-  const fileRef = useRef(null);
-  const hasPreview = Boolean(preview?.preview) && !applied?.applied;
+  const [file, setFile] = useState(null);
+  const checked = useAnswer((formData) => previewImport(null, formData));
+  const applied = useAnswer((formData) => {
+    formData.set("file", file);
+    return applyImport(null, formData);
+  });
+  const isApplied = Boolean(applied.answer?.applied);
+
+  function handleChoose(event) {
+    setFile(event.target.files?.[0] ?? null);
+    checked.dismiss();
+    applied.dismiss();
+  }
 
   return (
     <>
-      {applied?.applied && <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>Imported.</strong></div></div>}
-      {(preview?.error || applied?.error) && <div className="banner error" role="alert"><span aria-hidden="true">⚠</span><div><strong>{applied?.error || preview?.error}</strong></div></div>}
-      <form action={previewAction} style={{ display: "grid", gap: 10 }}>
-        <input ref={fileRef} type="file" name="file" accept=".json,application/json" aria-label="Backup file" required onChange={() => setFileChosen(true)} />
-        <div><Submit label="Check what it changes" busy="Reading…" className="btn" /></div>
+      <form {...checked.form} style={{ display: "grid", gap: 10 }}>
+        <input type="file" name="file" accept=".json,application/json" aria-label="Backup file" required onChange={handleChoose} />
+        <div className="submit-row">
+          <SubmitButton className="btn" busyLabel="Reading…">Check what it changes</SubmitButton>
+          <Result answer={checked.answer} />
+        </div>
       </form>
-      {hasPreview && (
+      {checked.answer?.preview && !isApplied && (
         <div style={{ marginTop: 14 }}>
-          <Preview result={preview} />
+          <Preview result={checked.answer} />
           <p className="small muted">Want a way back? <a href="/api/admin/export">Download a backup of the site as it is now</a> before applying.</p>
-          <form action={(fd) => { fd.set("file", fileRef.current?.files?.[0]); return applyAction(fd); }} style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Submit label="Apply these changes" busy="Importing…" />
+          <form {...applied.form} className="submit-row" style={{ justifyContent: "flex-end" }}>
+            <Result answer={applied.answer} />
+            <SubmitButton className="btn btn-primary" busyLabel="Importing…">Apply these changes</SubmitButton>
           </form>
         </div>
       )}
-      {!fileChosen && !preview && <p className="small muted" style={{ marginTop: 8 }}>You'll see what the file changes before anything is saved.</p>}
+      {isApplied && <div className="banner success" role="status" style={{ marginTop: 14 }}><span aria-hidden="true">✓</span><div><strong>“{file?.name}” is imported.</strong></div></div>}
+      {!file && <p className="small muted" style={{ marginTop: 8 }}>You&apos;ll see what the file changes before anything is saved.</p>}
     </>
   );
 }

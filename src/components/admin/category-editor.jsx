@@ -70,7 +70,7 @@ function Slot({ rank, pick, available, onPick, onAngle, onRemove, kindLabel }) {
         <AngleInput pick={pick} placeholder="Angle label, e.g. Goofy, Dark wildcard" onChange={onAngle} />
       </div>
       <div className="slot-actions">
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>Remove</button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>Remove<span className="sr-only"> {pick.title}</span></button>
       </div>
     </div>
   );
@@ -89,7 +89,7 @@ function Mention({ pick, onAngle, onPromote, onRemove }) {
           <option value="">Promote…</option>
           {RANKS.map((r) => <option key={r} value={r}>to #{r}</option>)}
         </select>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>Remove</button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onRemove}>Remove<span className="sr-only"> {pick.title}</span></button>
       </div>
     </div>
   );

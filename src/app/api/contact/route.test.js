@@ -47,6 +47,19 @@ describe("POST /api/contact", () => {
     expect((await send(valid, "2.2.2.2")).status).toBe(200);
   });
 
+  it("saves a message sent again after a lost reply only once", async () => {
+    const id = "0b9f4c1e-8a52-4c8e-9d0b-1f2e3d4c5b6a";
+    expect((await send({ ...valid, id })).status).toBe(200);
+    expect(db.contactMessage.create).toHaveBeenLastCalledWith({ data: { id, ...valid } });
+    db.contactMessage.create.mockRejectedValue(Object.assign(new Error("taken"), { code: "P2002" }));
+    expect((await send({ ...valid, id })).status).toBe(200);
+  });
+
+  it("ignores an id that isn't one of the form's", async () => {
+    await send({ ...valid, id: "msg1" });
+    expect(db.contactMessage.create).toHaveBeenCalledWith({ data: valid });
+  });
+
   it("says so when the database refuses", async () => {
     db.contactMessage.create.mockRejectedValue(new Error("down"));
     const res = await send(valid);

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { deleteOrExplain } from "@/lib/admin-delete";
 import { slugify } from "@/lib/slugify";
 import { optionalText, text } from "@/lib/admin-form";
 import { parseMembers } from "@/lib/group-members";
@@ -60,18 +61,19 @@ export async function saveGroup(_prev, formData) {
 
 export async function deleteGroup(formData) {
   await requireAdmin();
-  const group = await prisma.movieGroup.delete({ where: { id: text(formData, "id") } }).catch(() => null);
-  refreshGroups(group?.slug);
-  redirect(`/admin/groups?deleted=${encodeURIComponent(group?.title ?? "")}`);
+  const { row, error } = await deleteOrExplain(prisma.movieGroup.delete({ where: { id: text(formData, "id") } }));
+  if (error) return { error };
+  refreshGroups(row?.slug);
+  redirect(`/admin/groups?deleted=${encodeURIComponent(row?.title ?? "")}`);
 }
 
 export async function changeGroupSlug(formData) {
   await requireAdmin();
   const id = text(formData, "id");
   const slug = slugify(text(formData, "slug"));
-  if (!slug) redirect(`/admin/groups/${id}?error=slug-empty`);
+  if (!slug) return { error: "The address needs at least one letter or number." };
   const taken = await prisma.movieGroup.findUnique({ where: { slug }, select: { id: true } });
-  if (taken && taken.id !== id) redirect(`/admin/groups/${id}?error=slug-taken`);
+  if (taken && taken.id !== id) return { error: "Another group already uses that address." };
   const before = await prisma.movieGroup.findUnique({ where: { id }, select: { slug: true } });
   await prisma.movieGroup.update({ where: { id }, data: { slug } });
   refreshGroups(before?.slug);

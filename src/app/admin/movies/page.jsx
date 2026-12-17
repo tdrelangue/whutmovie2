@@ -38,8 +38,8 @@ export default async function MoviesPage({ searchParams }) {
         </div>
         <Link className="btn btn-primary" href="/admin/movies/new">+ Add a movie</Link>
       </div>
-      {params?.deleted && (
-        <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>“{params.deleted}” was deleted.</strong></div></div>
+      {params?.deleted != null && (
+        <div className="banner success" role="status"><span aria-hidden="true">✓</span><div><strong>{params.deleted ? `“${params.deleted}” was deleted.` : "It was already deleted."}</strong></div></div>
       )}
       <Suspense>
         <MoviesTable movies={movies} />

@@ -4,6 +4,8 @@ import { CategoryCard } from "@/components/category-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FilterLink } from "@/components/filter-link";
+import { oneParam } from "@/lib/search-params";
 
 export const metadata = {
   title: "Categories - WhutMovie",
@@ -67,8 +69,8 @@ async function getGenres() {
 
 export default async function CategoriesPage({ searchParams }) {
   const resolvedSearchParams = await searchParams;
-  const genreFilter = resolvedSearchParams?.genre || null;
-  const q = resolvedSearchParams?.q || "";
+  const genreFilter = oneParam(resolvedSearchParams?.genre) || null;
+  const q = oneParam(resolvedSearchParams?.q);
 
   const [categories, genres] = await Promise.all([
     getCategories({ genreFilter, q }),
@@ -139,9 +141,9 @@ export default async function CategoriesPage({ searchParams }) {
 
           {/* Genre Filter */}
           <div>
-            <label className="block text-sm font-medium mb-2" id="genre-filter-label">
+            <span className="block text-sm font-medium mb-2" id="genre-filter-label">
               Filter by Genre
-            </label>
+            </span>
             <div
               className="flex flex-wrap gap-2"
               role="group"
@@ -152,7 +154,7 @@ export default async function CategoriesPage({ searchParams }) {
                 variant={!genreFilter ? "default" : "outline"}
                 size="sm"
               >
-                <Link href={buildUrl({ genre: null })}>All</Link>
+                <FilterLink href={buildUrl({ genre: null })} isActive={!genreFilter}>All</FilterLink>
               </Button>
               {genres.map((g) => (
                 <Button
@@ -161,7 +163,7 @@ export default async function CategoriesPage({ searchParams }) {
                   variant={genreFilter === g.slug ? "default" : "outline"}
                   size="sm"
                 >
-                  <Link href={buildUrl({ genre: g.slug })}>{g.name}</Link>
+                  <FilterLink href={buildUrl({ genre: g.slug })} isActive={genreFilter === g.slug}>{g.name}</FilterLink>
                 </Button>
               ))}
             </div>
@@ -193,18 +195,12 @@ export default async function CategoriesPage({ searchParams }) {
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground mb-4">
                 {hasActiveFilters
-                  ? "No categories found matching your filters."
-                  : "No categories found. The database needs to be seeded with initial data."}
+                  ? "No category matches all of that. Try a shorter title, or drop the genre."
+                  : "No categories yet. Come back soon."}
               </p>
-              {hasActiveFilters ? (
-                <Button asChild variant="link">
-                  <Link href="/categories">Clear filters</Link>
-                </Button>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Run: <code className="bg-muted px-2 py-1 rounded">npx prisma db seed</code>
-                </p>
-              )}
+              <Button asChild variant="link">
+                {hasActiveFilters ? <Link href="/categories">Clear filters</Link> : <Link href="/movies">See the films</Link>}
+              </Button>
             </CardContent>
           </Card>
         )}

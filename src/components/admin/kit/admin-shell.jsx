@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAccount } from "@/components/account/account-provider";
+import { sendJson } from "@/lib/send-json";
 
 const NAV = [
   { group: "Content", items: [
@@ -34,9 +36,9 @@ function Brand({ className }) {
   );
 }
 
-function SideNav({ pathname, counts, username, isOpen, onNavigate, onSignOut }) {
+function SideNav({ pathname, counts, username, isOpen, onNavigate, onSignOut, isLeaving, menuRef }) {
   return (
-    <nav className={`side${isOpen ? " open" : ""}`} id="admin-menu" aria-label="Admin">
+    <nav ref={menuRef} className={`side${isOpen ? " open" : ""}`} id="admin-menu" aria-label="Admin">
       <Brand className="brand" />
       {NAV.map((section) => (
         <div key={section.group}>
@@ -51,10 +53,10 @@ function SideNav({ pathname, counts, username, isOpen, onNavigate, onSignOut }) 
         </div>
       ))}
       <div className="spacer" />
-      <Link href="/" className="nav">↗ View the public site</Link>
+      <Link href="/" className="nav">View the public site <ArrowUpRight size={14} aria-hidden="true" /></Link>
       <div className="who">
         <span>@{username}</span>
-        <button type="button" onClick={onSignOut}>Sign out</button>
+        <button type="button" onClick={onSignOut} aria-disabled={isLeaving || undefined}>{isLeaving ? "Signing out…" : "Sign out"}</button>
       </div>
     </nav>
   );
@@ -66,30 +68,54 @@ export function AdminShell({ counts, username, children }) {
   const router = useRouter();
   const { refresh } = useAccount();
   const [isOpen, setIsOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  // The open drawer takes the focus, like any dialog; Escape closes it.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const menuButton = menuButtonRef.current;
+    menuRef.current?.querySelector("a")?.focus();
+    const closeOnEscape = (event) => event.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      menuButton?.focus();
+    };
+  }, [isOpen]);
 
   async function handleSignOut() {
-    try {
-      await fetch("/api/admin/logout", { method: "POST" });
-    } finally {
-      await refresh();
-      router.push("/admin/login");
-      router.refresh();
+    if (isLeaving) return;
+    setIsLeaving(true);
+    setSignOutError("");
+    const { isOk } = await sendJson("/api/admin/logout");
+    if (!isOk) {
+      setIsLeaving(false);
+      setIsOpen(false);
+      setSignOutError("You're still signed in: the site didn't answer. Try again.");
+      return;
     }
+    await refresh();
+    router.push("/admin/login");
+    router.refresh();
   }
 
   return (
     <div className="shell">
       {isOpen && <button type="button" className="menu-backdrop" aria-label="Close the menu" onClick={() => setIsOpen(false)} />}
       <SideNav pathname={pathname} counts={counts} username={username} isOpen={isOpen}
-        onNavigate={() => setIsOpen(false)} onSignOut={handleSignOut} />
-      <div className="main">
+        onNavigate={() => setIsOpen(false)} onSignOut={handleSignOut} isLeaving={isLeaving} menuRef={menuRef} />
+      <div className="main" inert={isOpen}>
         <div className="topbar">
           <Brand className="brand-top brand" />
-          <button type="button" className="menu-btn" aria-expanded={isOpen} aria-controls="admin-menu"
+          <button ref={menuButtonRef} type="button" className="menu-btn" aria-expanded={isOpen} aria-controls="admin-menu"
             onClick={() => setIsOpen((open) => !open)}>
             {isOpen ? "Close" : "Menu"}
           </button>
         </div>
+        {signOutError && <div className="banner error" role="alert"><span aria-hidden="true">⚠</span><div><strong>{signOutError}</strong></div></div>}
         {children}
       </div>
     </div>

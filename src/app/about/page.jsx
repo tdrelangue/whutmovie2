@@ -93,7 +93,7 @@ export default function AboutPage() {
           WhutMovie was designed and engineered by{" "}
           <a
             href="https://orig-audit.netlify.app"
-            className="text-foreground font-medium underline hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors"
+            className="text-foreground font-medium underline hover:text-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm transition-colors"
           >
             Orig
           </a>

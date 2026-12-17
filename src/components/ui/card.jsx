@@ -33,11 +33,12 @@ function CardHeader({
 }
 
 function CardTitle({
+  as: Comp = "div",
   className,
   ...props
 }) {
   return (
-    <div
+    <Comp
       data-slot="card-title"
       className={cn("leading-none font-semibold", className)}
       {...props} />

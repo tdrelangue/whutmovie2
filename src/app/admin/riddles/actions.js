@@ -17,12 +17,6 @@ function readForm(formData) {
   };
 }
 
-// A refused form gets back what was typed (React empties forms after a
-// submit), and a stamp so the form redraws with it.
-function refused(error, form) {
-  return { error, values: { text: String(form.text ?? ""), answers: String(form.answers ?? "") }, stamp: Date.now() };
-}
-
 function readId(formData) {
   const id = String(formData.get("id") ?? "");
   return RIDDLE_ID.test(id) ? id : null;
@@ -43,11 +37,10 @@ async function asAdmin(work) {
 
 export async function addRiddle(_previous, formData) {
   return asAdmin(async () => {
-    const form = readForm(formData);
-    const { riddle, error } = checkRiddleInput(form);
-    if (error) return refused(error, form);
+    const { riddle, error } = checkRiddleInput(readForm(formData));
+    if (error) return { error };
     await createRiddle(riddle);
-    return { ok: "Added.", stamp: Date.now() };
+    return { ok: "Added." };
   });
 }
 
@@ -55,11 +48,10 @@ export async function saveRiddle(_previous, formData) {
   return asAdmin(async () => {
     const id = readId(formData);
     if (!id) return { error: "Unknown riddle." };
-    const form = readForm(formData);
-    const { riddle, error } = checkRiddleInput(form);
-    if (error) return refused(error, form);
+    const { riddle, error } = checkRiddleInput(readForm(formData));
+    if (error) return { error };
     await updateRiddle(id, riddle);
-    return { ok: "Saved.", stamp: Date.now() };
+    return { ok: "Saved." };
   });
 }
 
