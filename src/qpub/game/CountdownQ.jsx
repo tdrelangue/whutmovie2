@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { makeStyle, DEFAULT_LAYOUT } from '../utils'
 import VideoBox from './VideoBox'
+import AnswerMedia from './AnswerMedia'
 import { useLang } from '../i18n/lang'
 import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
@@ -221,15 +222,17 @@ export default function CountdownQ({
         editable={layout.editable} onResize={layout.onResize}
         media={
           <div className={`cdq-video-wrap ${isFullscreen ? 'is-fullscreen' : ''}`} ref={videoWrapRef}>
-            <VideoBox
-              ref={videoRef}
-              link={question.link} fileUrl={question.fileUrl}
-              onPlaying={() => setVideoPlaying(true)}
-              onPause={() => setVideoPlaying(false)}
-              emptyText={t('Aucune vidéo chargée')}
-              disableNativeFullscreen
-              remoteRole={null}
-            />
+            <AnswerMedia question={question} isRevealed={isRevealing}>
+              <VideoBox
+                ref={videoRef}
+                link={question.link} fileUrl={question.fileUrl}
+                onPlaying={() => setVideoPlaying(true)}
+                onPause={() => setVideoPlaying(false)}
+                emptyText={t('Aucune vidéo chargée')}
+                disableNativeFullscreen
+                remoteRole={null}
+              />
+            </AnswerMedia>
           </div>
         }
         controls={<>
@@ -248,7 +251,7 @@ export default function CountdownQ({
                   >{team.name}</button>
                 ))}
               </div>
-              <button className="skip-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
+              <button className="reveal-link" onClick={onSkip}>{t('Révéler sans buzz')}</button>
             </div>
           )}
 

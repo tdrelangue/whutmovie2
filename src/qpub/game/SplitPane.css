@@ -32,3 +32,6 @@
 .qpub-root .split-pane-handle.is-row::after { top: 0; bottom: 0; left: 0; right: 0; width: 3px; margin: 0 auto; }
 .qpub-root .split-pane-handle:hover::after,
 .qpub-root .split-pane-handle:active::after { background: var(--yellow); box-shadow: 0 0 8px rgba(255,230,0,.5); }
+
+/* Verdict, drinks and the next button must all stay reachable. */
+.qpub-root .split-pane-controls { overflow-y: auto; }

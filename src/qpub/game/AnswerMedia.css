@@ -1,0 +1,100 @@
+/* ── Film card, shown with the answer ── */
+.qpub-root .film-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+.qpub-root .film-card-image {
+  width: 90px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+.qpub-root .film-card--scene .film-card-image { width: 220px; aspect-ratio: 16 / 9; }
+.qpub-root .film-card-text { min-width: 0; }
+.qpub-root .film-card-title {
+  font-family: var(--font-d);
+  font-size: 2rem;
+  letter-spacing: .04em;
+  line-height: 1.1;
+  color: var(--yellow);
+  overflow-wrap: anywhere;
+}
+.qpub-root .film-card-original {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--dim);
+  margin-top: 4px;
+}
+.qpub-root .film-card-facts {
+  font-family: var(--font-h);
+  font-size: 16px;
+  color: var(--text);
+  margin-top: 6px;
+}
+
+/* ── Card + trailer, filling the large zone ──
+   Side by side in a wide zone, one above the other in a narrow one. */
+.qpub-root .answer-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+  animation: qpub-slide-up .3s ease-out;
+}
+.qpub-root .answer-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+}
+.qpub-root .answer-poster {
+  max-width: 100%;
+  max-height: 35%;
+  object-fit: contain;
+  object-position: left;
+  border-radius: var(--r);
+}
+/* The largest 16:9 picture that fits in what's left. */
+.qpub-root .answer-trailer {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.qpub-root .answer-trailer-video { width: min(100cqw, 177.78cqh); }
+
+@container (min-aspect-ratio: 2 / 1) {
+  .qpub-root .answer-stage-inner { flex-direction: row; }
+  .qpub-root .answer-stage .film-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 24%;
+    gap: 12px;
+  }
+  .qpub-root .answer-stage .film-card-image {
+    width: auto;
+    max-width: 100%;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 62%;
+  }
+  .qpub-root .answer-stage .film-card--scene .film-card-image { width: 100%; }
+  .qpub-root .answer-poster { max-width: 28%; max-height: 100%; }
+}
+
+/* ── In the countdown's video zone ── */
+.qpub-root .cdq-video-wrap:has(> .film-card, > .answer-stage) {
+  flex-direction: column;
+  gap: 18px;
+  background: var(--bg);
+}
+.qpub-root .cdq-video-wrap.is-fullscreen:has(> .film-card, > .answer-stage) { padding: 24px; }

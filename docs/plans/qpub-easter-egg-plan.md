@@ -219,3 +219,13 @@ Thomas asked to add, change and remove the riddles himself.
 - A door can't be emptied: deleting its last riddle is refused.
 - If the table can't be read (not migrated yet, database down), the riddle pages use the riddles still kept in `src/lib/qpub-riddles.js`, so the egg never breaks.
 - Every action checks the admin session itself, the riddle id and what was typed (length, at least one answer with letters).
+
+## 20. Film card and trailer with the answer (2026-12-17)
+
+Thomas asked to show a film's trailer or image with the right answer, and to find them on TMDB.
+
+- **Editor:** every question type has an optional "Fiche du film". Search a title on TMDB, pick the film: its poster, title, year, director and length are kept in the question (`film`), and its best trailer fills the trailer link. Image (poster, still, none) and trailer (any on TMDB, or none) can be changed. A trailer link typed by hand is never replaced.
+- **Trailer choice:** the game's language first, then the film's own; trailers before teasers.
+- **Answer screen:** the trailer now plays in the large zone with the card beside it. Before, it sat in the small bottom zone and was cut off. A card alone goes under the question. The countdown had a trailer field that was never shown; it is now.
+- **Routes:** `/api/qpub/films?q=` and `/api/qpub/films/[tmdbId]`, rate-limited with the Six Degrees ones. Phones never receive the film.
+- **Bug fixed:** "Révéler sans buzz" was drawn off screen, because its `skip-link` class is also the site's hidden accessibility link. It is now `reveal-link`.
