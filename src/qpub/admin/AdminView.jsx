@@ -6,101 +6,10 @@ import FilmPicker from './FilmPicker'
 import { AnswerModeEditor, OpenQuestionFields } from './OpenQuestionFields'
 import { useCountdownDuration } from './use-countdown-duration'
 import VideoSettingsModal from './VideoSettingsModal'
-import AccountSaves from './AccountSaves'
+import SavesModal from './SavesModal'
 import Modal from '../ui/Modal'
 import './AdminView.css'
 import { LANGS, translate, useLang } from '../i18n/lang'
-
-// ── Saves modal ──────────────────────────────────────────────────────
-function SavesModal({ onGetSaves, onLoadSave, onDeleteSave, onExportSave, onImportSave, account, onClose }) {
-  const { t, lang } = useLang()
-  const [saves, setSaves] = useState(() => onGetSaves())
-  const [importError, setImportError] = useState(false)
-  const [uploadState, setUploadState] = useState({}) // save id → 'busy' | 'done' | error text
-
-  const handleUpload = async (id) => {
-    setUploadState(s => ({ ...s, [id]: 'busy' }))
-    try {
-      await account.uploadLocal(id)
-      setUploadState(s => ({ ...s, [id]: 'done' }))
-    } catch (e) {
-      setUploadState(s => ({ ...s, [id]: e.message }))
-    }
-  }
-
-  const handleDelete = (id) => {
-    onDeleteSave(id)
-    setSaves(onGetSaves())
-  }
-
-  const handleImport = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    try {
-      await onImportSave(file)
-      setImportError(false)
-      setSaves(onGetSaves())
-    } catch {
-      setImportError(true)
-    }
-  }
-
-  const fmt = (iso) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  })
-
-  return (
-    <Modal title={<>📂 {t('Sauvegardes')}</>} onClose={onClose} closeLabel={t('Fermer')}
-      headActions={
-        <label className="sl-btn sm">
-          ⬆ {t('Importer')}
-          <input type="file" accept="application/json,.json" onChange={handleImport} hidden />
-        </label>
-      }>
-        {account.isSignedIn && <AccountSaves account={account} formatDate={fmt} onLoaded={onClose} />}
-        {account.isSignedIn && <h3 className="account-saves-title">💻 {t('Dans ce navigateur')}</h3>}
-        {importError && (
-          <div className="modal-import-error">{t('⚠ Fichier de sauvegarde invalide ou corrompu.')}</div>
-        )}
-        {saves.length === 0 ? (
-          <div className="modal-empty">{t('Aucune sauvegarde pour l\'instant.')}</div>
-        ) : (
-          <div className="saves-list">
-            {saves.slice().reverse().map(s => (
-              <div key={s.id} className="save-row">
-                <div className="save-info">
-                  <div className="save-name">{s.name}</div>
-                  <div className="save-meta">
-                    {fmt(s.savedAt)} · {t(s.data.teams.length === 1 ? '{n} équipe' : '{n} équipes', { n: s.data.teams.length })} · {t(s.data.rounds.length === 1 ? '{n} round' : '{n} rounds', { n: s.data.rounds.length })}
-                  </div>
-                </div>
-                <div className="save-btns">
-                  <button className="save-load-btn" onClick={() => { onLoadSave(s.id); onClose() }}>
-                    {t('Charger')}
-                  </button>
-                  {account.isSignedIn && (
-                    <button type="button" className="icon-btn" disabled={uploadState[s.id] === 'busy' || uploadState[s.id] === 'done'}
-                      onClick={() => handleUpload(s.id)} aria-label={t('Envoyer {name} sur le compte', { name: s.name })}
-                      title={uploadState[s.id] && uploadState[s.id] !== 'busy' && uploadState[s.id] !== 'done' ? t(uploadState[s.id]) : t('Envoyer sur le compte')}>
-                      {uploadState[s.id] === 'done' ? '✓' : uploadState[s.id] && uploadState[s.id] !== 'busy' ? '⚠' : '☁'}
-                    </button>
-                  )}
-                  <button className="icon-btn" onClick={() => onExportSave(s.id)} title={t('Exporter en fichier')}>
-                    ⬇
-                  </button>
-                  <button className="icon-btn danger" onClick={() => handleDelete(s.id)} title={t('Supprimer')}>
-                    ✕
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-    </Modal>
-  )
-}
 
 // ── Save name prompt ─────────────────────────────────────────────────
 function SavePrompt({ isSignedIn, onConfirm, onCancel }) {
@@ -755,7 +664,7 @@ export default function AdminView({
   onAddTeam, onRemoveTeam, onUpdateTeam,
   onAddRound, onRemoveRound, onMoveRound, onUpdateRound, onSelectRound,
   onAddQuestion, onRemoveQuestion, onUpdateQuestion, onMoveQuestion,
-  onToggleDrinking, onLaunch, onSave, onLoadSave, onDeleteSave, onGetSaves,
+  onToggleDrinking, onLaunch, onSave, onLoadSave, onAddSave, onDeleteSave, onGetSaves,
   onExportSave, onImportSave, account,
 }) {
   const { t } = useLang()
@@ -774,13 +683,16 @@ export default function AdminView({
   const handleSave = async (name, toAccount) => {
     setShowSavePrompt(false)
     setSaveError(null)
-    try {
-      await onSave(name, toAccount)
-      setSavedFlash(true)
-      setTimeout(() => setSavedFlash(false), 2000)
-    } catch (e) {
-      setSaveError(e.message)
+    const { isInBrowser, accountError } = await onSave(name, toAccount)
+    if (accountError) {
+      setSaveError(isInBrowser
+        ? t('Sauvegardé dans ce navigateur, pas sur le compte : {error}', { error: t(accountError) })
+        : t(accountError))
+      return
     }
+    if (!isInBrowser && !toAccount) return // the browser's storage is full: already said
+    setSavedFlash(true)
+    setTimeout(() => setSavedFlash(false), 2000)
   }
 
   return (
@@ -789,6 +701,8 @@ export default function AdminView({
         <SavesModal
           onGetSaves={onGetSaves}
           onLoadSave={onLoadSave}
+          onAddSave={onAddSave}
+          roundCount={rounds.length}
           onDeleteSave={onDeleteSave}
           onExportSave={onExportSave}
           onImportSave={onImportSave}
@@ -860,7 +774,7 @@ export default function AdminView({
               📂 {t('Sauvegardes')}
             </button>
             {saveError && (
-              <p className="save-account-error" role="alert">⚠ {t('Sauvegardé dans ce navigateur, pas sur le compte : {error}', { error: t(saveError) })}</p>
+              <p className="save-account-error" role="alert">⚠ {saveError}</p>
             )}
             <button className="sl-btn" onClick={() => setShowPoints(true)}>
               🎯 Points
@@ -899,7 +813,11 @@ export default function AdminView({
         <div className="panel-left">
           <div className="panel-head">
             <span className="panel-title">Rounds</span>
-            <button className="add-btn sm" onClick={onAddRound}>+ Round</button>
+            <div className="panel-head-btns">
+              <button type="button" className="add-btn sm" onClick={() => setShowSaves(true)}
+                title={t("Ajouter les rounds d'une partie sauvegardée")}>+ {t('Partie')}</button>
+              <button type="button" className="add-btn sm" onClick={onAddRound}>+ Round</button>
+            </div>
           </div>
           <div className="round-list">
             {rounds.length === 0

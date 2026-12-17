@@ -259,6 +259,20 @@
 }
 .qpub-root .save-load-btn:hover { box-shadow: var(--glow-y); transform: translateY(-1px); }
 
+.qpub-root .save-add-btn {
+  min-width: 92px; padding: 6px 12px; border-radius: var(--r);
+  background: transparent; border: 1px solid var(--yellow); color: var(--yellow);
+  font-family: var(--font-h); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  transition: background .13s, color .13s, transform .1s;
+}
+.qpub-root .save-add-btn:hover:not(:disabled) { background: var(--yellow); color: var(--bg); }
+.qpub-root .save-add-btn:active:not(:disabled) { transform: scale(.97); }
+.qpub-root .save-add-btn:disabled { opacity: .5; cursor: not-allowed; }
+.qpub-root .save-add-btn.is-done { opacity: 1; cursor: default; border-color: var(--green); color: var(--green); }
+.qpub-root .saves-hint { margin: 0; padding: 10px 16px; color: var(--dim); font-family: var(--font-h); font-size: 14px; }
+.qpub-root .saves-hint.is-done { color: var(--green); }
+.qpub-root .panel-head-btns { display: flex; gap: 6px; }
+
 /* Save prompt */
 .qpub-root .save-prompt-box { max-width: 400px; }
 

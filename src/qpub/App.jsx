@@ -323,18 +323,30 @@ function QpubGame({ fontClasses = '' }) {
   }
 
   const writeSaves = (saves) => {
-    try { localStorage.setItem(SAVES_KEY, JSON.stringify(saves)) }
-    catch { alert(t('Impossible de sauvegarder (localStorage plein ?)')) }
+    try {
+      localStorage.setItem(SAVES_KEY, JSON.stringify(saves))
+      return true
+    } catch {
+      alert(t('Impossible de sauvegarder (localStorage plein ?)'))
+      return false
+    }
   }
 
   const currentGame = () => serializeGame({ drinkingMode, pointSettings, drinkRatios, layouts, videoSettings, teams, rounds })
 
   // Saved in this browser, and also on the admin account when asked.
   // The browser copy is kept even if the account one fails.
+  // Returns where it went: { isInBrowser, accountError }.
   const saveGame = async (name, toAccount = false) => {
     const data = currentGame()
-    writeSaves([...readSaves(), { id: uid(), name, savedAt: new Date().toISOString(), data }])
-    if (toAccount) await account.upload(name, data)
+    const isInBrowser = writeSaves([...readSaves(), { id: uid(), name, savedAt: new Date().toISOString(), data }])
+    if (!toAccount) return { isInBrowser, accountError: null }
+    try {
+      await account.upload(name, data)
+      return { isInBrowser, accountError: null }
+    } catch (e) {
+      return { isInBrowser, accountError: e.message }
+    }
   }
 
   const loadSave = (saveId) => {
@@ -343,10 +355,34 @@ function QpubGame({ fontClasses = '' }) {
   }
 
   // An account save comes from the server: checked like an imported file.
-  const loadAccountSave = async (saveId) => {
+  const fetchAccountData = async (saveId) => {
     const save = await account.fetchData(saveId)
     if (!isValidSaveData(save?.data)) throw new Error('Sauvegarde invalide.')
-    applySaveData(save.data)
+    return save.data
+  }
+  const loadAccountSave = async (saveId) => applySaveData(await fetchAccountData(saveId))
+
+  // Puts a save's rounds after the current ones. Teams, points and every
+  // other setting stay those of the game being made. Returns how many.
+  const appendRounds = (data) => {
+    const added = restoreRounds(data)
+    setRounds(rs => [...rs, ...added])
+    attachStoredVideos(added)
+    return added.length
+  }
+  const addSave = (saveId) => {
+    const entry = readSaves().find(s => s.id === saveId)
+    return entry ? appendRounds(entry.data) : 0
+  }
+  const addAccountSave = async (saveId) => appendRounds(await fetchAccountData(saveId))
+
+  // Videos picked on this computer come back from the browser's storage.
+  // A round edited or removed meanwhile is left as it is.
+  const attachStoredVideos = (restored) => {
+    attachLocalVideos(restored).then(withVideos => {
+      const ready = new Map(restored.map((round, i) => [round, withVideos[i]]))
+      setRounds(rs => rs.map(round => ready.get(round) ?? round))
+    }).catch(() => {})
   }
 
   const uploadLocalSave = async (saveId) => {
@@ -365,9 +401,7 @@ function QpubGame({ fontClasses = '' }) {
     setPlayers(p => remapPlayers(p, teams, loadedTeams))
     const loaded = restoreRounds(data)
     setRounds(loaded)
-    // Videos picked on this computer come back from the browser's storage.
-    // Only if nothing changed meanwhile (another save loaded, a round edited).
-    attachLocalVideos(loaded).then(withVideos => setRounds(r => (r === loaded ? withVideos : r))).catch(() => {})
+    attachStoredVideos(loaded)
     setSelectedRoundId(null)
     dispatch({ type: 'reset' })
   }
@@ -450,11 +484,12 @@ function QpubGame({ fontClasses = '' }) {
             onLaunch={launchGame}
             onSave={saveGame}
             onLoadSave={loadSave}
+            onAddSave={addSave}
             onDeleteSave={deleteSave}
             onGetSaves={readSaves}
             onExportSave={exportSave}
             onImportSave={importSave}
-            account={{ ...account, load: loadAccountSave, uploadLocal: uploadLocalSave }}
+            account={{ ...account, load: loadAccountSave, add: addAccountSave, uploadLocal: uploadLocalSave }}
           />
         ) : view === 'game' ? (
           <GameView
