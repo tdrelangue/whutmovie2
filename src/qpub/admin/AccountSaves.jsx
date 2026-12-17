@@ -2,12 +2,14 @@
 
 import { useState } from 'react'
 import { useLang } from '../i18n/lang'
+import AddSaveButton from './AddSaveButton'
 
 // Saves kept on the admin's account, shown in the saves dialog only when
 // this browser is signed in at /admin/login.
-export default function AccountSaves({ account, formatDate, onLoaded }) {
+export default function AccountSaves({ account, formatDate, added, onAdd, onLoaded }) {
   const { t } = useLang()
   const [busyId, setBusyId] = useState(null)
+  const [isAdding, setIsAdding] = useState(false)
   const [error, setError] = useState(null)
 
   const run = async (id, action) => {
@@ -23,6 +25,11 @@ export default function AccountSaves({ account, formatDate, onLoaded }) {
   }
 
   const handleLoad = (id) => run(id, async () => { await account.load(id); onLoaded() })
+  const handleAdd = async (id) => {
+    setIsAdding(true)
+    await run(id, () => onAdd(id))
+    setIsAdding(false)
+  }
   const handleDelete = (save) => {
     if (!window.confirm(t('Supprimer « {name} » du compte ?', { name: save.name }))) return
     run(save.id, () => account.remove(save.id))
@@ -44,8 +51,10 @@ export default function AccountSaves({ account, formatDate, onLoaded }) {
               </div>
               <div className="save-btns">
                 <button type="button" className="save-load-btn" disabled={busyId !== null} onClick={() => handleLoad(save.id)}>
-                  {busyId === save.id ? t('Chargement…') : t('Charger')}
+                  {busyId === save.id && !isAdding ? t('Chargement…') : t('Charger')}
                 </button>
+                <AddSaveButton isAdded={save.id in added} isBusy={isAdding && busyId === save.id} disabled={busyId !== null}
+                  onClick={() => handleAdd(save.id)} />
                 <button type="button" className="icon-btn danger" disabled={busyId !== null} onClick={() => handleDelete(save)}
                   aria-label={t('Supprimer {name}', { name: save.name })} title={t('Supprimer')}>✕</button>
               </div>
