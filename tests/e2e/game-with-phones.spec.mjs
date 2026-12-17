@@ -44,6 +44,8 @@ test("a laptop and two phones play a full game", async ({ browser }) => {
 
   const laptop = await openPage(context, "/post-credits", { width: 1440, height: 900 });
   await buildGame(laptop);
+  // A team made on the laptop and never named: the first phone takes its place.
+  await laptop.getByRole("button", { name: "+ Équipe" }).click();
   const room = await openRoom(laptop);
 
   const beers = await openPage(context, `/post-credits/play?r=${room}`, PHONE, "beers000phone1");
@@ -51,6 +53,7 @@ test("a laptop and two phones play a full game", async ({ browser }) => {
   const popcorn = await openPage(context, `/post-credits/play?r=${room}`, PHONE, "popcorn0phone2");
   await joinTeam(popcorn, "Popcorns");
   await expect(laptop.locator(".room-team")).toHaveCount(2);
+  await expect(laptop.locator(".room-team-name")).toHaveText(["Bières", "Popcorns"]);
   await laptop.getByRole("button", { name: "Fermer" }).click();
 
   // Round 1: A/B question. Popcorns answers first and right; the Bières

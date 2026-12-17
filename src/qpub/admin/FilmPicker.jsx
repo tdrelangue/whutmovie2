@@ -130,7 +130,7 @@ function FilmOptions({ question, film, hasTrailer, onPatch }) {
 
 // What the question already says about its film, to save typing.
 function guessTitle(question) {
-  return (question.options?.[question.correctIdx] || question.hint || '').slice(0, 100)
+  return (question.options?.[question.correctIdx] || question.hint || question.expected || '').slice(0, 100)
 }
 
 /**
