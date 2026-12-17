@@ -229,3 +229,4 @@ Thomas asked to show a film's trailer or image with the right answer, and to fin
 - **Answer screen:** the trailer now plays in the large zone with the card beside it. Before, it sat in the small bottom zone and was cut off. A card alone goes under the question. The countdown had a trailer field that was never shown; it is now.
 - **Routes:** `/api/qpub/films?q=` and `/api/qpub/films/[tmdbId]`, rate-limited with the Six Degrees ones. Phones never receive the film.
 - **Bug fixed:** "Révéler sans buzz" was drawn off screen, because its `skip-link` class is also the site's hidden accessibility link. It is now `reveal-link`.
+- **Multiple choice:** the verdict names the right option once ("B · Là-haut") instead of repeating the whole list, and the film's card takes the options' place. The next button sticks to the bottom of its zone.

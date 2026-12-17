@@ -17,12 +17,13 @@ function usePreviewSim(question) {
   const [phase, setPhase] = useState('idle')
   const [buzzedTeamId, setBuzzedTeamId] = useState(null)
   const [questionResult, setQuestionResult] = useState(null)
+  const [duelShown, setDuelShown] = useState(null)
   const [cdRunning, setCdRunning] = useState(false)
   const [cdFrozen, setCdFrozen] = useState(false)
   const [cdCurrentPoints, setCdCurrentPoints] = useState(question?.maxPoints ?? 5)
 
   const reset = () => {
-    setPhase('idle'); setBuzzedTeamId(null); setQuestionResult(null)
+    setPhase('idle'); setBuzzedTeamId(null); setQuestionResult(null); setDuelShown(null)
     setCdRunning(false); setCdFrozen(false)
     setCdCurrentPoints(question?.maxPoints ?? 5)
   }
@@ -52,7 +53,7 @@ function usePreviewSim(question) {
   }
   const skip = () => { setQuestionResult(null); setPhase('revealing'); setCdRunning(false) }
 
-  return { phase, buzzedTeamId, questionResult, cdRunning, cdFrozen, cdCurrentPoints,
+  return { phase, buzzedTeamId, questionResult, duelShown, setDuelShown, cdRunning, cdFrozen, cdCurrentPoints,
     setCdCurrentPoints, start, startCountdown, buzz, judge, skip, rejectBuzz, reset }
 }
 
@@ -78,7 +79,7 @@ export default function PreviewStage({ type, round, question, layout = DEFAULT_L
   if (type === 'clip')         return <ClipQ {...commonProps} />
   if (type === 'synopsis-mc')  return <SynopsisMCQ {...commonProps} />
   if (type === 'clip-mc')      return <ClipMCQ {...commonProps} />
-  if (type === 'trailer-duel') return <DuelQ {...commonProps} />
+  if (type === 'trailer-duel') return <DuelQ {...commonProps} duelShown={sim.duelShown} onShowDuel={sim.setDuelShown} />
   if (type === 'countdown') {
     return (
       <CountdownQ

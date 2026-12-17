@@ -35,3 +35,4 @@
 
 /* Verdict, drinks and the next button must all stay reachable. */
 .qpub-root .split-pane-controls { overflow-y: auto; }
+.qpub-root .split-pane-controls .next-btn { position: sticky; bottom: 0; }

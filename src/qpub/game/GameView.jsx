@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import CountdownQ from './CountdownQ'
 import VideoBox from './VideoBox'
 import AnswerMedia from './AnswerMedia'
+import { readFilm } from '../film'
 import SplitPane from './SplitPane'
 import StageFrame from './StageFrame'
 import { makeStyle, DEFAULT_LAYOUT, DEFAULT_DRINK_RATIO, pointsToDrinks, awardedPoints } from '../utils'
@@ -261,11 +262,9 @@ function ResultReveal({ teams, round, question, questionResult, buzzedTeamId, dr
       )}
 
       {isMC && (
-        <OptionsGrid
-          options={question.options}
-          correctIdx={question.correctIdx}
-          selectedIdx={questionResult?.selectedOptionIdx ?? null}
-        />
+        <div className="answer-reveal">
+          {t('Réponse :')} <span className="answer-badge a">{OPT_LETTERS[question.correctIdx]} · {question.options[question.correctIdx] || '…'}</span>
+        </div>
       )}
 
       {drinkingMode && isDistributing && (
@@ -476,11 +475,14 @@ export function SynopsisMCQ({ question, round, questionPhase, questionResult, bu
         editable={layout.editable} onResize={layout.onResize}
         media={questionPhase !== 'idle' && <AnswerMedia question={question} isRevealed={revealing}>
           <SynopsisCard question={question} showPoster={revealing} />
-          <OptionsGrid
-            options={question.options}
-            correctIdx={revealing ? question.correctIdx : null}
-            selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
-          />
+          {/* The film's card takes the options' place: both don't fit. */}
+          {!(revealing && readFilm(question)) && (
+            <OptionsGrid
+              options={question.options}
+              correctIdx={revealing ? question.correctIdx : null}
+              selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
+            />
+          )}
         </AnswerMedia>}
         controls={<>
           {questionPhase === 'idle' && (
@@ -517,11 +519,14 @@ export function ClipMCQ({ question, round, questionPhase, questionResult, buzzed
         editable={layout.editable} onResize={layout.onResize}
         media={questionPhase !== 'idle' && <AnswerMedia question={question} isRevealed={revealing}>
           <VideoBox link={question.link} fileUrl={question.fileUrl} emptyText={t('Aucune vidéo chargée')} />
-          <OptionsGrid
-            options={question.options}
-            correctIdx={revealing ? question.correctIdx : null}
-            selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
-          />
+          {/* The film's card takes the options' place: both don't fit. */}
+          {!(revealing && readFilm(question)) && (
+            <OptionsGrid
+              options={question.options}
+              correctIdx={revealing ? question.correctIdx : null}
+              selectedIdx={revealing ? (questionResult?.selectedOptionIdx ?? null) : null}
+            />
+          )}
         </AnswerMedia>}
         controls={<>
           {questionPhase === 'idle' && (
