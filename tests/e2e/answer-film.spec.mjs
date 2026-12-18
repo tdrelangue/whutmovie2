@@ -49,7 +49,17 @@ test("a film found on TMDB fills the trailer and shows only with the answer", as
   await expect(stage.getByText("Là-haut")).toBeVisible();
   await expect(stage.getByText("2009 · Pete Docter · 96 min")).toBeVisible();
   await expect(stage.locator(".film-card-image")).toHaveAttribute("src", FILM.sceneUrl);
-  await expect(stage.locator(".answer-trailer")).toBeVisible();
+
+  // The trailer waits behind its button, then gives the place back.
+  await expect(stage.locator(".answer-trailer")).toHaveCount(0);
+  const imageHeight = () => stage.locator(".film-card-image").evaluate((el) => el.getBoundingClientRect().height);
+  const bigHeight = await imageHeight();
+  await stage.getByRole("button", { name: "▶ Bande-annonce" }).click();
+  await expect(stage.locator(".answer-trailer .yt-slot")).toBeVisible();
+  expect(await imageHeight()).toBeLessThan(bigHeight);
+  await stage.getByRole("button", { name: "Fermer la bande-annonce" }).click();
+  await expect(stage.locator(".answer-trailer")).toHaveCount(0);
+  expect(await imageHeight()).toBe(bigHeight);
 });
 
 test("when TMDB fails, the error shows by the search and the list stays", async ({ page }) => {
@@ -91,7 +101,14 @@ for (const type of ["synopsis-mc", "clip-mc"]) {
       await stage.getByRole("button", { name: "Révéler sans buzz" }).click();
       await expect(stage.locator(".answer-badge")).toHaveText("B · Là-haut");
       await expect(stage.locator(".opt-card")).toHaveCount(0);
-      await expect(stage.locator(".film-card")).toBeInViewport({ ratio: 1 });
+      for (const part of [".film-card-image", ".film-card-title"]) await expect(stage.locator(part)).toBeInViewport({ ratio: 1 });
+      if (hasTrailer) {
+        const poster = await stage.locator(".film-card-image").boundingBox();
+        const button = await stage.locator(".trailer-btn").boundingBox();
+        expect(poster.height).toBeGreaterThan(200);
+        expect(button.y).toBeGreaterThanOrEqual(poster.y + poster.height);
+        await expect(stage.locator(".trailer-btn")).toBeInViewport({ ratio: 1 });
+      }
       await expect(stage.locator(".next-btn")).toBeInViewport({ ratio: 1 });
     });
   }
@@ -111,4 +128,25 @@ test("the duel's preview plays either trailer and shows the card with the answer
   await expect(stage.locator(".yt-slot")).toBeVisible();
   await stage.getByRole("button", { name: "Révéler sans buzz" }).click();
   await expect(stage.locator(".film-card")).toContainText("Là-haut");
+});
+
+test("the presenter's phone opens the trailer on the big screen", async ({ page, context }) => {
+  await page.route("**/api/qpub/films/14160?*", (route) => route.fulfill({ json: { film: FILM } }));
+  await searchFilm(page);
+  await page.getByRole("button", { name: "+ Équipe" }).click();
+  const token = page.waitForResponse(/\/api\/qpub\/room\/token/);
+  await page.getByRole("button", { name: /Téléphones/ }).click();
+  const { room, presenterKey } = await (await token).json();
+  const host = await context.newPage();
+  await host.addInitScript(() => window.localStorage.setItem("qpub_lang", "fr"));
+  await host.goto(`/post-credits/host?r=${room}#k=${presenterKey}`);
+  await page.getByRole("button", { name: "Fermer" }).click();
+
+  await host.getByRole("button", { name: /Lancer le jeu/ }).click();
+  await host.getByRole("button", { name: /Lancer la question/ }).click();
+  await host.getByRole("button", { name: /Révéler/ }).click();
+  await expect(page.locator(".trailer-btn")).toBeVisible();
+  await expect(page.locator(".answer-trailer")).toHaveCount(0);
+  await host.getByRole("button", { name: /Lancer la bande-annonce/ }).click();
+  await expect(page.locator(".answer-trailer .yt-slot")).toBeVisible();
 });

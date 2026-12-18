@@ -25,11 +25,14 @@ export function YouTubePoolProvider({ wantedIds = [], zoom, hasBadge, labels, ch
   const listenersRef = useRef({}); // videoId → Set(fn(report))
   const reportsRef = useRef({}); // videoId → last report
 
+  const pendingStartRef = useRef(null); // videoId asked to start before its player exists
+
   const claim = useCallback((videoId, element) => {
     setClaims((c) => ({ ...c, [videoId]: element }));
   }, []);
 
   const release = useCallback((videoId, element) => {
+    if (pendingStartRef.current === videoId) pendingStartRef.current = null;
     setClaims((c) => {
       if (c[videoId] !== element) return c;
       const next = { ...c };
@@ -50,7 +53,17 @@ export function YouTubePoolProvider({ wantedIds = [], zoom, hasBadge, labels, ch
     listenersRef.current[videoId]?.forEach((listener) => listener(report));
   }, []);
 
-  const control = useCallback((videoId, action) => handlesRef.current[videoId]?.[action]?.(), []);
+  const control = useCallback((videoId, action) => {
+    const handle = handlesRef.current[videoId];
+    if (handle) handle[action]?.();
+    else if (action === "start") pendingStartRef.current = videoId;
+  }, []);
+
+  const runPendingStart = useCallback((videoId) => {
+    if (pendingStartRef.current !== videoId) return;
+    pendingStartRef.current = null;
+    handlesRef.current[videoId]?.start();
+  }, []);
 
   // A player that goes away takes its last report with it: a new player for
   // the same video must not inherit an old "playing" (it would start the
@@ -77,6 +90,7 @@ export function YouTubePoolProvider({ wantedIds = [], zoom, hasBadge, labels, ch
             labels={labels}
             onReport={handleReport}
             onGone={forget}
+            onHandle={runPendingStart}
             onToggle={() => togglePlayback(id, reportsRef, control)}
             onUnclaimed={() => {
               if (reportsRef.current[id]?.status === "playing") control(id, "pause");
@@ -99,7 +113,7 @@ function togglePlayback(videoId, reportsRef, control) {
 // zero-size players get a low quality from YouTube), fully transparent.
 const PARKED = { left: 0, top: 0, width: 640, height: 360 };
 
-function PoolPlayer({ videoId, slot, handlesRef, zoom, hasBadge, labels, onReport, onGone, onToggle, onUnclaimed }) {
+function PoolPlayer({ videoId, slot, handlesRef, zoom, hasBadge, labels, onReport, onGone, onHandle, onToggle, onUnclaimed }) {
   const frameRef = useRef(null);
   useEffect(() => () => onGone(videoId), [onGone, videoId]);
   const onUnclaimedRef = useRef(onUnclaimed);
@@ -114,10 +128,12 @@ function PoolPlayer({ videoId, slot, handlesRef, zoom, hasBadge, labels, onRepor
   }, [slot]);
   const handleRef = useCallback(
     (handle) => {
-      if (handle) handlesRef.current[videoId] = handle;
-      else delete handlesRef.current[videoId];
+      if (handle) {
+        handlesRef.current[videoId] = handle;
+        onHandle(videoId);
+      } else delete handlesRef.current[videoId];
     },
-    [handlesRef, videoId]
+    [handlesRef, videoId, onHandle]
   );
 
   useFollowSlot(frameRef, slot);

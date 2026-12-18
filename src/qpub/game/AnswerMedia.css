@@ -38,8 +38,9 @@
   margin-top: 6px;
 }
 
-/* ── Card + trailer, filling the large zone ──
-   Side by side in a wide zone, one above the other in a narrow one. */
+/* ── Answer stage: a big poster, or a small one beside the trailer ──
+   The card's image and text sit directly in the grid, so the trailer button
+   can go between them. --img-ratio: width / height of the image. */
 .qpub-root .answer-stage {
   flex: 1;
   width: 100%;
@@ -48,21 +49,63 @@
   animation: qpub-slide-up .3s ease-out;
 }
 .qpub-root .answer-stage-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  --img-ratio: .6667;
+  --btn-h: 44px;
+  --gap: 14px;
+  display: grid;
+  gap: var(--gap);
   height: 100%;
+  justify-content: center;
+  align-content: center;
+  justify-items: center;
 }
-.qpub-root .answer-poster {
-  max-width: 100%;
-  max-height: 35%;
-  object-fit: contain;
-  object-position: left;
+.qpub-root .answer-stage-inner:has(.film-card--scene) { --img-ratio: 1.7778; }
+.qpub-root .answer-stage .film-card { display: contents; }
+.qpub-root .answer-stage .film-card-image { grid-area: image; aspect-ratio: var(--img-ratio); }
+.qpub-root .answer-stage .film-card-text { grid-area: text; }
+.qpub-root .answer-stage .answer-poster { grid-area: image; border-radius: var(--r); object-fit: contain; }
+
+.qpub-root .trailer-btn {
+  grid-area: button;
+  min-height: var(--btn-h);
+  padding: 0 18px;
+  white-space: nowrap;
+  background: var(--bg-2);
+  border: 1px solid var(--border-hi);
   border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--font-h);
+  font-size: 15px;
+  letter-spacing: .04em;
+  transition: border-color .15s, color .15s, transform .1s;
 }
+.qpub-root .trailer-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+.qpub-root .trailer-btn:active { transform: scale(.97); }
+
+/* Narrow zone: poster, button, then the title. */
+.qpub-root .is-poster { --img-h: calc(100cqh - var(--btn-h) - 2 * var(--gap) - 130px); grid-template-areas: "image" "button" "text"; }
+.qpub-root .is-poster .film-card-text { text-align: center; }
+.qpub-root .is-poster .film-card-image { width: min(100cqw, max(80px, var(--img-h) * var(--img-ratio))); }
+.qpub-root .is-poster .answer-poster { max-width: 100cqw; height: max(100px, 100cqh - var(--btn-h) - var(--gap)); }
+.qpub-root .is-poster.has-no-image { grid-template-areas: "text" "button"; }
+.qpub-root .is-poster .film-card-title { font-size: clamp(1.8rem, 7cqw, 3.4rem); }
+
+/* Trailer open, narrow zone: small card and button above the video. */
+.qpub-root .has-trailer {
+  grid-template: "image text button" auto "trailer trailer trailer" minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+  justify-content: stretch;
+  align-content: stretch;
+  align-items: center;
+}
+.qpub-root .has-trailer .film-card-text { justify-self: start; }
+.qpub-root .has-trailer .film-card-image { width: min(18cqw, 22cqh * var(--img-ratio)); }
+.qpub-root .has-trailer .answer-poster { max-width: 18cqw; height: min(110px, 22cqh); }
+.qpub-root .has-trailer .film-card-title { font-size: 1.5rem; }
 /* The largest 16:9 picture that fits in what's left. */
 .qpub-root .answer-trailer {
-  flex: 1;
+  grid-area: trailer;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   container-type: size;
@@ -71,24 +114,25 @@
 }
 .qpub-root .answer-trailer-video { width: min(100cqw, 177.78cqh); }
 
-@container (min-aspect-ratio: 2 / 1) {
-  .qpub-root .answer-stage-inner { flex-direction: row; }
-  .qpub-root .answer-stage .film-card {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    width: 24%;
-    gap: 12px;
+@container (min-aspect-ratio: 5 / 4) {
+  /* Wide zone: the poster takes the whole height, the title goes beside it. */
+  .qpub-root .is-poster { --img-h: calc(100cqh - var(--btn-h) - var(--gap)); column-gap: 32px; grid-template-areas: "image text" "button ."; }
+  .qpub-root .is-poster.has-no-image { grid-template-areas: "text" "button"; }
+  .qpub-root .is-poster:not(.has-no-image) .film-card-text { text-align: left; align-self: center; }
+  .qpub-root .is-poster .film-card-image { width: min(60cqw, max(80px, var(--img-h) * var(--img-ratio))); }
+}
+@container (min-aspect-ratio: 7 / 4) {
+  .qpub-root .has-trailer {
+    grid-template: "image trailer" 1fr "button trailer" auto "text trailer" 1fr / minmax(0, 24cqw) minmax(0, 1fr);
+    align-content: center;
+    column-gap: 18px;
+    justify-items: start;
   }
-  .qpub-root .answer-stage .film-card-image {
-    width: auto;
-    max-width: 100%;
-    flex: 0 1 auto;
-    min-height: 0;
-    max-height: 62%;
-  }
-  .qpub-root .answer-stage .film-card--scene .film-card-image { width: 100%; }
-  .qpub-root .answer-poster { max-width: 28%; max-height: 100%; }
+  .qpub-root .has-trailer :is(.film-card-image, .answer-poster) { align-self: end; }
+  .qpub-root .has-trailer .film-card-text { align-self: start; }
+  .qpub-root .has-trailer .film-card-image { width: min(24cqw, 50cqh * var(--img-ratio)); }
+  .qpub-root .has-trailer .answer-poster { max-width: 100%; height: auto; max-height: 60cqh; }
+  .qpub-root .has-trailer .answer-trailer { height: 100cqh; }
 }
 
 /* ── In the countdown's video zone ── */

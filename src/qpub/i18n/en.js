@@ -282,6 +282,8 @@ const EN = {
   "⬌ Côte à côte (média à gauche)": "⬌ Side by side (media on the left)",
   "⬍ Empilé (média en haut)": "⬍ Stacked (media on top)",
   "🎞 Lancer la bande-annonce": "🎞 Play the trailer",
+  "▶ Bande-annonce": "▶ Trailer",
+  "✕ Fermer la bande-annonce": "✕ Close the trailer",
   "🎤 QR du présentateur": "🎤 Presenter's QR",
   "🎤 Téléphone du présentateur. Ne le montrez pas aux joueurs : il donne les réponses et le contrôle du jeu.": "🎤 Presenter's phone. Don't show it to the players: it gives the answers and control of the game.",
   "🏆 Voir les résultats": "🏆 See the results",
