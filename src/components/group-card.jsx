@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PosterTint } from "@/components/poster-tint";
 import {
   Card,
   CardContent,
@@ -18,13 +19,15 @@ export function GroupCard({ group, rank, angleLabel, fromUrl, variant = "default
   const isSecondary = variant === "secondary";
 
   return (
+    <div className="poster-card h-full">
     <Card
-      className={`transition-colors relative overflow-hidden flex flex-col ${
+      className={`relative isolate overflow-hidden flex flex-col h-full pt-0 ${
         isSecondary
-          ? "hover:border-muted-foreground/50 opacity-90"
-          : "hover:border-primary/50"
+          ? "opacity-90"
+          : ""
       }`}
     >
+      <PosterTint urls={[referencePoster]} />
       {rank && (
         <div className="absolute top-2 right-2 z-10">
           <div className="bg-primary text-primary-foreground w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-lg">
@@ -80,5 +83,6 @@ export function GroupCard({ group, rank, angleLabel, fromUrl, variant = "default
         </CardContent>
       )}
     </Card>
+    </div>
   );
 }

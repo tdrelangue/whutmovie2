@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PosterTint } from "@/components/poster-tint";
 import { Film } from "lucide-react";
 import {
   Card,
@@ -45,13 +46,15 @@ export function MovieCard({
   const isSecondary = variant === "secondary";
 
   return (
+    <div className="poster-card h-full">
     <Card
-      className={`transition-colors relative overflow-hidden flex flex-col ${
+      className={`relative isolate overflow-hidden flex flex-col h-full pt-0 ${
         isSecondary
-          ? "hover:border-muted-foreground/50 opacity-90"
-          : "hover:border-primary/50"
+          ? "opacity-90"
+          : ""
       }`}
     >
+      <PosterTint urls={[movie.posterUrl]} />
       {/* Rank Badge */}
       {rank && (
         <div className="absolute top-2 right-2 z-10">
@@ -61,7 +64,7 @@ export function MovieCard({
         </div>
       )}
 
-      <WatchlistButton movieId={movie.id} title={movie.title} isIconOnly className="absolute top-8 left-2 z-10 shadow-lg" />
+      <WatchlistButton movieId={movie.id} title={movie.title} isIconOnly className="absolute top-2 left-2 z-10 shadow-lg" />
 
       {/* Poster */}
       <Link href={movieUrl} className="block relative aspect-[2/3] bg-muted shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
@@ -126,5 +129,6 @@ export function MovieCard({
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }

@@ -190,7 +190,9 @@
 .wm-admin table.list tbody tr:hover { background: oklch(1 0 0 / 3%); }
 .wm-admin table.list a.title { font-weight: 600; text-decoration: none; }
 .wm-admin table.list a.title:hover { text-decoration: underline; text-underline-offset: 3px; }
-.wm-admin .thumb { width: 34px; aspect-ratio: 2/3; border-radius: 4px; object-fit: cover; background: var(--a-muted-surface); display: block; }
+.wm-admin .thumb { width: 34px; aspect-ratio: 2/3; border-radius: 4px; object-fit: cover; background: var(--a-muted-surface); display: block; flex-shrink: 0; }
+.wm-admin .poster-strip { display: flex; gap: 4px; }
+.wm-admin table.list td.picks { padding-right: 22px; }
 .wm-admin .muted { color: var(--a-muted); }
 .wm-admin .small { font-size: 13px; }
 .wm-admin .nowrap { white-space: nowrap; }

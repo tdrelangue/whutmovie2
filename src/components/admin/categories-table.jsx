@@ -6,7 +6,7 @@ import { posterAt } from "@/lib/poster";
 
 function PosterStrip({ ranked }) {
   return (
-    <div style={{ display: "flex", gap: 3 }}>
+    <div className="poster-strip">
       {[1, 2, 3].map((n) => {
         const p = ranked.find((x) => x.rank === n);
         return p?.posterUrl ? <img key={n} className="thumb" src={posterAt(p.posterUrl, "w92")} alt="" width="34" height="51" loading="lazy" /> : <span key={n} className="thumb" aria-hidden="true" />;
@@ -20,7 +20,7 @@ function CategoryRow({ c }) {
   const subtitle = c.isGroups ? `Picks are movie groups · ${c.ranked.map((p) => p.title).join(" · ")}` : c.ranked.map((p) => p.title).join(" · ");
   return (
     <tr>
-      <td><PosterStrip ranked={c.ranked} /></td>
+      <td className="picks"><PosterStrip ranked={c.ranked} /></td>
       <td><Link className="title" href={href}>{c.title}</Link><div className="small muted">{subtitle || "No picks yet"}</div></td>
       <td>{c.ranked.length >= 3 ? <span className="pill ok">3 picks</span> : <span className="pill bad">{c.ranked.length} of 3</span>}</td>
       <td className="small">{c.mentions ? `${c.mentions} mention${c.mentions > 1 ? "s" : ""}` : "No mentions"}</td>

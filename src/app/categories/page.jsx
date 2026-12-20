@@ -36,6 +36,7 @@ async function getCategories({ genreFilter, q }) {
               id: true,
               title: true,
               slug: true,
+              posterUrl: true,
               genres: { select: { slug: true } },
             },
           },

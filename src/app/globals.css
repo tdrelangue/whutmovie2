@@ -303,3 +303,26 @@ select option:disabled {
   outline-offset: 2px;
   border-color: var(--ring);
 }
+
+/* ── Poster cards: poster-coloured tint, and a spotlight on the hovered card ── */
+.poster-card { position: relative; transition: opacity 300ms ease, filter 300ms ease; }
+.poster-card [data-slot="card"] { transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 200ms ease, box-shadow 350ms ease; }
+.poster-card [data-slot="card"] > a img { transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.poster-tint { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.poster-tint-images { position: absolute; left: -15%; right: -15%; bottom: -15%; height: 65%; display: flex; filter: blur(36px) saturate(1.5); opacity: 0.32; transition: opacity 350ms ease; }
+.poster-tint-images img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.poster-tint::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, color-mix(in oklch, var(--card) 35%, transparent)); }
+
+.poster-card:is(:hover, :focus-visible, :has(:focus-visible)) { z-index: 10; }
+.poster-card:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="card"] { border-color: var(--primary); box-shadow: 0 28px 50px -18px oklch(0 0 0 / 85%); }
+.poster-card:is(:hover, :focus-visible, :has(:focus-visible)) .poster-tint-images { opacity: 0.65; }
+
+@media (hover: hover) {
+  :has(> .poster-card:hover) > .poster-card:not(:hover) { opacity: 0.5; filter: saturate(0.6); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster-card:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="card"] { transform: translateY(-6px) scale(1.06); }
+  .poster-card:is(:hover, :focus-visible, :has(:focus-visible)) [data-slot="card"] > a img { transform: scale(1.05); }
+}
