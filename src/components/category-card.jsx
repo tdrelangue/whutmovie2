@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PosterTint } from "@/components/poster-tint";
 import {
   Card,
   CardContent,
@@ -31,9 +32,10 @@ export function CategoryCard({ category }) {
   return (
     <Link
       href={`/categories/${category.slug}`}
-      className="block group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
+      className="poster-card block group h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
     >
-      <Card className="hover:border-primary/50 transition-colors h-full">
+      <Card className="relative isolate overflow-hidden h-full">
+        <PosterTint urls={moviePicks.map((a) => a.movie.posterUrl)} />
         <CardHeader>
           <CardTitle as="h3" className="line-clamp-1 text-lg">
             {category.title}

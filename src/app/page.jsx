@@ -15,7 +15,7 @@ async function getFeaturedCategories() {
         orderBy: { rank: "asc" },
         include: {
           movie: {
-            select: { id: true, title: true, slug: true },
+            select: { id: true, title: true, slug: true, posterUrl: true },
           },
         },
       },

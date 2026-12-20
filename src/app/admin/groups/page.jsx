@@ -21,7 +21,7 @@ function GroupRow({ g }) {
   const names = g.members.map((m) => m.movie.title);
   return (
     <tr>
-      <td><div style={{ display: "flex", gap: 3 }}>{g.members.slice(0, 4).map((m, i) => m.movie.posterUrl ? <img key={i} className="thumb" src={posterAt(m.movie.posterUrl, "w92")} alt="" width="34" height="51" /> : <span key={i} className="thumb" />)}</div></td>
+      <td className="picks"><div className="poster-strip">{g.members.slice(0, 4).map((m, i) => m.movie.posterUrl ? <img key={i} className="thumb" src={posterAt(m.movie.posterUrl, "w92")} alt="" width="34" height="51" /> : <span key={i} className="thumb" />)}</div></td>
       <td><Link className="title" href={href}>{g.title}</Link><div className="small muted">{g.members.length} films · {names.slice(0, 3).join(", ")}{names.length > 3 ? "…" : ""}</div></td>
       <td className="small">{g.categoryGroups.length ? g.categoryGroups.map((c) => <span key={c.category.id} className="tag">{c.category.title}</span>) : <span className="pill warn">Not used</span>}</td>
       <td><Link className="btn btn-sm" href={href}>Edit</Link></td>
