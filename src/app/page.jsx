@@ -79,7 +79,8 @@ export default async function HomePage() {
             of <EggLink href="/post-credits/popcorn" label="Popcorn">🍿</EggLink>.
           </p>
         </div>
-        <div className="flex gap-4 pt-4">
+        {/* Phones: one full-width button per line. Wider screens: a row that wraps. */}
+        <div className="flex flex-col gap-3 pt-4 sm:flex-row sm:flex-wrap sm:gap-4 [&>*]:w-full sm:[&>*]:w-auto">
           <Button asChild size="lg">
             <Link href="/categories">Browse Categories</Link>
           </Button>
